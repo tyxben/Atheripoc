@@ -1,0 +1,72 @@
+# Modding Fire the Boss!
+
+Open **Mod Lab**, load the [sample](mods/trial.json) and use **Apply mod**. The lab edits a draft. Cancel discards the draft. Export before replacing a mod you want to keep.
+
+## A small first mod
+
+Save this block as a UTF-8 JSON file and import it from Mod Lab.
+
+```json
+{
+  "version": 1,
+  "title": "No More Meetings",
+  "bosses": {
+    "1": {
+      "name": "Pat",
+      "role": "Operations",
+      "hp": 700,
+      "intro": "This could have been a bullet.",
+      "hit": "Can we take this offline?",
+      "defeat": "I’ll cancel the recurring invite.",
+      "policies": ["delay", "fee"]
+    }
+  },
+  "weapons": { "1": { "name": "ReplyAll", "damage": 7, "interval": 0.09 } },
+  "duration": { "delay": 2.5 }
+}
+```
+
+Each pack starts from the original data. Unknown keys are rejected. Mod Lab imports are limited to 128 KB. Use single-line text without angle brackets or control characters. Lengths are counted in JavaScript string units.
+
+| Field | Accepted values |
+| --- | --- |
+| `version`, `title`, `author` | Version 1 and a title are required. Title and optional author each allow 24 characters. |
+| `bosses` | Keys "1" through "12". Each entry is a partial update. |
+| `name`, `role`, `hp`, `color` | 14 characters, 12 characters, integer 100–5000, HTML color such as #70FFF0. |
+| `intro`, `hit`, `panic`, `policyQuote`, `defeat` | Up to 60 characters per line. A custom defeat for boss 12 replaces the scripted apology. |
+| `policies` | An ordered loop of 1–10 IDs from the list below. |
+| `weapons` | Slots "1"–"4" accept a name (8 characters), integer damage (1–100) and firing interval (0.04–2 seconds). Slot "5" accepts a name only. |
+| `duration` | A policy ID mapped to 0.5–8 seconds. Applies to every stage using that policy. |
+| `notice` | Exports carry the game license. If present, it must match the embedded text. |
+
+The IDs are `filter` (Filter), `quota` (Rate Limit), `ban` (Ban), `lite` (Nerf), `fee` (Auto-Bill), `reverse` (Reversal), `cap` (Fine Print), `delay` (Review), `bundle` (Bundle) and `zone` (Geo-Lock).
+
+## Remix one gun
+
+Import [all five presets](mods/weapons.json) in Mod Lab or start with a fresh copy of one slot. Slots 1–4 support damage and firing interval. Slot 5 is name only.
+
+```js
+const preset = Atheripoc.weaponExample(4);
+preset.weapons[4].damage = 28;
+preset.weapons[4].interval = 0.5;
+Atheripoc.apply(preset, { persist: false });
+```
+
+Use **Import skin** in Loadout for [skin files](skins/4.json). Each file has `kind` set to `weapon-skin`, `version` 1, a `slot` from 1 to 5, a `name`, `ammo`, `icon` and the license `notice`. Each image is null or has `src`, `size` and `angle`. Export from the game to preserve embedded PNG or WebP images and the notice. Files are limited to 256 KB and images to 320 pixels on the longest side. Using a photo in the pixel editor converts it to a 12 × 12 sprite when you press **Use**.
+
+## Browser API
+
+With the title screen open and the editors closed, try this in a development console.
+
+```js
+const game = window.Atheripoc;
+const pack = game.example();
+game.validate(pack);
+game.apply(pack, { persist: false });
+const unsubscribe = game.on("stage", snapshot => console.log(snapshot.stage));
+// Call unsubscribe() when finished. Return to the menu before resetting.
+```
+
+`current()` returns a copy of the active pack or null. `defaults()` returns the base data with zero-based arrays. `snapshot()` reports state, mod, stage, practice, boss, hp, maxHp, weapon, weaponName, lives, score, charge and policy. Stage and weapon IDs start at 1. Events are `mod`, `stage`, `policy`, `clear` and `finish`. Call `reset()` to restore the original game. Share JSON files instead of executable scripts.
+
+Challenges are a separate format. Import those in Arcade Hub. The English edition allows longer dialogue than the original language edition. Keep the game, pack and service on matching editions when sharing.

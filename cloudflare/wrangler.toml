@@ -1,0 +1,28 @@
+name = "atheripoc-arcade"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "./.build/public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "atheripoc-arcade"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[ratelimits]]
+name = "POST_LIMIT"
+namespace_id = "1011"
+[ratelimits.simple]
+limit = 12
+period = 60
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+SUBMISSIONS = "closed"
+REVIEW_CONTACT = ""
+GITHUB_REPO = ""
