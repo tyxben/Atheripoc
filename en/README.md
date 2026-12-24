@@ -19,7 +19,7 @@ Boss Rush is still the main button. Open **Mode** on the home screen for these l
 - **Rogue Rush** offers three perks after stages 3, 6 and 9. Choose one each time. Shoot the memo before a boss restores HP. Switch guns to return a refusal or dodge surge pricing. Counter three contracts to unlock the customer survey on the results screen. Pause to review your perks. Restarting clears them.
 - **Daily challenge** uses the device clock and rolls over at midnight UTC+8. Copy the dated link from the challenge panel to share the exact rules. Retries are unlimited. The QR code on a combat report still opens a standard single-boss duel.
 - **If I were the client** unlocks after you win a normal Boss Rush and answer Dally’s appeal. Approve one clause, enforce it and win a rematch to get a different reply. The unlock stays in this browser if storage is available.
-- **Arcade Hub → Challenges → Picks** rotates one approved challenge and one approved weapon daily. Open a pick to play or remix it. Built-in examples cover empty and offline lists.
+- **Arcade Hub → Challenges → Picks** rotates one public challenge and one public weapon daily. Open a pick to play or remix it. Built-in examples cover empty and offline lists.
 
 Open **Global Leaderboard** to the left of **Boss Rush**. Both languages share the same rankings. Switching languages keeps your time range, mode and difficulty. Ranked is off by default. Each player gets two submissions per day. Starting a run does not use an entry. Turn it on **before** playing a standard mode to request a start ticket. Confirm the score after the run. A network outage leaves local play available.
 
@@ -45,7 +45,16 @@ In Mod Lab, pick a weapon and tap **Fire sound**, or choose a skill under **Be t
 
 Choose a file or tap **Record** to request microphone access. Preview the compressed clip, save it to the draft and test it. The browser must support the chosen format. MP3, WAV, M4A, OGG and WebM files up to 6 MiB and 60 seconds are accepted. Shots keep up to one second and Boss lines up to four. Use files if recording is unavailable.
 
-Clips stay local by default. Opt in to include them in JSON exports or community submissions. Boss links, reports and leaderboards exclude audio. Get consent from speakers and avoid personal details. After approval, players can tap **Load audio** before playing or remixing. Withdrawal cannot recall downloaded copies. Uncheck audio to submit during a sound-sharing pause.
+Clips stay local by default. Opt in to include them in JSON exports or community submissions. Basic links, reports and leaderboards exclude audio. Get consent from speakers and avoid personal details. After approval, players can tap **Load audio** before playing or remixing. Withdrawal cannot recall downloaded copies. Uncheck audio to submit during a sound-sharing pause.
+
+## Send a link or publish
+
+In Mod Lab, choose **Share weapon** or **Share settings**. The weapon studio and challenge editor also have share buttons. The recipient can play an unranked run or start a remix. Sending a link never posts to the gallery.
+
+- **Copy link** keeps small settings and built-in sprites in the URL. No upload or player name is required. Anyone with the URL can read and forward it. It cannot be revoked.
+- **Create full link** uploads larger setups or the listed extras, including custom weapon art, clips or a replay, after confirmation. Portraits and skill badges stay local. The link works for 72 hours. Anyone with it can download and forward the work. It is unlisted and unreviewed. Open trusted links only. The recipient taps **Load creation** before downloading. Revoke in the original browser and language under **My submissions and withdrawal**. Copies already saved remain usable.
+- **Publish** posts under your player name. Settings, dialogue, replays and built-in sprites go live immediately. Custom pictures or sounds hold the entire entry for review. Both galleries share three submissions per player per day, resetting at midnight UTC+8. Withdrawal does not refund a submission. Three distinct player reports pause a listing for review.
+- If storage or the service budget runs low, use a basic link or export a file. The editor and ordinary runs still work.
 
 ## Garage
 
@@ -118,11 +127,11 @@ The unlock lives in this browser. Practice, mods and community duels do not gran
 3. Choose a weapon effect in **Weapons** or the gallery weapon editor. Beam supports Pierce, Blast and Burn. Projectile weapons can also split or rebound. Splat stays unchanged.
 4. **Get link** shares this boss, the difficulty, text, weapon settings and items. Anyone with the link can play or remix it. Portraits, skill icons, weapon images, player accounts and replays stay out of the link. The PNG report QR still opens the matching original duel.
 
-Challenge stats belong to this browser. The last 12 designs keep a win count, best score and average fight duration. Link play and new mechanics do not spend ranked attempts. **Gallery** opens a separate review form. Only approved submissions appear publicly. You can still edit, test and export [a JSON mod](mods/forge.json) offline.
+Challenge stats belong to this browser. The last 12 designs keep a win count, best score and average fight duration. Link play and new mechanics do not spend ranked attempts. **Gallery** opens a separate publication form. Check attachments before confirming. You can still edit, test and export [a JSON mod](mods/forge.json) offline.
 
 ## Share a single weapon
 
-Open **Arcade Hub → Weapons**, select a saved weapon and choose **Create & share**. Give it a name, draw its ammo and icon, and tune the firing interval and damage. Splat keeps its fixed stats. Save a local copy before playing. On hosts accepting submissions, choose **Submit**. Other players can see it after approval. Use **My submissions and withdrawal** to check its status or withdraw.
+Open **Arcade Hub → Weapons**, select a saved weapon and choose **Create & share**. Give it a name, draw its ammo and icon, and tune the firing interval and damage. Splat keeps its fixed stats. Save a local copy before playing. On hosts accepting submissions, choose **Publish**. Custom pictures and sounds go to review first. Use **My submissions and withdrawal** to check its status or withdraw.
 
 - **Equip & play** starts a separate rush on your selected difficulty. Return to the menu to restore your gear and mod. This run cannot set a local record, earn or spend the golden bomb.
 - **Remix** opens a copy. Publishing it credits the previous creator and weapon. The original remains unchanged.

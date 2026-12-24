@@ -99,6 +99,10 @@ export function protect(route){
    }
    if(req.method==='GET')await admitRead(env);
    const response=await route(req,env);
+   if(req.method==='POST'&&response.ok&&cache?.delete){
+    const u=new URL(req.url),change=u.pathname.match(/^\/api\/(cards|weapons)(?:\/\d+\/(?:report|withdraw))?$/);
+    if(change)await cache.delete(u.origin+'/__arcade_v2'+(env.GALLERY_SCOPE==='en'?'/en':'')+'/api/'+change[1]).catch(()=>{})
+   }
    if(env.guard.low)response.headers.set('X-Arcade-Budget','low');
    if(!key||!response.ok||response.headers.has('Set-Cookie'))return response;
    const now=Date.now(),ttl=Math.min(60,Math.floor((DAY-(now+28800000)%DAY)/1000));

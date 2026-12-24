@@ -37,7 +37,7 @@ UPDATE moderation SET status='hidden' WHERE kind='cards' AND item_id=42;
 DELETE FROM cards WHERE id=42;
 ~~~
 
-Review names, credits, dialogue, images, previews, replays and permissions. Both list and detail endpoints hide pending and removed entries. Reports flag an item for human review. Each category lists the newest 30 approved items and retains up to 100 entries per state by submission ID. Applying schema.sql to a legacy database queues old items for review. Only an operator can remove legacy items without withdrawal keys. Monitor storage and clear rejected items promptly.
+Review names, credits, dialogue, images, previews, replays and permissions. Both list and detail endpoints hide pending and removed entries. The first report flags the entry and stops picks and sound downloads. With mixed publication, three distinct players other than the owner move the item back to pending. Each category lists the newest 30 approved items and retains up to 100 entries per state by submission ID. Applying schema.sql to a legacy database queues old items for review. Only an operator can remove legacy items without withdrawal keys. Monitor storage and clear rejected items promptly.
 
 Approval allows download, use and remix. Nicknames and credits are unverified. Challenges allow 1.7 MB and weapons 256 KiB. The browser stores a private withdrawal key per item. The server stores its digest. Check status or withdraw under My submissions and withdrawal. Lost keys require operator assistance. Removal cannot recall downloads, remixes, backups or Git history. Reapply recent removal requests after restoring a backup.
 
@@ -81,3 +81,11 @@ Audio sharing defaults to closed. Enable it with `COMMUNITY_AUDIO = "review"` al
 Submissions with `clips` require `shareAudio: true` and enter the existing moderation queue. Lists use `hasAudio` and normal details omit clips. Only an explicit GET to `/en/api/cards/ID/audio` or `/en/api/weapons/ID/audio` returns approved, unflagged audio on the bilingual site. The standalone deployment omits `/en`.
 
 Before approval, privately save a single body JSON and run `python3 cloudflare/review_audio.py body.json preview.html` from the repository root. Check every clip for consent and personal information. Delete private copies after review. Never commit pending audio.
+
+## Mixed publication and friend links
+
+For an existing installation apply `gallery-upgrade.sql` separately to DB and DB_EN, and `publication-quota.sql` once to PLAYERS. These additions are idempotent. They do not change old review decisions. New installations already include them in the full schemas. Set `PUBLISH_POLICY = "mixed"` on the serving Worker after migration. The existing submission, contact and audio switches still apply. Omitting the policy keeps all new posts pending and turns off hosted links.
+
+The Worker validates every payload, resolves known sprites from `stock.mjs` and builds trusted public thumbnails. Only custom artwork or audio requires review. Both galleries share three posts per player per UTC+8 day. Three moderator takedowns suspend publishing across both galleries. Restoring an entry removes its strike. Reports alone do not count as strikes.
+
+Small links use a URL fragment. Hosted links use `POST /api/gifts`, an explicit `GET /api/gifts/CODE` and `POST /api/gifts/revoke` with the browser receipt. Add the /en prefix on the bilingual host for English. Keep these links out of caches and logs. Anyone with the code can load the work for 72 hours. Each gallery holds at most 48 records. Expired links stop working immediately. The next successful creation reclaims one expired record. No scheduled job is needed. At 75% of either application budget or when audio sharing is closed, hosted creation and loading stop. Exports and basic links still work. Run `node cloudflare/build.mjs` then `node tests/instant.cjs` at the project root with Playwright and Chrome.

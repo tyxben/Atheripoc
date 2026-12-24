@@ -553,6 +553,26 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 #workshop #bossVoiceRow .clipBtn{flex:1.35;min-width:0}
 #workshop .clipBtn,#studio .clipBtn{overflow-wrap:anywhere}
 #clipPanel footer{position:sticky;bottom:0}
+#friendPanel{width:min(94vw,464px)}
+#friendPanel section{display:grid;gap:.95em}
+#friendPanel h2{font-size:1.15em;letter-spacing:0}
+#friendTitle{font-size:1.17em;color:#87ffe7;overflow-wrap:anywhere}
+#friendInfo,#friendStatus,#extraHelp{margin:0;line-height:1.55;white-space:pre-line;color:#d9d8ff}
+#friendStatus{color:#ffe269}
+#friendStatus:empty{display:none}
+#friendPanel #friendURL{padding:.75em;font:14px monospace;color:#8ff4ff;margin:0 0 .72em}
+#linkExtra{border-top:1px dashed #645b8a;padding-top:.83em}
+#linkExtra .row{margin-top:.7em}
+#friendPanel #makeExtra,#workshop .sendFriend,#studio #kitLink,#make #cardLink,#bossInvite #bossExtras{color:#7bffdf;background:#0b343e;border:1px solid #3eb5ae}
+#workshop .sendFriend,#make #cardLink,#bossInvite #bossExtras{width:100%;padding:.65em;margin-top:.65em;font-weight:800}
+#studio.sharing #shareActions{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;position:static}
+#studio.sharing #shareActions button{margin:0;padding:.7em .3em}
+#shareRule,#kitRule{display:block;color:#bdbbe5;line-height:1.42;margin-top:.55em}
+#kitRule{grid-column:1/-1}
+@media(max-width:680px){
+ #studio.sharing #shareActions{grid-template-columns:1fr 1fr}
+ #studio.sharing #shareActions #kitLink{grid-column:1/-1;grid-row:1}
+}
 </style><style>
 @media(max-width:600px){#hud #hearts,#hud.hasGold #hearts{font-size:min(3.7vw,2.55vh);letter-spacing:.04em}}
 #identity{width:min(420px,94vw)}#identity input,#identity select{width:100%;box-sizing:border-box}
@@ -927,6 +947,20 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 <button class="icon" id="pause" title="暂停 (P)" aria-label="暂停" hidden><svg viewBox="0 0 18 18"><path d="M2 2H7V16H2ZM11 2H16V16H11Z"/></svg></button>
 </div>
 </div>
+<dialog id="friendPanel" class="panel" aria-labelledby="friendHeader">
+ <header><h2 id="friendHeader">分享给朋友</h2><button id="closeFriend" aria-label="关闭">×</button></header>
+ <section>
+  <strong id="friendTitle"></strong>
+  <p id="friendInfo"></p>
+  <div id="linkResult">
+   <input id="friendURL" readonly aria-label="分享链接">
+   <div class="row"><button id="copyFriend" class="yellow">复制链接</button></div>
+  </div>
+  <div id="linkExtra"><small id="extraHelp"></small><div class="row"><button id="makeExtra"></button></div></div>
+  <div class="row" id="playFriend"><button id="editFriend">接着改</button><button id="startFriend" class="yellow">直接开打</button></div>
+  <small id="friendStatus" role="status"></small>
+ </section>
+</dialog>
 <dialog id="clipPanel" class="panel" aria-labelledby="clipTitle">
  <header><h2 id="clipTitle"></h2><button id="clipClose" aria-label="关闭">×</button></header>
  <section>
@@ -936,7 +970,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
   <canvas id="clipWave" width="800" height="112" aria-hidden="true"></canvas>
   <div class="row"><button id="clipListen">试听</button><button id="clipClear">移除</button></div>
   <p id="clipStatus" role="status"></p>
-  <small>录音和压缩均在本机完成。只有投稿时主动勾选声音，才会提交音频审核。</small>
+  <small>在本机录制和压缩。生成完整链接或勾选声音投稿时才会上传。</small>
  </section>
  <footer class="row"><button id="clipCancel">取消</button><button id="clipUse" class="yellow">保存到草稿</button></footer>
 </dialog>
@@ -1054,7 +1088,8 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
   <p id="attachmentInfo"></p><div id="picChoices"></div>
   <label class="clipConsent" id="cardConsent" hidden><input type="checkbox" id="cardInclude"><span>附带音频（投稿后将公开） · <b id="clipList"></b></span></label>
   <label class="check"><input id="includeFilm" type="checkbox">附上一局的战绩和回放</label>
-  <div class="row"><button id="tryCard">试打</button><button id="exportCard">导出挑战包</button><button id="postCard" class="yellow">提交审核</button></div>
+  <div class="row"><button id="tryCard">试打</button><button id="exportCard">导出挑战包</button><button id="postCard" class="yellow">发布到广场</button></div>
+  <button id="cardLink">分享给朋友</button><small id="shareRule">自定义图片和声音先审后发，其他作品直接公开。中英文广场每天合计可投 3 件。</small>
  </section>
  <details id="receipts" hidden><summary>我的投稿与撤回</summary><p id="contact"></p><div id="mine"></div></details>
  <footer><label>昵称<input id="alias" maxlength="12" placeholder="匿名玩家" autocomplete="off"></label><span id="arenaStatus" role="status"></span></footer>
@@ -1098,6 +1133,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
   <p id="linkSummary"></p><small id="bossRecord"></small>
   <div id="privateLink"><label>挑战链接<input id="bossURL" readonly></label>
    <small>链接包含关卡文字和玩法，拿到链接的人都能查看、改编。不会发布到广场。</small></div>
+  <button hidden id="bossExtras">分享带配音版</button>
   <p id="bossNote" role="status"></p>
   <div class="row"><button id="copyBoss">复制链接</button><button id="forkBoss">继续二创</button><button id="acceptBoss">挑战</button></div>
  </section>
@@ -1181,10 +1217,11 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
   <p id="skinNote" role="status"></p>
  </main>
  <footer id="shareActions" hidden>
+  <button id="kitLink">分享链接</button>
   <button id="kitExport">导出武器包</button>
   <button id="kitPlay">装备开打</button>
   <button id="kitSave">存到本机</button>
-  <button id="kitPost">提交审核</button>
+  <button id="kitPost">发布到广场</button>
  </footer>
  <footer><button id="clearArt">全部恢复默认</button><button id="cancelStudio">取消</button><button id="applyArt">保存并应用</button></footer>
 </dialog>
@@ -1284,9 +1321,11 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
    </div>
    <label>武器机制<select id="gunEffect"></select></label><small id="traitHelp"></small>
    <div class="clipEdit"><button class="clipBtn" id="gunClip"></button></div>
+   <button id="gunLink" class="sendFriend">分享这把武器</button>
   </section>
   <label id="exportClipsRow" hidden class="clipConsent"><input type="checkbox" id="exportClips">导出 JSON 时附带录音和音效（不影响分享链接）</label>
   <div class="modTools"><button id="modDemo">载入示例</button><button id="modImport">导入 JSON</button><button id="modExport">导出 JSON</button><input type="file" id="modFile" accept=".json,application/json" hidden></div>
+  <button id="modLink" class="sendFriend">分享二创配置</button>
   <p id="modMessage" role="status"></p>
   <details id="terms"><summary>MIT + NO CLAUDE · MITNC-1.0 许可全文</summary><pre id="copyright"></pre></details>
  </div>
@@ -3723,7 +3762,7 @@ async function spotlight(){
  shelfAction++;
  const id=++requestNo,el=$('entries');
  el.replaceChildren();$('refreshHall').disabled=false;
- note('每天轮换，精选仅展示审核通过的作品。');
+ note('每天轮换，从公开且未被举报的作品中挑选。');
  let picks={};
  if(network&&Date.now()>=blockedUntil)try{picks=await api('featured')}catch{}
  if(!arena.open||id!==requestNo)return;
@@ -5042,11 +5081,20 @@ try{
 for(const id of ['postCard','postScore'])$(id).disabled=true;
 for(const id of ['refreshHall','refreshRank'])$(id).disabled=!network;
 $('online').textContent=network?'联机版':'离线版';
-const consent='提交审核？通过后将公开昵称、作品和所选附件，允许下载、使用及二创。改编来源由投稿人填写。每类最多保留最新 100 件过审作品和 100 件待审作品。撤回凭证仅存本浏览器，无法收回已下载的副本。请确认有权分享，不含个人信息。';
+const consent='公开昵称、作品和所选附件，允许他人下载、使用和二创。每类各保留最新 100 件公开作品和 100 件待审作品。撤回凭证仅存本浏览器，无法收回已下载的副本。请确认有权分享，不含个人信息。';
 const queued='已提交审核。可在「我的投稿」撤回。';
 const receiptPrefix='arc-receipt-';
 function receiptRow(key){
- const {kind,id,title,token}=JSON.parse(localStorage.getItem(key));
+ const {kind,id,title,token,expires}=JSON.parse(localStorage.getItem(key));
+ if(kind==='gifts'){
+  if(expires<=Date.now()){localStorage.removeItem(key);return document.createDocumentFragment()}
+  const row=entryRow(title,'好友链接到期时间 '+new Date(expires).toLocaleString());
+  addButton(row,'撤销链接',async()=>{
+   if(!confirm('撤销这个链接？'))return;
+   await api('gifts/revoke',{withdrawToken:token});localStorage.removeItem(key);row.remove();note('链接已撤销。')
+  });
+  return row
+ }
  const path=kind+'/'+id,row=entryRow(title,path);
  addButton(row,'查看状态',async()=>{
   const {status}=await api(path+'/status',{token});
@@ -5088,12 +5136,13 @@ async function submitCreation(kind,x,title){
   if($('online').dataset.level==='warn')throw Error(limitedClips);
   x={...x,shareAudio:true}
  }
+ x=compactArt(x);
  // Store the withdrawal key before sending. A lost response can be resolved by token.
  const token=crypto.randomUUID(),key=receiptPrefix+token;
  const save=id=>localStorage.setItem(key,JSON.stringify({kind,id,title,token}));
  save(0);
  try{
-  const result=await api(kind,{...x,withdrawToken:token});save(result.id)
+  const result=await api(kind,{...x,withdrawToken:token});save(result.id);return result
  }catch(err){
   if(err.responseStatus&&err.responseStatus<500)localStorage.removeItem(key);
   throw err
@@ -5133,8 +5182,13 @@ async function previewList(path,load){
 async function api(path,data){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),10000);
  try{
-  const res=await fetch('/api/'+path,{signal:ac.signal,cache:!data&&['cards','weapons'].includes(path)?'default':'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
+  const res=await fetch('/api/'+path,{signal:ac.signal,cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
   checkService(res);
+  if([401,403,429].includes(res.status)){
+   const reason=(await res.clone().json().catch(()=>({}))).error;
+   const msg={daily:'今天已经投了 3 件。北京时间零点重置，仍可生成好友链接。',suspended:'投稿已暂停，请联系广场管理员。',login:'请先设置或恢复玩家名。'}[reason];
+   if(msg)throw Object.assign(Error(msg),{responseStatus:res.status})
+  }
   if(res.status===409)throw Object.assign(Error(limitedClips),{responseStatus:409});
   if(!res.ok)throw Object.assign(Error(res.status===503?'投稿暂时关闭。':res.status===429?'操作太频繁，请稍后再试。':res.status===413?'挑战包太大，取消部分附件再试。':'服务未连接或数据无效。可先导出到本机。'),{responseStatus:res.status});
   if(!res.headers.get('Content-Type')?.includes('application/json'))throw Error('未连接共创服务。可先导出到本机。');
@@ -5593,9 +5647,9 @@ $('exportCard').onclick=guard(()=>{const x=makeCard();if((x.pack||x.pics||x.film
 $('postCard').onclick=guard(async()=>{
  if(needIdentity())return;
  const x=makeCard(),btn=$('postCard');
- if(!confirm(reviewCard(x)+'\n'+consent))return;
+ if(!confirm(reviewCard(x)+'\n'+postPrompt(x)))return;
  btn.disabled=true;
- try{await submitCreation('cards',x,describe(x));note(queued)}finally{btn.disabled=!accepting}
+ try{const result=await submitCreation('cards',x,describe(x));note(postResult(result))}finally{btn.disabled=!accepting}
 });
 function addButton(parent,txt,fn){
  const b=document.createElement('button');b.textContent=txt;b.onclick=guard(fn);parent.append(b)
@@ -5680,7 +5734,7 @@ function studioKit(){
 function shareControls(){
  const busy=artBusy||postingGun;
  $('kitPost').disabled=busy||!accepting;
- $('kitPlay').disabled=$('kitExport').disabled=$('kitSave').disabled=busy;
+ $('kitLink').disabled=$('kitPlay').disabled=$('kitExport').disabled=$('kitSave').disabled=busy;
  renderIcon($('shareIcon'),artIndex,draftArt)
 }
 function editKit(x,images,origin){
@@ -5695,7 +5749,7 @@ function editKit(x,images,origin){
  for(const id of ['shareDamage','shareRate'])$(id).disabled=i===4;
  const sourceLine=sharedDraft.base?byline(sharedDraft.base)+'  ·  ':'';
  $('gunCredit').textContent=sourceLine+(i===4?'糊脸弹伤害固定。':'')+
-  (network?'审核通过后，其他玩家可使用、下载和二创。':'离线版可存到本机或导出给朋友。');
+  (network?'自定义图片和声音先审后发，其他作品直接公开。中英文广场每天合计可投 3 件。':'离线版可存到本机或导出给朋友。');
  draftArt=emptyArt();draftNames=defaultNames();draftNames[i]=x.name;draftArt.splice(i*2,2,...images);
  artIndex=i;artKind=0;artBusy=false;keys.clear();
  updateStudio();artNote('开打前先存到本机，避免丢失改动。');
@@ -5859,14 +5913,14 @@ $('kitPost').onclick=kitAction(async x=>{
  x.nick=me.nick;
  if(!network)return;
  const credit=x.base?'\n'+byline(x.base):'';
- if(!confirm('提交审核 '+x.name+' · '+x.nick+'?'+credit+(x.clips?'\n'+soundRights:'')+'\n含这把武器的名称、数值、弹药、图标和缩略图。'+'\n'+consent))return;
+ if(!confirm('发布到广场 '+x.name+' · '+x.nick+'?'+credit+(x.clips?'\n'+soundRights:'')+'\n含这把武器的名称、数值、弹药、图标和缩略图。'+'\n'+postPrompt(x)))return;
  postingGun=true;shareControls();const draft=sharedDraft;studio.querySelector('main').inert=true;
  try{
-  await submitCreation('weapons',{...x,thumb:weaponPreview()},x.name);
+  const result=await submitCreation('weapons',x.ammo||x.icon?{...x,thumb:weaponPreview()}:x,x.name);
   if(sharedDraft!==draft)return;
   postingGun=false;studio.querySelector('main').inert=false;closeStudio();await loadShelf();
   if(arena.open&&!$('armory').hidden){
-   note(queued)
+   note(postResult(result))
   }
  }finally{studio.querySelector('main').inert=false;postingGun=false;if(sharedDraft)shareControls()}
 });
@@ -6014,7 +6068,8 @@ function decodeBossLink(raw){
  return {...x,pack}
 }
 function bossStats(card,win){
- const key='atheripoc-duel-records-v1',url=bossURL(card);
+ const key='atheripoc-duel-records-v1';let url;
+ try{url=bossURL(card)}catch{return ''}
  let row={url,runs:0,wins:0,best:0,seconds:0};
  try{
   const rows=JSON.parse(localStorage.getItem(key)||'[]').filter(r=>r&&typeof r.url==='string'&&[r.runs,r.wins,r.best].every(Number.isFinite));
@@ -6031,6 +6086,7 @@ function previewBoss(card,author){
  $('linkBossName').textContent=card?card.pack.title:'链接无效';
  $('bossNote').textContent='';$('bossRecord').textContent='';
  $('privateLink').hidden=!author;
+ $('bossExtras').hidden=!author||!card||!designAudio(card);
  $('forkBoss').hidden=$('acceptBoss').hidden=author||!card;
  $('copyBoss').hidden=!card;
  if(card){
@@ -6093,7 +6149,13 @@ function fromDesign(run){
  }
 }
 $('testBoss').onclick=fromDesign(card=>launchDesign(card,true));
-$('sendBoss').onclick=fromDesign(card=>previewBoss(card,true));
+$('sendBoss').onclick=fromDesign(card=>{
+ try{bossURL(card)}catch{
+  const clips=designAudio(card);
+  return offerLink('cards',clips?{...card,clips}:card)
+ }
+ previewBoss(card,true)
+});
 $('submitBoss').onclick=fromDesign(card=>{
  openArena(false,'make');fillCard(card);source=forgeCredit;
  attachDesign(card)
@@ -6101,7 +6163,7 @@ $('submitBoss').onclick=fromDesign(card=>{
 function attachDesign(card){
  attachments.design={pack:card.pack,clips:workshop.open?draftMod?.clips:activeMod?.clips};
  const picker=$('packSource');picker.add(new Option('本次 Boss 设计','design'));picker.value='design';syncCardClips();describeAttachments();
- note('已带入设计。确认昵称和配置后，提交审核。')
+ note('已带入设计。确认昵称和附件后，可以分享给朋友或发布到广场。')
 }
 window.addEventListener('hashchange',openBossHash);
 $('bossJump').onclick=()=>$('director').scrollIntoView({block:'start'});
@@ -6505,6 +6567,203 @@ $('kitClip').onclick=()=>editSound('kit');$('voicePolicy').onchange=updateClipLa
 $('ruleTwo').addEventListener('change',voiceOptions);
 $('modPolicy').addEventListener('change',voiceOptions);
 
+// The Worker substitutes its own sprite for each well-known ID. No trust in client thumbnails.
+let artRefs;
+function knownArt(){
+ if(!artRefs){
+  artRefs=[...stockKits,...foodKits].map(k=>k.ammo.src);
+  for(const k of stockKits){
+   const cv=layer(12,12),big=layer(96,96),g=big.getContext('2d');
+   drawBlueprint(cv,k.slot-1);g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,96,96);
+   artRefs.push(big.toDataURL())
+  }
+ }
+ return artRefs
+}
+function mapArt(data,transform){
+ if(data.kind==='arcade-weapon'){
+  for(const k of ['ammo','icon'])if(data[k])data[k]=transform(data[k])
+ }else if(data.pics){
+  data.pics=data.pics.map(p=>p?transform(p):null);
+  if(!data.pics.some(Boolean))delete data.pics
+ }
+}
+function compactArt(x,strip=false){
+ const data=copyData(x);
+ mapArt(data,p=>{
+  const i=knownArt().indexOf(p.src);
+  return i<0?(strip?null:p):{...p,src:'stock:'+i}
+ });
+ if(strip){delete data.clips;delete data.film;delete data.result}
+ return data
+}
+function hasUploads(x){
+ return !!(x.clips||[x.ammo,x.icon,...(x.pics||[])].some(p=>p&&!knownArt().includes(p.src)))
+}
+function postPrompt(x){
+ return (hasUploads(x)?'含自定义图片或声音，审核通过后公开。':'发布后立即公开。')+'\n'+consent
+}
+function postResult(response){
+ return response.status==='approved'?'已公开，朋友可以在广场找到它了。':queued
+}
+const friendPanel=$('friendPanel');
+let gift=null;
+const friendKind={weapons:'武器',cards:'挑战',mods:'二创配置'};
+function friendLabel({kind,data}){
+ return friendKind[kind]+' · '+(data.name||data.title||data.pack?.title||numberOf(data.boss-1)+' '+originals.board[data.boss-1].name)
+}
+function smallURL(kind,data){
+ const bytes=new TextEncoder().encode(JSON.stringify({kind,data:compactArt(data,true)}));
+ if(bytes.length>2600)return '';
+ return deskURL+'#play='+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+function unpackGift(raw,local){
+ record(raw,['kind','data'],'link');
+ const {kind,data}=raw;
+ if(typeof kind!=='string'||!Object.hasOwn(friendKind,kind)||!data||typeof data!=='object')throw Error();
+ if(local&&(data.clips||data.film||data.result))throw Error();
+ if(kind==='mods'){
+  const {clips,...pack}=data,mod=checkedPack(pack);
+  if(clips!==undefined)mod.clips=checkClips(clips);
+  return {kind,data:mod}
+ }
+ if(local)mapArt(data,p=>{
+  if(!/^stock:(0|[1-9][0-9]?)$/.test(p.src))throw Error();
+  return {...p,src:knownArt()[Number(p.src.slice(6))]}
+ });
+ if(kind==='weapons')checkWeapon(data);
+ else{
+  record(data,['v','boss','mode','a','b','nick','pack','base','film','pics','result','clips'],'card');
+  checkCard(data)
+ }
+ return {kind,data}
+}
+function friendUI(title,info,url='',extra='',hint='',play=false){
+ $('friendTitle').textContent=title;
+ $('friendInfo').textContent=info;$('friendStatus').textContent='';
+ $('linkResult').hidden=!url;$('friendURL').value=url;
+ $('linkExtra').hidden=!extra;$('makeExtra').textContent=extra;$('extraHelp').textContent=hint;
+ $('playFriend').hidden=!play;
+ if(!friendPanel.open)friendPanel.showModal()
+}
+function offerLink(kind,data){
+ const url=smallURL(kind,data),extra=hasUploads(data)||data.film||!url;
+ gift={kind,data:copyData(data),author:true};
+ const counts=[data.clips?'音效 × '+Object.keys(data.clips).length:'',data.film?'回放':'',[data.ammo,data.icon,...(data.pics||[])].some(p=>p&&!knownArt().includes(p.src))?'自定义图片':''].filter(Boolean);
+ const hint=(counts.length?counts.join(' · ')+'\n':'')+'想把附件一起发过去，或配置太大？可以上传生成完整链接。请确认有权分享，别带上个人信息。';
+ friendUI(friendLabel(gift),url?'链接里只有配置和内置素材，未上传。任何拿到链接的人都可以使用和转发，无法撤销。':'配置较大，请生成 72 小时链接，或导出文件。',url,extra&&network?'生成完整链接 · 72 小时':'',hint);
+ if(extra&&!network)$('friendStatus').textContent='离线时可导出文件分享附件。'
+}
+function receiveGift(value){
+ gift=value;
+ const x=gift.data;
+ friendUI(friendLabel(gift),('这局不计入排行榜。玩完就能回到原来的配置。'+(x.clips?'\n开玩后可能播放自定义声音。':'')),'','','',true)
+}
+function openGift(){
+ if(state!=='home'||document.querySelector('dialog[open]')||!/^#(play|gift)=/.test(location.hash))return;
+ const hash=location.hash;
+ try{
+  if(/^#gift=[a-f0-9]{32}$/.test(hash)&&network){
+   gift={code:hash.slice(6)};
+   friendUI('朋友发来了一件作品','这件作品未经过广场审核，可能含图片或声音。只打开信任的链接。','','加载作品','点加载后才会下载，声音不会自动播放。')
+  }else{
+   if(!/^#play=[A-Za-z0-9_-]{1,3467}$/.test(hash))throw Error();
+   const s=atob(hash.slice(6).replaceAll('-','+').replaceAll('_','/'));
+   if(s.length>2600)throw Error();
+   receiveGift(unpackGift(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s,c=>c.charCodeAt(0)))),true))
+  }
+ }catch{gift=null;friendUI('链接无效','链接已过期、已撤销或不完整。')}
+}
+$('copyFriend').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('friendURL').value);$('friendStatus').textContent='已复制，发给朋友吧。'}
+ catch{$('friendURL').focus();$('friendURL').select();$('friendStatus').textContent='请手动复制选中的链接。'}
+};
+$('makeExtra').onclick=async()=>{
+ const job=gift,button=$('makeExtra');
+ if(!job||button.disabled)return;
+ button.disabled=true;$('friendStatus').textContent='正在处理…';
+ try{
+  if(Date.now()<blockedUntil)throw Error(offlineNotice);
+  if(job.code){
+   const value=await api('gifts/'+job.code);
+   if(job===gift)receiveGift(unpackGift(value,false));
+   return
+  }
+  if(!job.author){$('friendStatus').textContent='';return}
+  if(!confirm('上传配置和所列附件？不会发布到广场。持链接的人可在 72 小时内查看、下载和转发，已下载的副本无法收回。')){$('friendStatus').textContent='';return}
+  const token=crypto.randomUUID(),key=receiptPrefix+token;
+  const entry={kind:'gifts',token,title:friendLabel(job),expires:Date.now()+72*3600000};
+  try{localStorage.setItem(key,JSON.stringify(entry))}catch{throw Error('无法保存撤销凭证，未上传。')}
+  let result;
+  try{result=await api('gifts',{kind:job.kind,data:compactArt(job.data),shareMedia:true,withdrawToken:token})}
+  catch(e){if(e.responseStatus<500)localStorage.removeItem(key);throw e}
+  finally{showMine()}
+  if(job===gift)friendUI(entry.title,'72 小时内有效。未发布到广场。可在本浏览器的广场投稿记录里提前撤销。',deskURL+'#gift='+result.code)
+ }catch(e){if(job===gift)$('friendStatus').textContent=e.responseStatus===404?'链接已过期、已撤销或不完整。':e.responseStatus===409?'附件分享暂不可用，请改用普通链接或导出文件。':e.message||'链接无效'}
+ finally{button.disabled=false}
+};
+$('closeFriend').onclick=()=>friendPanel.close();
+friendPanel.onclose=()=>{
+ gift=null;
+ if(/^#(play|gift)=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)
+};
+async function useGift(edit){
+ const selected=gift;
+ if(!selected||selected.author||!selected.data)return;
+ const {kind,data}=selected;
+ try{
+  const images=kind==='weapons'?await kitPictures(data):null;
+  if(selected!==gift)return;
+  friendPanel.close();setRanked(false);
+  if(kind==='weapons'){
+   if(edit)editKit(data,images,'fork');else playKit(data,images)
+  }else if(kind==='cards'){
+   if(edit){
+    openArena(false,'make');fillCard(data,data);
+    if(data.pack){$('packSource').value='original';syncCardClips();describeAttachments()}
+   }
+   else{arena.showModal();await playCard(data)}
+  }else if(edit){$('mods').click();loadDraft(data,introHelp)}
+  else{
+   const restore={mode:difficulty,art:activeArt,pack:activeMod,saved:modStored};
+   installPack(data,false);visiting=restore;init()
+  }
+ }catch(e){
+  if(!friendPanel.open&&arena.open)arena.close();
+  if(!friendPanel.open)friendUI('链接无效','链接已过期、已撤销或不完整。');
+  $('friendStatus').textContent=e.message||'链接无效'
+ }
+}
+$('editFriend').onclick=()=>useGift(true);
+$('startFriend').onclick=()=>useGift(false);
+$('cardLink').onclick=guard(()=>offerLink('cards',makeCard()));
+$('kitLink').onclick=kitAction(x=>offerLink('weapons',x));
+$('modLink').onclick=()=>{
+ try{
+  const pack=checkedPack(publicPack(draftMod));
+  if(draftMod.clips)pack.clips=checkClips(draftMod.clips);
+  offerLink('mods',pack)
+ }catch(e){message(e.message,true)}
+};
+$('gunLink').onclick=()=>{
+ try{
+  const slot=+$('gunSlot').value,i=slot-1,w=originals.weapons[i],patch=draftMod.weapons?.[slot]||{};
+  const x={kind:'arcade-weapon',v:1,nick:'Player',slot,name:patch.name||weaponNames[i],ammo:null,icon:null};
+  if(w){x.damage=patch.damage??w.d;x.interval=patch.interval??w.rate;if(patch.effect)x.effect=patch.effect}
+  if(draftMod.clips?.[gunKey()])x.clips={[gunKey()]:draftMod.clips[gunKey()]};
+  offerLink('weapons',checkWeapon(x))
+ }catch(e){message(e.message,true)}
+};
+function designAudio(card){
+ const out={};
+ for(const [key,s] of Object.entries((workshop.open?draftMod:activeMod)?.clips||{})){
+  if(key.startsWith('gun')||[card.a,card.b].some(id=>key==='boss'+card.boss+'.'+id))out[key]=s
+ }
+ return Object.keys(out).length?out:null
+}
+$('bossExtras').onclick=()=>offerLink('cards',{...bossPreview,clips:designAudio(bossPreview)});
+window.addEventListener('hashchange',openGift);
+openGift();
 function openSectionLink(){
  if(state!=='home'||!$('guide').hidden||document.querySelector('dialog[open]'))return;
  if(location.hash==='#forge'||location.hash==='#forge-demo'){

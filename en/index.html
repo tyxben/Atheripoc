@@ -608,6 +608,26 @@ body{font-family:Arial,Helvetica,sans-serif}
 #workshop #bossVoiceRow .clipBtn{flex:1.35;min-width:0}
 #workshop .clipBtn,#studio .clipBtn{overflow-wrap:anywhere}
 #clipPanel footer{position:sticky;bottom:0}
+#friendPanel{width:min(94vw,464px)}
+#friendPanel section{display:grid;gap:.95em}
+#friendPanel h2{font-size:1.15em;letter-spacing:0}
+#friendTitle{font-size:1.17em;color:#87ffe7;overflow-wrap:anywhere}
+#friendInfo,#friendStatus,#extraHelp{margin:0;line-height:1.55;white-space:pre-line;color:#d9d8ff}
+#friendStatus{color:#ffe269}
+#friendStatus:empty{display:none}
+#friendPanel #friendURL{padding:.75em;font:14px monospace;color:#8ff4ff;margin:0 0 .72em}
+#linkExtra{border-top:1px dashed #645b8a;padding-top:.83em}
+#linkExtra .row{margin-top:.7em}
+#friendPanel #makeExtra,#workshop .sendFriend,#studio #kitLink,#make #cardLink,#bossInvite #bossExtras{color:#7bffdf;background:#0b343e;border:1px solid #3eb5ae}
+#workshop .sendFriend,#make #cardLink,#bossInvite #bossExtras{width:100%;padding:.65em;margin-top:.65em;font-weight:800}
+#studio.sharing #shareActions{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;position:static}
+#studio.sharing #shareActions button{margin:0;padding:.7em .3em}
+#shareRule,#kitRule{display:block;color:#bdbbe5;line-height:1.42;margin-top:.55em}
+#kitRule{grid-column:1/-1}
+@media(max-width:680px){
+ #studio.sharing #shareActions{grid-template-columns:1fr 1fr}
+ #studio.sharing #shareActions #kitLink{grid-column:1/-1;grid-row:1}
+}
 </style><style>
 @media(max-width:600px){#hud #hearts,#hud.hasGold #hearts{font-size:min(3.7vw,2.55vh);letter-spacing:.04em}}
 #identity{width:min(420px,94vw)}#identity input,#identity select{width:100%;box-sizing:border-box}
@@ -982,6 +1002,20 @@ body{font-family:Arial,Helvetica,sans-serif}
 <button class="icon" id="pause" title="Pause (P)" aria-label="Pause" hidden><svg viewBox="0 0 18 18"><path d="M2 2H7V16H2ZM11 2H16V16H11Z"/></svg></button>
 </div>
 </div>
+<dialog id="friendPanel" class="panel" aria-labelledby="friendHeader">
+ <header><h2 id="friendHeader">Share with a friend</h2><button id="closeFriend" aria-label="Close">×</button></header>
+ <section>
+  <strong id="friendTitle"></strong>
+  <p id="friendInfo"></p>
+  <div id="linkResult">
+   <input id="friendURL" readonly aria-label="Share link">
+   <div class="row"><button id="copyFriend" class="yellow">Copy link</button></div>
+  </div>
+  <div id="linkExtra"><small id="extraHelp"></small><div class="row"><button id="makeExtra"></button></div></div>
+  <div class="row" id="playFriend"><button id="editFriend">Remix</button><button id="startFriend" class="yellow">Play now</button></div>
+  <small id="friendStatus" role="status"></small>
+ </section>
+</dialog>
 <dialog id="clipPanel" class="panel" aria-labelledby="clipTitle">
  <header><h2 id="clipTitle"></h2><button id="clipClose" aria-label="Close">×</button></header>
  <section>
@@ -991,7 +1025,7 @@ body{font-family:Arial,Helvetica,sans-serif}
   <canvas id="clipWave" width="800" height="112" aria-hidden="true"></canvas>
   <div class="row"><button id="clipListen">Preview</button><button id="clipClear">Remove</button></div>
   <p id="clipStatus" role="status"></p>
-  <small>Recorded and compressed locally. Audio is sent for review only if you opt in when posting.</small>
+  <small>Recorded and compressed locally. Upload only with a full link or when you include audio in a post.</small>
  </section>
  <footer class="row"><button id="clipCancel">Cancel</button><button id="clipUse" class="yellow">Use in draft</button></footer>
 </dialog>
@@ -1109,7 +1143,8 @@ body{font-family:Arial,Helvetica,sans-serif}
   <p id="attachmentInfo"></p><div id="picChoices"></div>
   <label class="clipConsent" id="cardConsent" hidden><input type="checkbox" id="cardInclude"><span>Include sounds (public if posted) · <b id="clipList"></b></span></label>
   <label class="check"><input id="includeFilm" type="checkbox">Include the last score and replay</label>
-  <div class="row"><button id="tryCard">Test</button><button id="exportCard">Export</button><button id="postCard" class="yellow">Submit</button></div>
+  <div class="row"><button id="tryCard">Test</button><button id="exportCard">Export</button><button id="postCard" class="yellow">Publish</button></div>
+  <button id="cardLink">Share with a friend</button><small id="shareRule">Only custom images and audio need review. Other work goes live immediately. Up to 3 posts a day across both galleries.</small>
  </section>
  <details id="receipts" hidden><summary>My submissions and withdrawal</summary><p id="contact"></p><div id="mine"></div></details>
  <footer><label>Player name<input id="alias" maxlength="12" placeholder="Guest" autocomplete="off"></label><span id="arenaStatus" role="status"></span></footer>
@@ -1153,6 +1188,7 @@ body{font-family:Arial,Helvetica,sans-serif}
   <p id="linkSummary"></p><small id="bossRecord"></small>
   <div id="privateLink"><label>Challenge link<input id="bossURL" readonly></label>
    <small>Anyone with this link can read and remix the text and settings. This does not publish to the gallery.</small></div>
+  <button hidden id="bossExtras">Share with audio</button>
   <p id="bossNote" role="status"></p>
   <div class="row"><button id="copyBoss">Copy link</button><button id="forkBoss">Remix</button><button id="acceptBoss">Play</button></div>
  </section>
@@ -1236,10 +1272,11 @@ body{font-family:Arial,Helvetica,sans-serif}
   <p id="skinNote" role="status"></p>
  </main>
  <footer id="shareActions" hidden>
+  <button id="kitLink">Share link</button>
   <button id="kitExport">Export kit</button>
   <button id="kitPlay">Equip & play</button>
   <button id="kitSave">Save locally</button>
-  <button id="kitPost">Submit</button>
+  <button id="kitPost">Publish</button>
  </footer>
  <footer><button id="clearArt">Reset all</button><button id="cancelStudio">Cancel</button><button id="applyArt">Save</button></footer>
 </dialog>
@@ -1339,9 +1376,11 @@ body{font-family:Arial,Helvetica,sans-serif}
    </div>
    <label>Weapon effect<select id="gunEffect"></select></label><small id="traitHelp"></small>
    <div class="clipEdit"><button class="clipBtn" id="gunClip"></button></div>
+   <button id="gunLink" class="sendFriend">Share weapon</button>
   </section>
   <label id="exportClipsRow" hidden class="clipConsent"><input type="checkbox" id="exportClips">Include audio in JSON exports only</label>
   <div class="modTools"><button id="modDemo">Example</button><button id="modImport">Import JSON</button><button id="modExport">Export JSON</button><input type="file" id="modFile" accept=".json,application/json" hidden></div>
+  <button id="modLink" class="sendFriend">Share settings</button>
   <p id="modMessage" role="status"></p>
   <details id="terms"><summary>MIT + NO CLAUDE · Full MITNC-1.0 license</summary><pre id="copyright"></pre></details>
  </div>
@@ -3764,7 +3803,7 @@ async function spotlight(){
  shelfAction++;
  const id=++requestNo,el=$('entries');
  el.replaceChildren();$('refreshHall').disabled=false;
- note('A daily rotation of approved work.');
+ note('Daily picks from public, unflagged work.');
  let picks={};
  if(network&&Date.now()>=blockedUntil)try{picks=await api('featured')}catch{}
  if(!arena.open||id!==requestNo)return;
@@ -5084,11 +5123,20 @@ try{
 for(const id of ['postCard','postScore'])$(id).disabled=true;
 for(const id of ['refreshHall','refreshRank'])$(id).disabled=!network;
 $('online').textContent=network?'Online':'Offline';
-const consent='Submit for review? Approved work, nickname and selected attachments become public for download, use and remix. Remix sources are self-reported. Each category keeps up to 100 approved and 100 pending items. Withdrawal keys stay in this browser. Downloaded copies cannot be recalled. Confirm you have permission and included no personal data.';
+const consent='Your nickname, work and selected attachments will be public for download, use and remix. Each category keeps up to 100 public and 100 pending items. Withdrawal keys stay in this browser. Downloaded copies cannot be recalled. Confirm you have permission and included no personal information.';
 const queued='Awaiting review. Withdraw under My submissions.';
 const receiptPrefix=englishGallery?'arc-en-receipt-':'arc-receipt-';
 function receiptRow(key){
- const {kind,id,title,token}=JSON.parse(localStorage.getItem(key));
+ const {kind,id,title,token,expires}=JSON.parse(localStorage.getItem(key));
+ if(kind==='gifts'){
+  if(expires<=Date.now()){localStorage.removeItem(key);return document.createDocumentFragment()}
+  const row=entryRow(title,'Link expires '+new Date(expires).toLocaleString());
+  addButton(row,'Revoke link',async()=>{
+   if(!confirm('Revoke this link?'))return;
+   await api('gifts/revoke',{withdrawToken:token});localStorage.removeItem(key);row.remove();note('Link revoked.')
+  });
+  return row
+ }
  const path=kind+'/'+id,row=entryRow(title,path);
  addButton(row,'Status',async()=>{
   const {status}=await api(path+'/status',{token});
@@ -5130,12 +5178,13 @@ async function submitCreation(kind,x,title){
   if($('online').dataset.level==='warn')throw Error(limitedClips);
   x={...x,shareAudio:true}
  }
+ x=compactArt(x);
  // Store the withdrawal key before sending. A lost response can be resolved by token.
  const token=crypto.randomUUID(),key=receiptPrefix+token;
  const save=id=>localStorage.setItem(key,JSON.stringify({kind,id,title,token}));
  save(0);
  try{
-  const result=await api(kind,{...x,withdrawToken:token});save(result.id)
+  const result=await api(kind,{...x,withdrawToken:token});save(result.id);return result
  }catch(err){
   if(err.responseStatus&&err.responseStatus<500)localStorage.removeItem(key);
   throw err
@@ -5175,8 +5224,13 @@ async function previewList(path,load){
 async function api(path,data){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),10000);
  try{
-  const res=await fetch((englishGallery&&path!=='info'?'/en/api/':'/api/')+path,{signal:ac.signal,cache:!data&&['cards','weapons'].includes(path)?'default':'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
+  const res=await fetch((englishGallery&&path!=='info'?'/en/api/':'/api/')+path,{signal:ac.signal,cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
   checkService(res);
+  if([401,403,429].includes(res.status)){
+   const reason=(await res.clone().json().catch(()=>({}))).error;
+   const msg={daily:'All 3 posts used today. Resets at midnight UTC+8. You can still share links.',suspended:'Posting suspended. Contact the gallery moderator.',login:'Set or recover a player name first.'}[reason];
+   if(msg)throw Object.assign(Error(msg),{responseStatus:res.status})
+  }
   if(res.status===409)throw Object.assign(Error(limitedClips),{responseStatus:409});
   if(!res.ok)throw Object.assign(Error(res.status===503?'Submissions are closed.':res.status===429?'Too many requests. Try again later.':res.status===413?'Challenge too large. Remove an attachment.':'Service unavailable or invalid data. Export locally instead.'),{responseStatus:res.status});
   if(!res.headers.get('Content-Type')?.includes('application/json'))throw Error('Hub unavailable. Export locally instead.');
@@ -5635,9 +5689,9 @@ $('exportCard').onclick=guard(()=>{const x=makeCard();if((x.pack||x.pics||x.film
 $('postCard').onclick=guard(async()=>{
  if(needIdentity())return;
  const x=makeCard(),btn=$('postCard');
- if(!confirm(reviewCard(x)+'\n'+consent))return;
+ if(!confirm(reviewCard(x)+'\n'+postPrompt(x)))return;
  btn.disabled=true;
- try{await submitCreation('cards',x,describe(x));note(queued)}finally{btn.disabled=!accepting}
+ try{const result=await submitCreation('cards',x,describe(x));note(postResult(result))}finally{btn.disabled=!accepting}
 });
 function addButton(parent,txt,fn){
  const b=document.createElement('button');b.textContent=txt;b.onclick=guard(fn);parent.append(b)
@@ -5722,7 +5776,7 @@ function studioKit(){
 function shareControls(){
  const busy=artBusy||postingGun;
  $('kitPost').disabled=busy||!accepting;
- $('kitPlay').disabled=$('kitExport').disabled=$('kitSave').disabled=busy;
+ $('kitLink').disabled=$('kitPlay').disabled=$('kitExport').disabled=$('kitSave').disabled=busy;
  renderIcon($('shareIcon'),artIndex,draftArt)
 }
 function editKit(x,images,origin){
@@ -5737,7 +5791,7 @@ function editKit(x,images,origin){
  for(const id of ['shareDamage','shareRate'])$(id).disabled=i===4;
  const sourceLine=sharedDraft.base?byline(sharedDraft.base)+'  ·  ':'';
  $('gunCredit').textContent=sourceLine+(i===4?'Fixed Splat damage. ':'')+
-  (network?'Approved weapons can be played, downloaded and remixed.':'Offline. Save locally or export a kit for a friend.');
+  (network?'Only custom images and audio need review. Other work goes live immediately. Up to 3 posts a day across both galleries.':'Offline. Save locally or export a kit for a friend.');
  draftArt=emptyArt();draftNames=defaultNames();draftNames[i]=x.name;draftArt.splice(i*2,2,...images);
  artIndex=i;artKind=0;artBusy=false;keys.clear();
  updateStudio();artNote('Save a copy before playing to keep your edits.');
@@ -5901,14 +5955,14 @@ $('kitPost').onclick=kitAction(async x=>{
  x.nick=me.nick;
  if(!network)return;
  const credit=x.base?'\n'+byline(x.base):'';
- if(!confirm('Submit '+x.name+' · '+x.nick+'?'+credit+(x.clips?'\n'+soundRights:'')+'\nIncludes this weapon’s name, stats, ammo, icon and preview.'+'\n'+consent))return;
+ if(!confirm('Publish '+x.name+' · '+x.nick+'?'+credit+(x.clips?'\n'+soundRights:'')+'\nIncludes this weapon’s name, stats, ammo, icon and preview.'+'\n'+postPrompt(x)))return;
  postingGun=true;shareControls();const draft=sharedDraft;studio.querySelector('main').inert=true;
  try{
-  await submitCreation('weapons',{...x,thumb:weaponPreview()},x.name);
+  const result=await submitCreation('weapons',x.ammo||x.icon?{...x,thumb:weaponPreview()}:x,x.name);
   if(sharedDraft!==draft)return;
   postingGun=false;studio.querySelector('main').inert=false;closeStudio();await loadShelf();
   if(arena.open&&!$('armory').hidden){
-   note(queued)
+   note(postResult(result))
   }
  }finally{studio.querySelector('main').inert=false;postingGun=false;if(sharedDraft)shareControls()}
 });
@@ -6056,7 +6110,8 @@ function decodeBossLink(raw){
  return {...x,pack}
 }
 function bossStats(card,win){
- const key='atheripoc-duel-records-v1',url=bossURL(card);
+ const key='atheripoc-duel-records-v1';let url;
+ try{url=bossURL(card)}catch{return ''}
  let row={url,runs:0,wins:0,best:0,seconds:0};
  try{
   const rows=JSON.parse(localStorage.getItem(key)||'[]').filter(r=>r&&typeof r.url==='string'&&[r.runs,r.wins,r.best].every(Number.isFinite));
@@ -6073,6 +6128,7 @@ function previewBoss(card,author){
  $('linkBossName').textContent=card?card.pack.title:'Invalid challenge';
  $('bossNote').textContent='';$('bossRecord').textContent='';
  $('privateLink').hidden=!author;
+ $('bossExtras').hidden=!author||!card||!designAudio(card);
  $('forkBoss').hidden=$('acceptBoss').hidden=author||!card;
  $('copyBoss').hidden=!card;
  if(card){
@@ -6135,7 +6191,13 @@ function fromDesign(run){
  }
 }
 $('testBoss').onclick=fromDesign(card=>launchDesign(card,true));
-$('sendBoss').onclick=fromDesign(card=>previewBoss(card,true));
+$('sendBoss').onclick=fromDesign(card=>{
+ try{bossURL(card)}catch{
+  const clips=designAudio(card);
+  return offerLink('cards',clips?{...card,clips}:card)
+ }
+ previewBoss(card,true)
+});
 $('submitBoss').onclick=fromDesign(card=>{
  openArena(false,'make');fillCard(card);source=forgeCredit;
  attachDesign(card)
@@ -6547,6 +6609,203 @@ $('kitClip').onclick=()=>editSound('kit');$('voicePolicy').onchange=updateClipLa
 $('ruleTwo').addEventListener('change',voiceOptions);
 $('modPolicy').addEventListener('change',voiceOptions);
 
+// The Worker substitutes its own sprite for each well-known ID. No trust in client thumbnails.
+let artRefs;
+function knownArt(){
+ if(!artRefs){
+  artRefs=[...stockKits,...foodKits].map(k=>k.ammo.src);
+  for(const k of stockKits){
+   const cv=layer(12,12),big=layer(96,96),g=big.getContext('2d');
+   drawBlueprint(cv,k.slot-1);g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,96,96);
+   artRefs.push(big.toDataURL())
+  }
+ }
+ return artRefs
+}
+function mapArt(data,transform){
+ if(data.kind==='arcade-weapon'){
+  for(const k of ['ammo','icon'])if(data[k])data[k]=transform(data[k])
+ }else if(data.pics){
+  data.pics=data.pics.map(p=>p?transform(p):null);
+  if(!data.pics.some(Boolean))delete data.pics
+ }
+}
+function compactArt(x,strip=false){
+ const data=copyData(x);
+ mapArt(data,p=>{
+  const i=knownArt().indexOf(p.src);
+  return i<0?(strip?null:p):{...p,src:'stock:'+i}
+ });
+ if(strip){delete data.clips;delete data.film;delete data.result}
+ return data
+}
+function hasUploads(x){
+ return !!(x.clips||[x.ammo,x.icon,...(x.pics||[])].some(p=>p&&!knownArt().includes(p.src)))
+}
+function postPrompt(x){
+ return (hasUploads(x)?'Custom images or sounds require approval before listing.':'This will go public immediately.')+'\n'+consent
+}
+function postResult(response){
+ return response.status==='approved'?'Published to the gallery.':queued
+}
+const friendPanel=$('friendPanel');
+let gift=null;
+const friendKind={weapons:'Weapon',cards:'Challenge',mods:'Remix'};
+function friendLabel({kind,data}){
+ return friendKind[kind]+' · '+(data.name||data.title||data.pack?.title||numberOf(data.boss-1)+' '+originals.board[data.boss-1].name)
+}
+function smallURL(kind,data){
+ const bytes=new TextEncoder().encode(JSON.stringify({kind,data:compactArt(data,true)}));
+ if(bytes.length>2600)return '';
+ return deskURL+'#play='+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+function unpackGift(raw,local){
+ record(raw,['kind','data'],'link');
+ const {kind,data}=raw;
+ if(typeof kind!=='string'||!Object.hasOwn(friendKind,kind)||!data||typeof data!=='object')throw Error();
+ if(local&&(data.clips||data.film||data.result))throw Error();
+ if(kind==='mods'){
+  const {clips,...pack}=data,mod=checkedPack(pack);
+  if(clips!==undefined)mod.clips=checkClips(clips);
+  return {kind,data:mod}
+ }
+ if(local)mapArt(data,p=>{
+  if(!/^stock:(0|[1-9][0-9]?)$/.test(p.src))throw Error();
+  return {...p,src:knownArt()[Number(p.src.slice(6))]}
+ });
+ if(kind==='weapons')checkWeapon(data);
+ else{
+  record(data,['v','boss','mode','a','b','nick','pack','base','film','pics','result','clips'],'card');
+  checkCard(data)
+ }
+ return {kind,data}
+}
+function friendUI(title,info,url='',extra='',hint='',play=false){
+ $('friendTitle').textContent=title;
+ $('friendInfo').textContent=info;$('friendStatus').textContent='';
+ $('linkResult').hidden=!url;$('friendURL').value=url;
+ $('linkExtra').hidden=!extra;$('makeExtra').textContent=extra;$('extraHelp').textContent=hint;
+ $('playFriend').hidden=!play;
+ if(!friendPanel.open)friendPanel.showModal()
+}
+function offerLink(kind,data){
+ const url=smallURL(kind,data),extra=hasUploads(data)||data.film||!url;
+ gift={kind,data:copyData(data),author:true};
+ const counts=[data.clips?'Sounds × '+Object.keys(data.clips).length:'',data.film?'Replay':'',[data.ammo,data.icon,...(data.pics||[])].some(p=>p&&!knownArt().includes(p.src))?'Custom images':''].filter(Boolean);
+ const hint=(counts.length?counts.join(' · ')+'\n':'')+'Want to include extras or share a large setup? Upload only what you have permission to share. Leave out personal details.';
+ friendUI(friendLabel(gift),url?'Settings and built-in assets only. No upload. Anyone with the link can use and forward it. This link cannot be revoked.':'Too large for a direct link. Create a 72-hour link or export a file.',url,extra&&network?'Create full link · 72 hours':'',hint);
+ if(extra&&!network)$('friendStatus').textContent='Export a file to share extras offline.'
+}
+function receiveGift(value){
+ gift=value;
+ const x=gift.data;
+ friendUI(friendLabel(gift),('This run is unranked. Your setup returns after play.'+(x.clips?'\nCustom sounds may play during the game.':'')),'','','',true)
+}
+function openGift(){
+ if(state!=='home'||document.querySelector('dialog[open]')||!/^#(play|gift)=/.test(location.hash))return;
+ const hash=location.hash;
+ try{
+  if(/^#gift=[a-f0-9]{32}$/.test(hash)&&network){
+   gift={code:hash.slice(6)};
+   friendUI('A friend shared a creation','This link may contain images or audio that have not been reviewed. Only open links you trust.','','Load creation','Download on request. Sounds will not autoplay.')
+  }else{
+   if(!/^#play=[A-Za-z0-9_-]{1,3467}$/.test(hash))throw Error();
+   const s=atob(hash.slice(6).replaceAll('-','+').replaceAll('_','/'));
+   if(s.length>2600)throw Error();
+   receiveGift(unpackGift(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s,c=>c.charCodeAt(0)))),true))
+  }
+ }catch{gift=null;friendUI('Invalid link','This link expired, was revoked or is incomplete.')}
+}
+$('copyFriend').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('friendURL').value);$('friendStatus').textContent='Copied. Send it to a friend.'}
+ catch{$('friendURL').focus();$('friendURL').select();$('friendStatus').textContent='Copy the selected link.'}
+};
+$('makeExtra').onclick=async()=>{
+ const job=gift,button=$('makeExtra');
+ if(!job||button.disabled)return;
+ button.disabled=true;$('friendStatus').textContent='Working…';
+ try{
+  if(Date.now()<blockedUntil)throw Error(offlineNotice);
+  if(job.code){
+   const value=await api('gifts/'+job.code);
+   if(job===gift)receiveGift(unpackGift(value,false));
+   return
+  }
+  if(!job.author){$('friendStatus').textContent='';return}
+  if(!confirm('Upload this creation with the listed extras? It stays off the gallery. Anyone with the link can view, download and share it for 72 hours. Downloaded copies cannot be recalled.')){$('friendStatus').textContent='';return}
+  const token=crypto.randomUUID(),key=receiptPrefix+token;
+  const entry={kind:'gifts',token,title:friendLabel(job),expires:Date.now()+72*3600000};
+  try{localStorage.setItem(key,JSON.stringify(entry))}catch{throw Error('Could not save a revocation key. Nothing uploaded.')}
+  let result;
+  try{result=await api('gifts',{kind:job.kind,data:compactArt(job.data),shareMedia:true,withdrawToken:token})}
+  catch(e){if(e.responseStatus<500)localStorage.removeItem(key);throw e}
+  finally{showMine()}
+  if(job===gift)friendUI(entry.title,'Valid for 72 hours. Off the gallery. Revoke early from your submissions in this browser.',deskURL+'#gift='+result.code)
+ }catch(e){if(job===gift)$('friendStatus').textContent=e.responseStatus===404?'This link expired, was revoked or is incomplete.':e.responseStatus===409?'Full links unavailable. Use a basic link or export a file.':e.message||'Invalid link'}
+ finally{button.disabled=false}
+};
+$('closeFriend').onclick=()=>friendPanel.close();
+friendPanel.onclose=()=>{
+ gift=null;
+ if(/^#(play|gift)=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)
+};
+async function useGift(edit){
+ const selected=gift;
+ if(!selected||selected.author||!selected.data)return;
+ const {kind,data}=selected;
+ try{
+  const images=kind==='weapons'?await kitPictures(data):null;
+  if(selected!==gift)return;
+  friendPanel.close();setRanked(false);
+  if(kind==='weapons'){
+   if(edit)editKit(data,images,'fork');else playKit(data,images)
+  }else if(kind==='cards'){
+   if(edit){
+    openArena(false,'make');fillCard(data,data);
+    if(data.pack){$('packSource').value='original';syncCardClips();describeAttachments()}
+   }
+   else{arena.showModal();await playCard(data)}
+  }else if(edit){$('mods').click();loadDraft(data,introHelp)}
+  else{
+   const restore={mode:difficulty,art:activeArt,pack:activeMod,saved:modStored};
+   installPack(data,false);visiting=restore;init()
+  }
+ }catch(e){
+  if(!friendPanel.open&&arena.open)arena.close();
+  if(!friendPanel.open)friendUI('Invalid link','This link expired, was revoked or is incomplete.');
+  $('friendStatus').textContent=e.message||'Invalid link'
+ }
+}
+$('editFriend').onclick=()=>useGift(true);
+$('startFriend').onclick=()=>useGift(false);
+$('cardLink').onclick=guard(()=>offerLink('cards',makeCard()));
+$('kitLink').onclick=kitAction(x=>offerLink('weapons',x));
+$('modLink').onclick=()=>{
+ try{
+  const pack=checkedPack(publicPack(draftMod));
+  if(draftMod.clips)pack.clips=checkClips(draftMod.clips);
+  offerLink('mods',pack)
+ }catch(e){message(e.message,true)}
+};
+$('gunLink').onclick=()=>{
+ try{
+  const slot=+$('gunSlot').value,i=slot-1,w=originals.weapons[i],patch=draftMod.weapons?.[slot]||{};
+  const x={kind:'arcade-weapon',v:1,nick:'Player',slot,name:patch.name||weaponNames[i],ammo:null,icon:null};
+  if(w){x.damage=patch.damage??w.d;x.interval=patch.interval??w.rate;if(patch.effect)x.effect=patch.effect}
+  if(draftMod.clips?.[gunKey()])x.clips={[gunKey()]:draftMod.clips[gunKey()]};
+  offerLink('weapons',checkWeapon(x))
+ }catch(e){message(e.message,true)}
+};
+function designAudio(card){
+ const out={};
+ for(const [key,s] of Object.entries((workshop.open?draftMod:activeMod)?.clips||{})){
+  if(key.startsWith('gun')||[card.a,card.b].some(id=>key==='boss'+card.boss+'.'+id))out[key]=s
+ }
+ return Object.keys(out).length?out:null
+}
+$('bossExtras').onclick=()=>offerLink('cards',{...bossPreview,clips:designAudio(bossPreview)});
+window.addEventListener('hashchange',openGift);
+openGift();
 function openSectionLink(){
  if(state!=='home'||!$('guide').hidden||document.querySelector('dialog[open]'))return;
  if(location.hash==='#forge'||location.hash==='#forge-demo'){

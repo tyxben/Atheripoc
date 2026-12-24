@@ -46,3 +46,8 @@ CREATE TABLE IF NOT EXISTS arcade_reads (
  day INTEGER PRIMARY KEY, spent INTEGER NOT NULL CHECK(spent >= 0),
  granted INTEGER NOT NULL CHECK(granted BETWEEN 1 AND 8)
 );
+
+-- One shared row per publisher in PLAYERS. A withdrawal doesn't reclaim a publication.
+CREATE TABLE IF NOT EXISTS publication_quota (
+ player INTEGER PRIMARY KEY, day INTEGER NOT NULL, used INTEGER NOT NULL CHECK(used BETWEEN 0 AND 3)
+);

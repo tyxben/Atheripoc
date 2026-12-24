@@ -1,6 +1,7 @@
 import {protect,reserve,costs,status} from './guard.mjs';
 import {players,current,credits} from './players.mjs';
-import {checkCard,checkWeapon,readFrame} from './.build/validation.mjs';
+import stock from './stock.mjs';
+import {checkCard,checkWeapon,readFrame,checkedPack,checkClips} from './.build/validation.mjs';
 
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const validNick=n=>typeof n==='string'&&/^[\p{L}\p{N}_-]{1,12}$/u.test(n);
@@ -49,9 +50,108 @@ async function allowAudio(env){
  const row=await env.PLAYERS.prepare('SELECT spent FROM arcade_reads WHERE day=?').bind(Math.floor(Date.now()/86400000)).first();
  return (row?.spent??0)<limit*.75
 }
+// Client-provided flags never decide whether a submission is public.
+// Resolve only known built-in sprite references. Any other image needs review.
+function artwork(obj,weapon){
+ return (weapon?[obj.ammo,obj.icon]:(obj.pics||[])).filter(Boolean)
+}
+function restoreArt(obj,weapon){
+ for(const image of artwork(obj,weapon)){
+  if(typeof image.src==='string'&&/^stock:(0|[1-9][0-9]?)$/.test(image.src)){
+   const preset=stock[Number(image.src.slice(6))];
+   if(!preset)throw Error('Unknown sprite');
+   image.src=preset.src
+  }
+ }
+}
+function mixed(env){return env.PUBLISH_POLICY==='mixed'}
+async function canPublish(env,player){
+ const stores=new Set([env.DB,env.OTHER_GALLERY].filter(Boolean));
+ const counts=await Promise.all([...stores].map(async db=>
+  (await db.prepare('SELECT strikes FROM gallery_strikes WHERE player=?').bind(player).first())?.strikes||0));
+ return counts.reduce((n,x)=>n+x,0)<3
+}
+async function usePublication(env,player){
+ const day=Math.floor((Date.now()+28800000)/86400000);
+ const row=await env.PLAYERS.prepare(`INSERT INTO publication_quota(player,day,used) VALUES (?,?,1)
+  ON CONFLICT(player) DO UPDATE SET day=excluded.day,
+   used=CASE WHEN day<excluded.day THEN 1 ELSE used+1 END
+  WHERE day<excluded.day OR (day=excluded.day AND used<3) RETURNING used`).bind(player,day).first();
+ return row?day:null
+}
+async function report(req,env,kind,id){
+ const who=await current(req,env);
+ if(!who)return json({error:'login'},401);
+ await reserve(env,6);
+ const db=env.DB;
+ await db.batch([
+  db.prepare(`INSERT OR IGNORE INTO gallery_votes(kind,item,player)
+   SELECT kind,item_id,? FROM moderation WHERE kind=? AND item_id=? AND status='approved'
+    AND NOT EXISTS(SELECT 1 FROM gallery_owner WHERE kind=? AND item=? AND player=?)`).bind(who.id,kind,id,kind,id,who.id),
+  db.prepare(`UPDATE moderation SET flagged=1,
+   status=CASE WHEN (SELECT count(*) FROM gallery_votes WHERE kind=? AND item=?)>=3 THEN 'pending' ELSE status END
+   WHERE kind=? AND item_id=? AND status='approved' AND EXISTS
+    (SELECT 1 FROM gallery_votes WHERE kind=? AND item=? AND player=?)`).bind(kind,id,kind,id,kind,id,who.id)
+ ]);
+ return json({ok:true})
+}
+// Unlisted shares never enter the public tables. A random link grants read access only.
+async function gifts(req,env,u,open){
+ const db=env.DB,now=Date.now(),path=u.pathname;
+ const code=path.match(/^\/api\/gifts\/([a-f0-9]{32})$/)?.[1];
+ if(!mixed(env))return json({error:'sharing_off'},409);
+ if(req.method==='GET'&&code){
+  if(!open||!await allowAudio(env))return audioClosed();
+  const row=await db.prepare('SELECT body FROM friend_links WHERE code=? AND expires>?').bind(code,now).first();
+  return row?json(JSON.parse(row.body)):json({},404)
+ }
+ if(req.method!=='POST'||!['/api/gifts','/api/gifts/revoke'].includes(path))return json({},404);
+ if(req.headers.get('Origin')!==u.origin||req.headers.get('Content-Type')?.split(';')[0]!=='application/json')return json({},403);
+ const revoke=path.endsWith('/revoke'),limit=revoke?256:1700000;
+ if(!int(Number(req.headers.get('Content-Length')),2,limit))return json({},413);
+ if(!(await env.POST_LIMIT.limit({key:req.headers.get('CF-Connecting-IP')||'local'})).success)return json({},429);
+ const raw=await req.text();
+ if(new TextEncoder().encode(raw).length>limit)return json({},413);
+ let payload;
+ try{payload=JSON.parse(raw)}catch{return json({},400)}
+ if(!uuid(payload?.withdrawToken))return json({},400);
+ const key=await receipt(payload.withdrawToken);
+ if(revoke){
+  await reserve(env,4);
+  await db.prepare('DELETE FROM friend_links WHERE receipt=?').bind(key).run();
+  return json({ok:true})
+ }
+ if(!open||!await allowAudio(env))return audioClosed();
+ const {kind,data}=payload;
+ if(payload.shareMedia!==true||!['weapons','cards','mods'].includes(kind))return json({},400);
+ let value;
+ try{
+  if(kind==='mods'){
+   const {clips,...config}=data;
+   value=checkedPack(config);
+   if(clips!==undefined)value.clips=checkClips(clips)
+  }else{
+   restoreArt(data,kind==='weapons');
+   value=kind==='weapons'?checkWeapon(data):cardBody(data)
+  }
+ }catch{return json({},400)}
+ const body=JSON.stringify({kind,data:value});
+ if(new TextEncoder().encode(body).length>(kind==='weapons'?262144:kind==='mods'?786432:1700000))return json({},413);
+ await reserve(env,24);
+ const id=crypto.randomUUID().replaceAll('-',''),expires=now+72*3600000;
+ // Bound storage even under concurrent POSTs. Evict at most one expired row per write.
+ const [,added]=await db.batch([
+  db.prepare('DELETE FROM friend_links WHERE code IN (SELECT code FROM friend_links WHERE expires<=? ORDER BY expires LIMIT 1)').bind(now),
+  db.prepare('INSERT INTO friend_links(code,receipt,expires,body) SELECT ?,?,?,? WHERE (SELECT count(*) FROM friend_links)<48').bind(id,key,expires,body)
+ ]);
+ if(!added.meta.changes)return json({error:'full'},409);
+ return json({code:id,expires},201)
+}
+
 async function route(req,env){
  const u=new URL(req.url),p=u.pathname,db=env.DB;
  const contact=env.REVIEW_CONTACT?.trim()||'',open=env.SUBMISSIONS==='review'&&!!contact;
+ if(p.startsWith('/api/gifts'))return gifts(req,env,u,open);
  // Only allow the two literal table names in SQL.
  if(['/api/me','/api/availability','/api/start','/api/scores'].includes(p))return players(req,env,readFrame);
  const match=p.match(/^\/api\/(cards|weapons)(?:\/([0-9]{1,15})(?:\/(report|withdraw|status|audio))?)?$/);
@@ -106,6 +206,7 @@ async function route(req,env){
  try{data=JSON.parse(raw);if(!data||typeof data!=='object')throw Error()}catch{return json({},400)}
  if(action){
   if(action==='report'){
+   if(mixed(env))return report(req,env,kind,id);
    await db.prepare("UPDATE moderation SET flagged=1 WHERE flagged=0 AND kind=? AND item_id=? AND status='approved'").bind(kind,id).run();
    return json({ok:true})
   }
@@ -125,6 +226,7 @@ async function route(req,env){
  const token=data.withdrawToken;delete data.withdrawToken;
  if(kind&&!uuid(token))return json({},400);
  try{
+  restoreArt(data,weapon);
   if(weapon){
    thumb=data.thumb;delete data.thumb;
    if(thumb!==undefined&&(typeof thumb!=='string'||!/^[A-Za-z0-9+/]{768}$/.test(thumb)))throw Error('Invalid preview');
@@ -134,19 +236,32 @@ async function route(req,env){
  const owner=await current(req,env);
  if(!owner||obj.nick!==owner.nick)return json({error:'login'},401);
  if(hasAudio&&!await allowAudio(env))return audioClosed();
+ const media=artwork(obj,weapon),preset=stock.find(p=>p.src===(obj.icon||obj.ammo)?.src);
+ const needsReview=hasAudio||media.some(image=>!stock.some(p=>p.src===image.src))||!!thumb&&!preset;
+ const decision=mixed(env)&&!needsReview?'approved':'pending';
+ if(decision==='approved')thumb=preset?.thumb;
+ if(mixed(env)&&!await canPublish(env,owner.id))return json({error:'suspended'},403);
  await reserve(env,costs.creation);
  const {slot,nick,name,damage,interval,effect,base,v,boss,mode,a,b,pack,pics,film}=obj;
  const audioFlag=hasAudio?{hasAudio:true}:{};
  const summary=JSON.stringify(weapon?{...audioFlag,slot,nick,name,damage,interval,effect,base,thumb}:
   {...audioFlag,v,nick,boss,mode,a,b,base,bossName:pack?.bosses?.[boss]?.name,pack:!!pack,pics:!!pics,film:!!film});
  const hash=await receipt(token);
- // One batch is a transaction. New submissions never evict approved work.
- const [write]=await db.batch([
+ const day=mixed(env)?await usePublication(env,owner.id):null;
+ if(mixed(env)&&day===null)return json({error:'daily'},429);
+ const ops=[
   db.prepare('INSERT INTO '+kind+'(summary,body) VALUES (?,?)').bind(summary,JSON.stringify(obj)),
-  db.prepare('INSERT INTO moderation(kind,item_id,receipt) SELECT ?,max(id),? FROM '+kind).bind(kind,hash),
-  db.prepare("DELETE FROM "+kind+" WHERE id IN (SELECT item_id FROM moderation WHERE kind=? AND status='pending' ORDER BY item_id DESC LIMIT -1 OFFSET 100)").bind(kind)
- ]);
- return json({id:write.meta.last_row_id,status:'pending'},201)
+  db.prepare('INSERT INTO moderation(kind,item_id,receipt,status) SELECT ?,max(id),?,? FROM '+kind).bind(kind,hash,decision)
+ ];
+ if(mixed(env))ops.push(db.prepare('INSERT INTO gallery_owner(kind,item,player) SELECT ?,max(id),? FROM '+kind).bind(kind,owner.id));
+ ops.push(db.prepare('DELETE FROM '+kind+' WHERE id IN (SELECT item_id FROM moderation WHERE kind=? AND status=? ORDER BY item_id DESC LIMIT -1 OFFSET 100)').bind(kind,decision));
+ try{
+  const [write]=await db.batch(ops);
+  return json({id:write.meta.last_row_id,status:decision},201)
+ }catch(err){
+  if(day!==null)await env.PLAYERS.prepare('UPDATE publication_quota SET used=used-1 WHERE player=? AND day=? AND used>0').bind(owner.id,day).run();
+  throw err
+ }
 }
 export function markdown(rows){
  const header=['# Atheripoc · 玩家榜','', '最近 1,000 局，按模式和难度分组。每组同名合并，显示最高分。成绩由玩家自报。','',

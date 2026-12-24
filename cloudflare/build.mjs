@@ -18,7 +18,7 @@ writeFileSync('.build/validation.mjs',[
  slice('const oneBased=', 'function materialize('),
  slice('function readFrame(', 'function showFrame('),
  slice('function checkCard(', 'function describe('),
- 'export {checkCard,checkWeapon,readFrame};'
+ 'export {checkCard,checkWeapon,readFrame,checkedPack,checkClips};'
 ].join('\n'));
 
 // Generate both language bundles before Wrangler resolves the shared site entry.
