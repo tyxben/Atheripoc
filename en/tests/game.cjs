@@ -49,11 +49,13 @@ async function exercise(browser,width,height,blocked=false){
   init();arm(1);
   const visited=new Set();
   for(let j=0;j<30000&&['live','dying'].includes(state);j++){
+   // Clear orange shots, break shields, then use homing rounds on wide arenas.
+   if(j%18===0)arm(drones.length?2:phase===0?1:W>H*1.2?3:0);
    visited.add(phase);goal=target(player.x).x;
    if(foes.some(f=>Math.abs(f.x-player.x)<18&&f.y-player.y>-34&&f.y<player.y+8))goal+=player.x>W/2?-60:60;
    if(laser>0)goal=laserX<W/2?laserX+43:laserX-43;
    // Read the same lane cues the player sees. Wait a moment before reacting.
-   if(volley&&volley.left<volley.lead-.18){
+   if(volley&&volley.left<volley.lead-.32){
     if(volley.wall)goal=volley.center;
     else if(Math.abs(goal-volley.center)<volley.half+12)goal=volley.center+(volley.center<W/2?54:-54)
    }

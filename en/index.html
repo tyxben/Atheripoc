@@ -1730,9 +1730,9 @@ function jet(x,y,t,wp,immune){
 }
 const shellColor='#e5faff',weapons=[
  {n:'Twin',color:'#59faff',rate:.082,d:5},
- {n:'Spread',color:'#ffd544',rate:.38,d:10},
- {n:'Beam',color:'#ff4eaf',rate:.05,d:5},
- {n:'Seeker',color:'#c2ff56',rate:.51,d:22}
+ {n:'Spread',color:'#ffd544',rate:.40,d:9},
+ {n:'Beam',color:'#ff4eaf',rate:.048,d:5},
+ {n:'Seeker',color:'#c2ff56',rate:.47,d:22}
 ];
 const rideKey='atheripoc-ride-v1',rideList=['rail','wheel','tank','jet','saucer','crab','cat','arcade'];
 const rideNames=["Rail Gun", "Howitzer", "Tank", "Jet", "UFO", "Robo Crab", "Ginger Cat", "Arcade"];
@@ -1839,13 +1839,14 @@ function graze(b){
  score+=50*Math.min(5,grazeStreak);emp=Math.max(0,emp-.5);
  burst(b.x,b.y,ice,4,25);tone(850,1150+100*Math.min(5,grazeStreak),.065,.024,'triangle')
 }
+// Remember the last shot from each gun so reselecting it cannot skip a reload.
+const readyAt=weapons.map(()=>0);
 function arm(i){
- if(onAir)return;
- if(fixedWeapon())return;
+ if(state==='paused'||onAir||fixedWeapon()||wp===i)return;
  setWeapon(i);
  if(policy==='quota')return;
  cd=0;
- if(state==='live'){cd=weapons[i].rate*.4;tone(250+90*i,650,.1,.035)}
+ if(state==='live'){cd=Math.max(readyAt[i]-time,weapons[i].rate*.4);tone(250+90*i,650,.1,.035)}
 }
 weapons.forEach(({n,color},i)=>{
  let b=document.createElement('button');b.className='slot weapon';b.innerHTML='<kbd>'+(i+1)+'</kbd><canvas width="32" height="19"></canvas><span class="weaponTitle"></span>';b.lastChild.textContent=n;b.title=['Twin barrels, rapid fire','Spread shot breaks orange bullets','Double damage to shield drones','Homes in on the nearest target'][i];b.onclick=()=>arm(i);$('load').append(b);
@@ -3165,7 +3166,9 @@ function init(which=-1){
  practice=which;transition=0;grazes=grazeGlow=grazeStreak=grace=0;resetFilm();
  unlock();show('live');time=0;player={x:W/2,y:H*(portrait?.815:.835)};goal=player.x;boss={x:W/2,y:portrait?H*.337:128,hp:maxHp,hit:0};
  instant=which>=0&&unlimited&&!visiting;fuel=instant?500:0;dunks=0;chatter=0;score=0;lives=levels[difficulty].hearts;hurt=1;emp=0;shake=flash=killClock=0;pulse=1;
- drones=[];shots=[];foes=[];pieces=[];arm(visiting?.startGun??0);stage(practice<0?0:practice);hud();beginTicket()
+ drones=[];shots=[];foes=[];pieces=[];
+ readyAt.fill(0);setWeapon(visiting?.startGun??0);cd=weapons[wp].rate*.4;
+ stage(practice<0?0:practice);hud();beginTicket()
 }
 // One ramp across all three modes. Only ordinary projectiles use the speed multiplier.
 const pacing=board.map((_,i)=>({
@@ -3250,6 +3253,7 @@ function fire(){
   tone(185,120,.08,.015);return
  }
  let w=weapons[wp];cd+=policy==='quota' ? .7 : w.rate;
+ if(policy!=='quota')readyAt[wp]=time+cd;
  function bullet(x,vx,vy){shots.push({x:player.x+x,y:player.y-10,dx:vx,dy:vy,i:wp,skin:roundArt(wp)})}
  if(wp===0){bullet(-8,0,-440);bullet(8,0,-440);tone(780,230,.08,.018)}
  if(wp===1){for(let i=-3;i<=3;i++)bullet(i*1.8,i*30,-360);tone(135,33,.23,.08,'sawtooth');shake=1.5}

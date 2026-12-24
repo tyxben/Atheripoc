@@ -52,7 +52,7 @@ Slide under the boss to aim. Keep an eye on the warning above the stage. A red c
 | Splat the boss | E at 100 charge | Tap the lit 💩 button |
 | Pause | P or Esc | Tap the pause icon |
 
-The **Twin** fires straight up. **Spread** shreds orange press releases. The **Beam** does double damage to shield drones. The **Seeker** follows a target while you concentrate on staying alive.
+Use **Twin** when you can stay under the boss. **Spread** shreds orange press releases with seven pellets per shot. **Beam** deals double damage to shield drones. Switch to **Seeker** when dodging takes all your attention. Each gun keeps its own reload timer when you switch.
 
 Let a bullet skim past your ride to shave half a second off Pulse. String grazes together within 1.6 seconds to raise the bonus from 50 to 250 points per bullet. Getting hit breaks the streak.
 

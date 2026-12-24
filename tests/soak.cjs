@@ -7,13 +7,15 @@ for (const [width,height] of [[1366,768],[390,844],[844,390],[320,568],[768,844]
  const results=await p.evaluate(()=>{
  const record={runs:0,clears:0,bombs:0,frames:0,maxShots:0};
  for(let i=0;i<18;i++){
-  // Open with the fast shotgun profile, then rotate all weapons at the usual reaction time.
-  const reaction=i===0 ? .18 : .22;
-  home();setLevel(i%3);init();arm(i===0?1:i%4);
+  // Keep the shotgun-only opener and use one standard run to exercise mid-fight swaps.
+  const tactical=i===3;
+  const reaction=i===0 ? .18 : tactical ? .32 : .22;
+  home();setLevel(i%3);init();arm(i===0||tactical?1:i%4);
   if(lives!==[6,5,4][i%3]||goldLeft!==goldUnlocked||dunks||grazes||score||flight||splat||policy||goldFlying||goldSplash)throw Error('start dirty '+i);
   const start=goldLeft;let ammoUsed=0;
   for(let j=0;j<45000&&['live','dying'].includes(state);j++){
    if(state==='live'&&j%500===100){pause();if(state!=='paused')throw Error('no pause');pause()}
+   if(tactical&&j%18===0)arm(drones.length?2:phase===0?1:W>H*1.2?3:0);
    goal=target(player.x).x;
    if(foes.some(f=>Math.abs(f.x-player.x)<18&&f.y-player.y>-34&&f.y<player.y+8))goal+=player.x>W/2?-60:60;
    if(laser>0)goal=laserX<W/2?laserX+43:laserX-43;

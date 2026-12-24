@@ -11,6 +11,7 @@ node tests/free.cjs
 node tests/ranked.cjs
 node tests/events.cjs
 node tests/game.cjs
+node tests/balance.cjs
 node tests/desk.cjs
 node tests/food.cjs
 node tests/ammo.cjs
