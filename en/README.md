@@ -47,7 +47,7 @@ Slide under the boss to aim. Keep an eye on the warning above the stage. A red c
 | --- | --- | --- |
 | Move | Mouse, A / D or arrow keys | Drag across the playfield |
 | Switch weapon | 1–4, mouse wheel or click | Tap a weapon |
-| Change ammo | 5 / 6 / 7 for Banana, Bad Egg or Poo Shot. Q cycles, 0 restores your loadout. | Tap an ammo icon |
+| Change ammo | 5 / 6 / 7 for Banana, Bad Egg or Poo Shot. Q cycles, 0 restores your loadout. | Tap an ammo icon or tap **Cycle** to switch to the next one |
 | Clear bullets | Space | Tap **Pulse** |
 | Splat the boss | E at 100 charge | Tap the lit 💩 button |
 | Pause | P or Esc | Tap the pause icon |

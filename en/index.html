@@ -34,14 +34,14 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 #self{position:absolute;top:3%;left:3%}#hearts{color:#ff4481;letter-spacing:.15em;font-size:clamp(16px,2.9vh,40px);line-height:1.1}#points{font-size:clamp(12px,2.05vh,24px);color:#fff5a1}
 #load{position:absolute;bottom:max(2.1%,env(safe-area-inset-bottom));width:100%;display:flex;justify-content:center;gap:1.35vh}
 .slot{border:2px solid #555092;background:#0c0b29ee;height:7.1vh;min-height:43px;width:min(17vw,18.8vh);box-shadow:0 3px #080524;font-weight:800;color:#c1c0e4;gap:.4em;position:relative;font-size:clamp(12px,1.9vh,24px)}
-.slot canvas{width:min(6.2vh,7vw)}.slot kbd{font:900 .76em var(--mono);align-self:start;margin-top:.62em;color:#aaa6da}
+.slot canvas{width:min(6.2vh,7vw)}
 .slot.on{border-color:#ffea58;color:#fff481;background:#352044;box-shadow:0 0 0 2px #251032,0 0 14px #ffd94260}
 #emp{border-color:#23e9fb;color:#74f7ff;background:linear-gradient(to right,#134971 var(--cool),#151332 var(--cool))}
 #talk{position:absolute;top:12%;left:50%;transform:translateX(-50%);max-width:96%;background:#100829f0;border:2px solid #ffe361;box-shadow:0 3px #1b1027;padding:.45em 1em;white-space:nowrap;color:#ffef87;font-size:clamp(12px,2.1vh,24px)}
 #end{background:#04041dc9;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2vh}
 #end h2{font-size:calc(var(--u)*7.4);margin:0;color:#ffe946;font-weight:1000;letter-spacing:.055em;text-shadow:0 .07em #ff7133,0 .14em #481856}
 #endText{font-weight:bold;line-height:1.8;white-space:pre-line;color:#d4ddff;font-size:clamp(14px,2.3vh,26px)}#end .start{position:relative;top:auto;left:auto;transform:none;margin:2.8vh auto 1vh}#exit{color:#d3ccfa;font-size:clamp(14px,2vh,28px);font-weight:bold;padding:.8em}
-@media(max-aspect-ratio:9/10){#logo{width:95%;top:48.8%}#play{top:66.5%}.hint{top:77%}.desk{display:none}.mobile{display:inline}#hp{width:88%;top:10.6%}#talk{top:17.8%;font-size:min(3.5vw,1.9vh)}#load{gap:1vw}.slot{flex-direction:column;width:18.3vw;gap:1px;height:8vh}.slot kbd{display:none}.slot canvas{width:10vw}#emp{font-size:12px}#controls{top:3%}#best{bottom:3%}}
+@media(max-aspect-ratio:9/10){#logo{width:95%;top:48.8%}#play{top:66.5%}.hint{top:77%}.desk{display:none}.mobile{display:inline}#hp{width:88%;top:10.6%}#talk{top:17.8%;font-size:min(3.5vw,1.9vh)}#load{gap:1vw}.slot{flex-direction:column;width:18.3vw;gap:1px;height:8vh}.slot canvas{width:10vw}#emp{font-size:12px}#controls{top:3%}#best{bottom:3%}}
 @media(max-height:480px) and (orientation:landscape){#play{min-height:31px;min-width:142px;font-size:15px}.hint{top:81%;font-size:11px}.slot{min-height:28px}.icon{width:30px}}
 
 #stamp{position:absolute;top:3.1%;left:50%;transform:translateX(-50%);font:1000 min(3vh,4vw) 'Avenir Next',Arial,sans-serif;letter-spacing:.125em;color:#fff4d9;text-shadow:0 2px #110619;display:flex;align-items:center;gap:.26em;line-height:1}
@@ -92,9 +92,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 @media(max-aspect-ratio:9/10){#policyNotice{top:17.1%;font-size:min(3.7vw,1.9vh)}}
 #dunk{position:absolute;top:11.1%;left:3%;font-size:clamp(12px,1.84vh,24px);height:max(4.9vh,34px);width:min(21vw,23vh);border:2px solid #e69a47;color:#ffeab4;box-shadow:0 3px #1c0b30;background:linear-gradient(to right,#854124 var(--poo),#17122ff5 var(--poo));letter-spacing:.04em;text-shadow:0 2px #320d2a;gap:.4em}
 #dunk span{font-size:1.42em}
-#dunk kbd{font:900 1em var(--mono);border:1px solid #ffcc6a;padding:0 .3em}
 #dunk.ready{background:#ffdd40;color:#341135;text-shadow:none;border-color:#fff9c6;box-shadow:0 3px #ea6834,0 0 19px #ffb231bb}
-#dunk.ready kbd{border-color:#941b35}
 #talk.hot{color:#fff9b3;border-color:#ffb32d;background:#4f112c}
 @media(min-aspect-ratio:9/10){
  #board{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.15vh;width:min(94vw,141vh)}
@@ -105,13 +103,13 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 }
 @media (max-aspect-ratio:9/10){
  #dunk{left:48%;width:24%;height:5.3vh;top:3.1%;font-size:min(3.25vw,1.65vh);gap:.15em}
- #dunk kbd{display:none}#dunk span{font-size:1.2em}#hearts{font-size:min(5.4vw,2.6vh)}#points{font-size:min(3.4vw,1.8vh)}
+ #dunk span{font-size:1.2em}#hearts{font-size:min(5.4vw,2.6vh)}#points{font-size:min(3.4vw,1.8vh)}
  #controls{gap:.9vw}#controls .icon{width:min(10.6vw,5.4vh)}#talk{font-size:min(3.22vw,1.7vh)}
  #guide{padding-top:1vh}#return{border:2px solid #17133b}
  #file b{display:inline}
 }
 @media(max-height:490px) and (orientation:landscape){
- .slot{width:17vw;white-space:nowrap}#load{gap:1vw}.slot kbd{display:none}#end{gap:1.2vh}#dunk{top:14%;height:7vh;font-size:11px;width:21vw}#guide{overflow:auto}
+ .slot{width:17vw;white-space:nowrap}#load{gap:1vw}#end{gap:1.2vh}#dunk{top:14%;height:7vh;font-size:11px;width:21vw}#guide{overflow:auto}
  #talk{font-size:11px}#endText{line-height:1.4;font-size:12px}
  .card span,.card em{font-size:10px}
 }
@@ -361,7 +359,6 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 @media(max-aspect-ratio:9/10){#modes{top:78%}}
 @media(max-height:540px) and (orientation:landscape){#modes{top:80.5%}#homeLinks{bottom:2.5%}}
 #goldBomb{position:absolute;right:3%;top:11.1%;height:max(5.2vh,36px);padding:0 .5em;gap:.42em;border:2px solid #ffd553;color:#fff6aa;background:linear-gradient(#592247,#281431);box-shadow:0 3px #ae561c,inset 0 0 10px #ffa91435;font-size:clamp(12px,1.85vh,24px)}
-#goldBomb kbd{border:1px solid #ffda58;padding:0 .3em}
 #goldBomb canvas{height:100%;aspect-ratio:1}
 #goldAward{display:flex;align-items:center;text-align:left;gap:1em;padding:.65em 1.2em;border:2px solid #ffe174;background:linear-gradient(115deg,#331430,#47204c 75%,#241639);box-shadow:inset 0 -3px #8a3842,0 0 2em #ffb42a33;max-width:94%;font-size:clamp(13px,1.95vh,21px)}
 #goldAward canvas{width:4.5em;flex-shrink:0}
@@ -371,7 +368,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 @media(max-aspect-ratio:9/10){
  #goldBomb{width:11%;right:26.5%;top:3.1%;height:5.3vh;padding:0;gap:0}
  #goldBomb canvas{width:100%;height:auto;max-height:100%;object-fit:contain}
- #goldBomb b,#goldBomb kbd{display:none}
+ #goldBomb b{display:none}
  #hud.hasGold #dunk{left:38.5%;width:22.7%;letter-spacing:0}
  #hud.hasGold #hearts{font-size:min(4.65vw,2.6vh)}
  #hud.hasGold #dunk.longTitle #powerName{font-size:min(2.45vw,1.5vh)}
@@ -602,42 +599,64 @@ body{font-family:Arial,Helvetica,sans-serif}
 </style><style>
 /* Gun slots and ammunition stay separate so a tap never changes the fire rate. */
 #screen{height:calc(100% - max(0px,env(safe-area-inset-bottom,0px) - 1dvh))}
-#combatDock{position:absolute;left:1.5%;right:1.5%;bottom:max(1.8%,env(safe-area-inset-bottom));display:flex;align-items:stretch;justify-content:center;gap:1.5vh;--cell:min(14.8vh,12.3vw);--tile:clamp(35px,7.1vh,88px)}
+#combatDock{position:absolute;left:1.5%;right:1.5%;bottom:max(1.8%,env(safe-area-inset-bottom));display:flex;align-items:stretch;justify-content:center;gap:1.5vh;--cell:min(14.8vh,11.2vw);--tile:clamp(35px,7.1vh,88px)}
 #combatDock #load{position:static;width:auto;gap:min(.9vh,.65vw)}
 #combatDock .slot{width:var(--cell);min-height:0;height:var(--tile);gap:.22em;font-size:clamp(11px,min(1.73vh,1.33vw),22px)}
 #combatDock .slot canvas{max-width:36%}
-#ammoQuick{display:grid;grid-template-columns:repeat(4,1fr);gap:min(.62vh,.48vw)}
-#ammoQuick button{width:min(8.7vh,7vw);height:var(--tile);position:relative;flex-direction:column;gap:.12em;color:#d5d2f1;font-size:clamp(10px,min(1.42vh,1.12vw),19px);line-height:1.1;border:2px solid #665789;background:#171234f5;box-shadow:0 3px #080524;white-space:nowrap}
+#ammoQuick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:min(.62vh,.48vw)}
+#ammoQuick button{width:min(8.7vh,6.45vw);height:var(--tile);position:relative;flex-direction:column;gap:.12em;color:#d5d2f1;font-size:clamp(10px,min(1.42vh,1.12vw),19px);line-height:1.1;border:2px solid #665789;background:#171234f5;box-shadow:0 3px #080524;white-space:nowrap}
 #ammoQuick button[aria-pressed=true]{background:#123647;border-color:#71ffda;color:#9effed;box-shadow:inset 0 -3px #1f877b,0 0 9px #69ffdb38}
 #ammoQuick canvas{width:min(3.35vh,3.25vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
-#ammoQuick kbd{position:absolute;top:3px;left:4px;line-height:1;font-family:var(--mono);font-size:.92em;color:inherit}
-@media(min-aspect-ratio:9/10) and (max-aspect-ratio:13/10){
+/* Keep shortcuts visible even on touch screens with a paired keyboard. */
+#combatDock kbd,#hud #dunk kbd,#hud #goldBomb kbd{
+ display:grid;place-items:center;flex:none;align-self:center;margin:0;
+ font:900 clamp(11px,1.64dvh,20px)/1 var(--mono);letter-spacing:0;text-shadow:none;
+ min-width:1.36em;height:1.36em;padding:0 .15em;border:1px solid #9b99cf;
+ background:#242047;color:#f2f1ff;border-radius:3px;box-shadow:0 2px #090729
+}
+#combatDock .on kbd,#hud #goldBomb kbd,#hud #dunk.ready kbd{background:#ffdf5a;color:#2c193b;border-color:#fff4a4}
+#ammoQuick [aria-pressed=true] kbd{background:#7fffd9;color:#092532;border-color:#c4ffeb}
+#ammoQuick kbd{position:absolute;top:2px;left:2px}
+#ammoQuick canvas{max-width:41%;margin-left:25%;object-fit:contain}
+#combatDock #emp,#ammoQuick #cycleAmmo{flex-direction:column;gap:.24em;white-space:nowrap}
+#combatDock #emp kbd,#ammoQuick #cycleAmmo kbd{position:static;border-color:#66c9eb;color:#a7faff;background:#103454}
+#combatDock .slot canvas{max-width:31%;object-fit:contain}
+@media(max-aspect-ratio:13/10),(max-width:760px),(max-height:370px){
  #combatDock .slot{flex-direction:column;gap:0}
- #combatDock kbd{display:none}
- #combatDock .slot canvas{max-width:50%;max-height:48%}
- #ammoQuick button{font-size:min(1.38vh,1.4vw)}
+ #combatDock .weapon kbd{position:absolute;top:2px;left:2px}
+ #combatDock .slot canvas{max-width:48%;max-height:48%;margin-left:20%}
+ #ammoQuick button{font-size:min(1.38vh,1.28vw)}
+ #ammoQuick canvas{margin-left:24%}
 }
 @media(min-aspect-ratio:9/10) and (max-height:530px){
- #combatDock{bottom:1%;--tile:clamp(28px,9.5dvh,42px);--cell:min(17.8vh,12.3vw)}
- #combatDock .slot{font-size:min(2.55vh,1.54vw)}
- #combatDock kbd,#ammoQuick span{display:none}
- #ammoQuick button{width:min(9.5vh,7vw)}
- #ammoQuick canvas{width:min(6.4vh,4.9vw)}
+ #combatDock{bottom:1%;--tile:clamp(30px,9.5dvh,42px);--cell:min(19.6vh,11.2vw)}
+ #combatDock .slot{font-size:clamp(9px,min(2.65vh,1.54vw),12px)}
+ #ammoQuick button:not(#cycleAmmo) span{display:none}
+ #ammoQuick button{width:min(11.6vh,6.45vw)}
+ #ammoQuick canvas{width:min(5.5vh,3.3vw);margin-left:31%}
+ #combatDock #emp,#ammoQuick #cycleAmmo{gap:1px;font-size:9px}
+ #combatDock kbd{font-size:10px}
+ #ammoQuick canvas{max-width:40%;margin-left:39%}
+}
+@media(min-aspect-ratio:9/10) and (max-width:760px),(min-aspect-ratio:9/10) and (max-height:370px){
+ #combatDock .weapon canvas{max-height:46%;margin-left:21%}
+ #combatDock .weapon .weaponTitle{max-width:95%;white-space:nowrap;line-height:1.1;font-size:9px}
+ #combatDock .weapon kbd,#ammoQuick kbd{top:1px;left:1px}
 }
 @media(max-aspect-ratio:9/10){
- #combatDock{bottom:max(.85%,env(safe-area-inset-bottom));left:2%;right:2%;flex-direction:column-reverse;gap:clamp(4px,.6dvh,8px);--tile:clamp(34px,6.45dvh,70px)}
+ #combatDock{bottom:max(.85%,env(safe-area-inset-bottom));left:2%;right:2%;flex-direction:column-reverse;gap:clamp(4px,.6dvh,8px);--tile:clamp(36px,6.45dvh,70px)}
  #combatDock #load{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1vw}
- #combatDock .slot{width:auto;font-size:clamp(10px,3vw,18px);gap:0}
- #combatDock .slot canvas{max-height:50%;max-width:62%;object-fit:contain}
+ #combatDock .slot{width:auto;font-size:clamp(10px,3vw,18px)}
+ #combatDock .slot canvas{max-height:50%;max-width:52%}
  #combatDock .slot.longTitle canvas{max-height:36%}
  #ammoQuick{gap:1vw}
- #ammoQuick button{width:100%;height:clamp(30px,5.15dvh,56px);flex-direction:row;gap:.26em;font-size:clamp(10px,2.96vw,17px)}
- #ammoQuick canvas{width:min(5.85vw,3.8dvh,40px)}
- #ammoQuick kbd{display:none}
-}
-@media(max-aspect-ratio:9/10) and (max-height:620px){
- #combatDock{--tile:6.25dvh}
- #ammoQuick button{height:5.45dvh}
+ #ammoQuick button{width:100%;height:clamp(33px,5.15dvh,56px);gap:0;font-size:clamp(10px,2.85vw,17px)}
+ #ammoQuick canvas{width:min(5.5vw,3.2dvh,30px);max-height:56%;margin-left:15%}
+ #combatDock kbd,#hud #dunk kbd,#hud #goldBomb kbd{font-size:clamp(10px,2.7vw,15px)}
+ #hud #goldBomb kbd{position:absolute;top:-3px;right:-3px}
+ #hud #goldBomb canvas{width:82%;margin-top:8%}
+ #hud #dunk kbd{padding:0}
+ #combatDock #emp,#ammoQuick #cycleAmmo{gap:1px}
 }
 
 #sourceLink{display:inline-flex;align-items:center;justify-content:center;gap:.4em;pointer-events:auto;touch-action:manipulation;text-decoration:none;color:#87f8ff;border-color:#4cd2db;letter-spacing:0}
@@ -844,8 +863,8 @@ body{font-family:Arial,Helvetica,sans-serif}
 <small>v0.1.0 · A work of fiction. All dialogue and game events are invented.</small></div>
 <div id="hud" hidden>
 <div id="playHint" hidden>Swipe to move · Auto-fire</div><div id="self"><div id="hearts"></div><div id="points"></div></div>
-<button id="dunk" title="Earn one point per five damage. At 100, tap or press E."><span id="powerDefault">💩</span><canvas id="powerCustom" width="80" height="80" hidden></canvas><div id="powerLabel"><small id="powerName" hidden></small><strong id="charge"></strong></div><kbd>E</kbd></button>
-<button id="goldBomb" hidden aria-label="Golden Poo Bomb. One per run. Press F." title="Golden Poo Bomb · One per run · 520 damage · No charge needed"><canvas width="84" height="84"></canvas><b>Gold ×1</b><kbd>F</kbd></button>
+<button id="dunk" aria-keyshortcuts="E" title="Earn one point per five damage. At 100, tap or press E."><span id="powerDefault">💩</span><canvas id="powerCustom" width="80" height="80" hidden></canvas><div id="powerLabel"><small id="powerName" hidden></small><strong id="charge"></strong></div><kbd>E</kbd></button>
+<button id="goldBomb" aria-keyshortcuts="F" hidden aria-label="Golden Poo Bomb. One per run. Press F." title="Golden Poo Bomb · One per run · 520 damage · No charge needed"><canvas width="84" height="84"></canvas><b>Gold ×1</b><kbd>F</kbd></button>
 <div id="hp"><div id="readout"><span id="name"></span><span id="percent"></span></div><div id="bar"><div id="fill"></div></div></div>
 <div id="talk" hidden></div><div id="policyNotice" hidden><b id="policyQuote"></b><small id="policyHint"></small></div><div id="combatDock"><div id="load"></div><div id="ammoQuick" role="group" aria-label="Ammo · Q to cycle"></div></div></div>
 <div id="apology" hidden>
@@ -1849,13 +1868,16 @@ function arm(i){
  if(state==='live'){cd=Math.max(readyAt[i]-time,weapons[i].rate*.4);tone(250+90*i,650,.1,.035)}
 }
 weapons.forEach(({n,color},i)=>{
- let b=document.createElement('button');b.className='slot weapon';b.innerHTML='<kbd>'+(i+1)+'</kbd><canvas width="32" height="19"></canvas><span class="weaponTitle"></span>';b.lastChild.textContent=n;b.title=['Twin barrels, rapid fire','Spread shot breaks orange bullets','Double damage to shield drones','Homes in on the nearest target'][i];b.onclick=()=>arm(i);$('load').append(b);
+ let b=document.createElement('button');b.className='slot weapon';b.setAttribute('aria-keyshortcuts',String(i+1));b.innerHTML='<kbd>'+(i+1)+'</kbd><canvas width="32" height="19"></canvas><span class="weaponTitle"></span>';b.lastChild.textContent=n;b.title=['Twin barrels, rapid fire','Spread shot breaks orange bullets','Double damage to shield drones','Homes in on the nearest target'][i];b.onclick=()=>arm(i);$('load').append(b);
  c=b.querySelector('canvas').getContext('2d');
  if(i===3){for(let j=0;j<2;j++){let x=j*8,y=3+j*8;box(x+2,y+1,16,4,'#7270c9');box(x+6,y,12,3,white);box(x+14,y,4,5,color);box(x+18,y+1,3,3,color);box(x,y+2,4,2,gold);box(x+6,y-2,3,9,color)}}
  else{box(4,7,19,7,'#6062a0');box(3,4,16,5,'#d0e4ff');box(6,11,5,7,color);box(11,10,5,4,'#393453');box(2,5,4,7,color);for(let j=0;j<=i;j++){box(18,4+3*j,12,2,color);box(26,3+3*j,4,3,'#d2ecff')}box(8,6,8,3,color);box(10,3,6,2,'#7373b9');if(i===2)box(13,1,7,3,color)}
  c=ctx;
 });
-let eb=document.createElement('button');eb.id='emp';eb.className='slot';eb.title='Pulse clears bullets (Space)';eb.onclick=useEMP;$('load').append(eb);
+let eb=document.createElement('button');eb.id='emp';eb.className='slot';eb.title='Pulse clears bullets (Space)';eb.onclick=useEMP;
+eb.setAttribute('aria-keyshortcuts','Space');
+const pulseKey=document.createElement('kbd'),pulseText=document.createElement('span');
+pulseKey.textContent='Space';eb.append(pulseKey,pulseText);$('load').append(eb);
 // Each weapon has independent projectile and toolbar art. Edits stay in the dialog until applied.
 const artKey='atheripoc-weapon-art-1', weaponNames=[...weapons.map(w=>w.n),'Splat'];
 const studio=$('studio'),slotCanvases=Array.from(document.querySelectorAll('.weapon canvas'));
@@ -1903,7 +1925,7 @@ function refreshLabels(){
  slotCanvases.forEach((cv,i)=>{
   const el=cv.parentElement,label=displayName(i);
   el.querySelector('.weaponTitle').textContent=label;
-  el.title=label+' · '+baseTitles[i];el.setAttribute('aria-label',el.title);
+  el.title=(i+1)+' · '+label+' · '+baseTitles[i];el.setAttribute('aria-label',el.title);
   el.classList.toggle('longTitle',label.length>=5)
  });
  const ult=displayName(4);
@@ -2122,6 +2144,12 @@ for(let j=0;j<ammoKeys.length;j++){
  b.setAttribute('aria-pressed',String(j===0));b.append(key,icon,text);
  b.onclick=()=>switchAmmo(j);$('ammoQuick').append(b);ammoButtons.push(b)
 }
+const cycleAmmo=document.createElement('button');
+cycleAmmo.id='cycleAmmo';cycleAmmo.type='button';cycleAmmo.setAttribute('aria-keyshortcuts','Q');
+cycleAmmo.title='Q · Cycle ammo';
+cycleAmmo.innerHTML='<kbd>Q</kbd><span>Cycle</span>';
+cycleAmmo.onclick=nextAmmo;$('ammoQuick').append(cycleAmmo);
+function nextAmmo(){switchAmmo((ammoChoice+1)%ammoKeys.length)}
 function chooseAmmo(j){
  ammoChoice=j;
  ammoButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===j)))
@@ -2666,7 +2694,7 @@ const weaponBtns=Array.from(document.querySelectorAll('.weapon'));
 const restricted=()=>policy==='ban'||policy==='lite';
 const fixedWeapon=()=>restricted()||policy==='bundle';
 function setWeapon(i){
- wp=i;weaponBtns.forEach((b,j)=>b.classList.toggle('on',i===j))
+ wp=i;weaponBtns.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',String(i===j))})
 }
 function stopPolicy(notify=false){
  const old=policy;
@@ -2803,7 +2831,7 @@ function policyHUD(){
  $('hud').classList.toggle('locked',policy==='ban');
  $('dunk').disabled=eb.disabled=lock;
  eb.title=lock?'Unavailable during this policy':'Pulse clears bullets (Space)';
- eb.textContent=lock?'Locked':emp>0?'Pulse '+Math.ceil(emp)+'s':'⚡ Pulse';
+ pulseText.textContent=lock?'Locked':emp>0?'Pulse '+Math.ceil(emp)+'s':'⚡ Pulse';
  if(!id)return;
  const def=rules[id];
  const line=board[phase].policyQuote||(phase===lastBoss?founderQuotes[id]||def.quote:phase===2&&id==='ban'?'Banned. Your barrel is still billable.':def.quote);
@@ -3228,7 +3256,7 @@ function pause(){
   show('paused');$('result').textContent='Paused';
   const id=policy||pending;
   const status=id?rules[id].name+'  ·  '+rules[id].hint:'Dodge the bullets. Wait out the policies.';
-  $('endText').textContent=status+'\n'+(instant?'Infinite splats · Press E or tap 💩.':'Move to aim. 1–4 guns. Q cycles ammo.\nSpread breaks orange shots. Beam melts locks.\nSpace clears bullets. E splats at 100.')+'\nBanned? Dodge. Nerfed? Peashooter only.\nPulse cannot clear a policy.';
+  $('endText').textContent=status+'\n'+(instant?'Infinite splats · Press E or tap 💩.':'Move to aim. 1–4 guns. 5–7 ammo. 0 reset. Q cycle.\nSpread breaks orange shots. Beam melts locks.\nSpace clears bullets. E splats at 100.')+'\nBanned? Dodge. Nerfed? Peashooter only.\nPulse cannot clear a policy.';
   if(variant)$('endText').textContent+='\n'+variantTitle()+' · '+variant.perks.map(k=>benefits[k][0]+(k==='veto'?' ×'+variant.veto:'')).join(' / ');
   $('again').textContent='Resume'
  }
@@ -5293,7 +5321,7 @@ window.addEventListener('keydown',e=>{
  if(onAir&&state==='live'&&['Enter',' '].includes(k)){e.preventDefault();if(!e.repeat)advanceAir();return}
  if(k==='Tab'||e.metaKey||e.altKey||e.ctrlKey||e.target===ranked&&k===' ')return;
  if(state==='live'&&(k==='q'||ammoKeys.includes(k))){
-  if(!e.repeat)switchAmmo(k==='q'?(ammoChoice+1)%ammoKeys.length:ammoKeys.indexOf(k));
+  if(!e.repeat){if(k==='q')nextAmmo();else switchAmmo(ammoKeys.indexOf(k))}
   return
  }
  if(k==='v'&&!e.repeat&&!onAir&&['home','paused','live'].includes(state)){
