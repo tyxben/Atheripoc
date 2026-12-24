@@ -77,3 +77,11 @@ npx wrangler@4.176.2 d1 execute atheripoc-arcade --local --persist-to ../../../r
 ### 同域切换
 
 中文首页 / 和英文首页 /en/ 共用登录 Cookie、排行榜、冲榜次数和通关进度。文字校验规则不同，二创配置和头像按语言分别保存。武器外观与装备库在同一浏览器内共用。中文广场使用 /api/cards 和 /api/weapons，英文广场使用 /en/api/cards 和 /en/api/weapons。两种语言的公开缓存和撤回凭证分别存放，审核时请选对应的作品库。
+
+## 音频投稿和审核
+
+模板默认关闭。运行中英文网站时，在主站 Worker 同时设置 `COMMUNITY_AUDIO = "review"`、`SUBMISSIONS = "review"` 和有效的 `REVIEW_CONTACT` 才可用。单独将 `COMMUNITY_AUDIO` 改为 `closed` 可停止音频投稿与下载。读或写预算达到 75% 时暂停声音共享，音频请求返回 409。全局保护仍可返回 429 或 503。应用预算不等同于账单封顶，请保持免费方案。
+
+声音随作品正文保存在原有审核队列中，只有带 `shareAudio: true` 的投稿能带 `clips`。原有武器及挑战请求大小上限不变。列表仅返回 `hasAudio` 标志。普通详情排除音频。按需请求 `GET /api/cards/编号/audio` 或 `GET /api/weapons/编号/audio`，英文路径加 `/en`。仅返回已通过且未被举报作品的声音，不走公共缓存。
+
+审批前请在受控目录将单条正文 JSON 保存到本机，运行 `python3 cloudflare/review_audio.py body.json preview.html` 生成离线试听页。逐段核对声音、个人信息和授权，再按原审核流程操作。审核后移除私有文件。不要把待审音频提交到 GitHub。运行 `node cloudflare/build.mjs` 和 `node tests/clips.cjs` 可用模拟麦克风和临时数据库测试。

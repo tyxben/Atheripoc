@@ -11,8 +11,8 @@ function scoreRow({nick,mode,kind,stage,win,score,grazes,dunks}){
  return {nick,mode,kind,stage,win,score,grazes,dunks}
 }
 function cardBody(raw){
- const {nick,boss,mode,a,b,pack,pics,film,result,v,base}=raw;
- const x=checkCard({nick,boss,mode,a,b,pack,pics,film,result,v,base});
+ const {nick,boss,mode,a,b,pack,pics,film,result,v,base,clips}=raw;
+ const x=checkCard({nick,boss,mode,a,b,pack,pics,film,result,v,base,...(clips!==undefined?{clips}:{})});
  if(pack!=null&&(!pack||JSON.stringify(pack).length>20000))throw Error('Invalid pack');
  if(pics!=null){
   if(!pics)throw Error('Invalid art');
@@ -38,12 +38,23 @@ async function receipt(token){
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
  return btoa(String.fromCharCode(...new Uint8Array(bytes)))
 }
+// Audio rides on the moderated record. It is never returned by list or detail.
+const audioClosed=()=>json({error:'audio_closed'},409);
+async function allowAudio(env){
+ if(env.COMMUNITY_AUDIO!=='review'||env.guard.low)return false;
+ const state=await status(env);
+ if(state.low||state.readOnly)return false;
+ const limit=Number(env.READ_BUDGET);
+ if(!Number.isInteger(limit)||limit<1||limit>40000)return false;
+ const row=await env.PLAYERS.prepare('SELECT spent FROM arcade_reads WHERE day=?').bind(Math.floor(Date.now()/86400000)).first();
+ return (row?.spent??0)<limit*.75
+}
 async function route(req,env){
  const u=new URL(req.url),p=u.pathname,db=env.DB;
  const contact=env.REVIEW_CONTACT?.trim()||'',open=env.SUBMISSIONS==='review'&&!!contact;
  // Only allow the two literal table names in SQL.
  if(['/api/me','/api/availability','/api/start','/api/scores'].includes(p))return players(req,env,readFrame);
- const match=p.match(/^\/api\/(cards|weapons)(?:\/([0-9]{1,15})(?:\/(report|withdraw|status))?)?$/);
+ const match=p.match(/^\/api\/(cards|weapons)(?:\/([0-9]{1,15})(?:\/(report|withdraw|status|audio))?)?$/);
  const [,kind,num,action]=match||[],id=Number(num);
  if(req.method==='GET'){
   if(p==='/api/info'){
@@ -63,16 +74,25 @@ async function route(req,env){
    const [card,weapon]=await Promise.all([pick('cards'),pick('weapons')]);
    return json({card,weapon})
   }
+  if(action==='audio'){
+   if(!open||!await allowAudio(env))return audioClosed();
+   const item=await db.prepare("SELECT json_extract(body,'$.clips') AS clips FROM "+kind+
+    " JOIN moderation ON item_id=id WHERE kind=? AND item_id=? AND status='approved' AND flagged=0").bind(kind,id).first();
+   return item?.clips?json(JSON.parse(item.clips)):json({},404)
+  }
   if(!match||action)return json({},404);
   const visible=" FROM "+kind+" JOIN moderation ON item_id=id WHERE kind=? AND status='approved'";
   if(num){
    const row=await db.prepare('SELECT body'+visible+' AND id=?').bind(kind,id).first();
-   return row?json(JSON.parse(row.body)):json({},404)
+   if(!row)return json({},404);
+   const data=JSON.parse(row.body);
+   delete data.clips;
+   return json(data)
   }
   const {results}=await db.prepare('SELECT id,summary'+visible+' ORDER BY id DESC LIMIT 30').bind(kind).all();
   return json(await credits(env,results.map(r=>({...JSON.parse(r.summary),id:r.id}))))
  }
- if(req.method!=='POST'||!match||(num&&!action))return json({},405);
+ if(req.method!=='POST'||!match||action==='audio'||(num&&!action))return json({},405);
  if(req.headers.get('Origin')!==u.origin||req.headers.get('Content-Type')?.split(';')[0]!=='application/json')return json({},403);
  if(!action&&!open)return json({},503);
  const card=kind==='cards',weapon=kind==='weapons',limit=action?1024:weapon?262144:card?1700000:1024;
@@ -98,6 +118,9 @@ async function route(req,env){
   await db.prepare('DELETE FROM '+kind+' WHERE id=?').bind(row.item_id).run();
   return json({status:'removed'})
  }
+ const hasAudio=Object.hasOwn(data,'clips');
+ if(hasAudio&&data.shareAudio!==true)return json({},400);
+ delete data.shareAudio;
  let obj,thumb;
  const token=data.withdrawToken;delete data.withdrawToken;
  if(kind&&!uuid(token))return json({},400);
@@ -110,10 +133,12 @@ async function route(req,env){
  }catch{return json({},400)}
  const owner=await current(req,env);
  if(!owner||obj.nick!==owner.nick)return json({error:'login'},401);
+ if(hasAudio&&!await allowAudio(env))return audioClosed();
  await reserve(env,costs.creation);
  const {slot,nick,name,damage,interval,effect,base,v,boss,mode,a,b,pack,pics,film}=obj;
- const summary=JSON.stringify(weapon?{slot,nick,name,damage,interval,effect,base,thumb}:
-  {v,nick,boss,mode,a,b,base,bossName:pack?.bosses?.[boss]?.name,pack:!!pack,pics:!!pics,film:!!film});
+ const audioFlag=hasAudio?{hasAudio:true}:{};
+ const summary=JSON.stringify(weapon?{...audioFlag,slot,nick,name,damage,interval,effect,base,thumb}:
+  {...audioFlag,v,nick,boss,mode,a,b,base,bossName:pack?.bosses?.[boss]?.name,pack:!!pack,pics:!!pics,film:!!film});
  const hash=await receipt(token);
  // One batch is a transaction. New submissions never evict approved work.
  const [write]=await db.batch([

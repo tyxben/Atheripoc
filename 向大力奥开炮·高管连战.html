@@ -531,6 +531,28 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
  #soundPanel footer{padding:.55em .8em}
  #audioSliders{row-gap:.22em}
 }
+#clipPanel section{display:grid;gap:.9em}
+#clipPanel header h2{color:#80ffea;font-size:1.1em;letter-spacing:0}
+#clipPanel small,#clipStatus{line-height:1.5;color:#c2c2e8}
+#clipPanel #clipMic.recording{color:white;background:#912047;border-color:#ff7e9c}
+#clipWave{display:block;width:100%;height:4.6em;background:#090823;border:1px solid #46497e}
+#clipStatus{margin:0;color:#ffde82;font-size:.93em}
+#workshop .clipEdit,#studio .clipEdit,#bossVoiceRow{display:flex;align-items:center;flex-wrap:wrap;gap:.5em;margin:.65em 0}
+#bossVoiceRow select{flex:1;min-width:7em;width:auto}
+#workshop .clipBtn,#studio .clipBtn,.panel .loadAudio{background:#0b333c;color:#80ffed;font-size:.94em;font-weight:800;border:1px solid #43adad;padding:.58em .7em}
+#workshop .clipBtn,#studio .clipBtn{flex:1}
+#shareFields .clipEdit{grid-column:1/-1}
+#workshop .clipConsent,#studio .clipConsent,#arena .clipConsent{display:flex;align-items:center;gap:.55em;line-height:1.38;margin:.6em 0;color:#ffde90;font-size:.9em}
+#workshop .clipConsent input,#studio .clipConsent input,#arena .clipConsent input{width:1.2em;height:1.2em;margin:0;accent-color:#84ffe9;flex:none}
+#arena .loadAudio{font-size:.85em;margin-top:.35em;white-space:normal}
+#arena .loadAudio[aria-pressed=true]{background:#71fae2;color:#13223c}
+
+#shareFields .clipEdit{display:grid;grid-template-columns:1fr 1.6fr}
+#shareFields .clipConsent{line-height:1.35;margin:0}
+#workshop #bossVoiceRow select{min-width:0;flex:1}
+#workshop #bossVoiceRow .clipBtn{flex:1.35;min-width:0}
+#workshop .clipBtn,#studio .clipBtn{overflow-wrap:anywhere}
+#clipPanel footer{position:sticky;bottom:0}
 </style><style>
 @media(max-width:600px){#hud #hearts,#hud.hasGold #hearts{font-size:min(3.7vw,2.55vh);letter-spacing:.04em}}
 #identity{width:min(420px,94vw)}#identity input,#identity select{width:100%;box-sizing:border-box}
@@ -905,6 +927,20 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 <button class="icon" id="pause" title="暂停 (P)" aria-label="暂停" hidden><svg viewBox="0 0 18 18"><path d="M2 2H7V16H2ZM11 2H16V16H11Z"/></svg></button>
 </div>
 </div>
+<dialog id="clipPanel" class="panel" aria-labelledby="clipTitle">
+ <header><h2 id="clipTitle"></h2><button id="clipClose" aria-label="关闭">×</button></header>
+ <section>
+  <small id="clipHint"></small>
+  <input hidden id="clipFile" type="file" accept=".wav,.mp3,.ogg,.m4a,.webm,audio/wav,audio/mpeg,audio/ogg,audio/mp4,audio/webm">
+  <div class="row"><button id="clipPick">选择文件</button><button id="clipMic">录音</button></div>
+  <canvas id="clipWave" width="800" height="112" aria-hidden="true"></canvas>
+  <div class="row"><button id="clipListen">试听</button><button id="clipClear">移除</button></div>
+  <p id="clipStatus" role="status"></p>
+  <small>录音和压缩均在本机完成。只有投稿时主动勾选声音，才会提交音频审核。</small>
+ </section>
+ <footer class="row"><button id="clipCancel">取消</button><button id="clipUse" class="yellow">保存到草稿</button></footer>
+</dialog>
+
 <dialog id="soundPanel" class="panel" aria-labelledby="audioTitle">
  <header><h2 id="audioTitle">♫ 声音设置</h2><button id="toggleAudio"></button><button data-back aria-label="关闭">×</button></header>
  <section id="audioSliders">
@@ -1016,6 +1052,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
    <label>武器图片<select id="picSource"></select></label>
   </div>
   <p id="attachmentInfo"></p><div id="picChoices"></div>
+  <label class="clipConsent" id="cardConsent" hidden><input type="checkbox" id="cardInclude"><span>附带音频（投稿后将公开） · <b id="clipList"></b></span></label>
   <label class="check"><input id="includeFilm" type="checkbox">附上一局的战绩和回放</label>
   <div class="row"><button id="tryCard">试打</button><button id="exportCard">导出挑战包</button><button id="postCard" class="yellow">提交审核</button></div>
  </section>
@@ -1118,6 +1155,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
    <label>间隔（秒）<input id="shareRate" type="number" min=".04" max="2" step="any"></label>
    <label id="shareTraitLabel">武器机制<select id="shareEffect"></select></label><small id="shareTraitHelp"></small>
    <small id="gunCredit"></small>
+   <div class="clipEdit"><button class="clipBtn" id="kitClip"></button><label class="clipConsent" id="kitConsent" hidden><input type="checkbox" id="kitInclude">投稿或导出时附带这把武器的开火声</label></div>
   </div>
   <div id="skinTabs" role="group" aria-label="选择武器"></div>
   <div id="skinTools">
@@ -1198,12 +1236,13 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
     <label>弹幕<select id="waveEdit"></select></label>
     <label>第二招<select id="ruleTwo"></select></label>
    </div>
+   <div id="bossVoiceRow"><select id="voicePolicy" aria-label="选择配音技能"></select><button class="clipBtn" id="bossClip"></button></div>
    <output id="buildInfo"></output>
    <div class="forgeActions">
     <select id="bossMode" aria-label="挑战难度"></select>
     <button id="testBoss">试打本关</button><button id="sendBoss">生成链接</button><button id="submitBoss">去投稿</button>
    </div>
-   <small>分享本关、武器参数和掉落。图片留在本机。试打不冲榜，退出可接着改。</small>
+   <small>分享本关、武器参数和掉落。图片留在本机，链接不带音频。试打不冲榜，退出可接着改。</small>
    <p id="forgeMessage" role="status"></p>
    <details id="skillEdit">
     <summary>技能编辑器 · 自定义第一招</summary>
@@ -1244,7 +1283,9 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
     <label>间隔（秒）<input type="number" id="gunRate" min=".04" max="2" step="any"></label>
    </div>
    <label>武器机制<select id="gunEffect"></select></label><small id="traitHelp"></small>
+   <div class="clipEdit"><button class="clipBtn" id="gunClip"></button></div>
   </section>
+  <label id="exportClipsRow" hidden class="clipConsent"><input type="checkbox" id="exportClips">导出 JSON 时附带录音和音效（不影响分享链接）</label>
   <div class="modTools"><button id="modDemo">载入示例</button><button id="modImport">导入 JSON</button><button id="modExport">导出 JSON</button><input type="file" id="modFile" accept=".json,application/json" hidden></div>
   <p id="modMessage" role="status"></p>
   <details id="terms"><summary>MIT + NO CLAUDE · MITNC-1.0 许可全文</summary><pre id="copyright"></pre></details>
@@ -2701,7 +2742,7 @@ function launch(golden=false){
  flight=throwTime;dunks++;
 
  shots=[];foes=[];laser=0;cancelVolley();banner=0;
- tone(130,1040,.33,.095,'triangle','shots');hud()
+ if(!customShot(4))tone(130,1040,.33,.095,'triangle','shots');hud()
 }
 $('dunk').onclick=()=>launch();
 $('goldBomb').onclick=()=>launch(true);
@@ -2990,6 +3031,8 @@ function beginPolicy(){
  shake=3;burst(player.x,player.y,policy==='ban'?pink:'#dc83ff',14,46);
  skillTrigger(customSkill(policy));
  modEvent('policy');
+ const clip=activeMod?.clips?.['boss'+(phase+1)+'.'+policy];
+ if(clip){if(overrides[policy]!=='silent')playClip(clip,'danger');return}
  if(['ban','lite','quota'].includes(policy))cue(policy);else tone(420,49,.32,.06,'sawtooth','danger')
 }
 function tickPolicy(dt){
@@ -3194,6 +3237,83 @@ function unlock(){
   if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})
  }catch{audio=null}
 }
+// No arbitrary audio container or playback URL is ever accepted from a mod.
+const clipSteps=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
+function clipCodec(){
+ let index=0,last=0;
+ const changes=[-1,-1,-1,-1,2,4,6,8];
+ function decode(n){
+  const step=clipSteps[index];
+  const diff=(step>>3)+(n&4?step:0)+(n&2?step>>1:0)+(n&1?step>>2:0);
+  last=Math.max(-32768,Math.min(32767,last+(n&8?-diff:diff)));
+  index=Math.max(0,Math.min(88,index+changes[n&7]));
+  return last
+ }
+ function encode(sample){
+  let delta=sample-last,n=delta<0?8:0;
+  delta=Math.abs(delta);
+  for(let bit=4,step=clipSteps[index];bit;bit>>=1,step>>=1){
+   if(delta>=step){n|=bit;delta-=step}
+  }
+  decode(n);return n
+ }
+ return {encode,decode}
+}
+function packClip(pcm,seconds){
+ let start=0,end=pcm.length;
+ while(start<end&&Math.abs(pcm[start])<.009)start++;
+ if(start===end)throw Error('没有听到声音，请录得响一点或长一点。');
+ start=Math.max(0,start-120);
+ end=Math.min(end,start+seconds*16000);
+ while(end>start&&Math.abs(pcm[end-1])<.003)end--;
+ if(end-start<320)throw Error('没有听到声音，请录得响一点或长一点。');
+ let peak=0;
+ for(let i=start;i<end;i++)peak=Math.max(peak,Math.abs(pcm[i]));
+ const amp=24576/Math.max(peak,.12),{encode}=clipCodec();
+ const sample=i=>encode(Math.round(pcm[i]*amp*Math.min(1,(i-start)/64,(end-i)/160)));
+ let binary='';
+ for(let i=start;i+1<end;i+=2)binary+=String.fromCharCode(sample(i)|(sample(i+1)<<4));
+ return btoa(binary)
+}
+const clipBuffers=new Map(),clipSources=new Map();
+function stopClip(group){
+ const source=clipSources.get(group);
+ if(source){source.stop();clipSources.delete(group)}
+}
+function stopTakes(){
+ for(const group of clipSources.keys())stopClip(group)
+}
+function playClip(s,group,preview=false){
+ if(!audio||!s||mix.muted||!mix[group]||document.hidden)return false;
+ const lane=preview?'preview':group,previous=clipSources.get(lane);
+ if(previous&&group==='shots'&&!preview&&previous.clip===s)return true;
+ stopClip(lane);
+ let buffer=clipBuffers.get(s);
+ if(!buffer){
+  const bytes=atob(s),{decode}=clipCodec();
+  buffer=audio.createBuffer(1,bytes.length*2,16000);
+  const samples=buffer.getChannelData(0);
+  for(let j=0;j<bytes.length;j++){
+   const v=bytes.charCodeAt(j);
+   samples[2*j]=decode(v&15)/32768;samples[2*j+1]=decode(v>>4)/32768
+  }
+  if(clipBuffers.size>=10)clipBuffers.delete(clipBuffers.keys().next().value);
+  clipBuffers.set(s,buffer)
+ }
+ const source=audio.createBufferSource(),gain=audio.createGain();
+ source.buffer=buffer;source.clip=s;
+ gain.gain.value=group==='shots'?.16:.32;
+ source.connect(gain);gain.connect(buses[group]);
+ source.onended=()=>{if(clipSources.get(lane)===source)clipSources.delete(lane)};
+ clipSources.set(lane,source);source.start();return true
+}
+function customShot(i){
+ const s=activeMod?.clips?.['gun'+(i+1)];
+ if(!s)return false;
+ if(overrides[i===4?'splat':'gun'+i]!=='silent')playClip(s,'shots');
+ return true
+}
+
 function voice(group,a,b,d,v,type,t){
  const g=audio.createGain(),end=t+d;
  let source;
@@ -3294,6 +3414,7 @@ function saveMix(){
  if(!audio)$('audioStatus').textContent='当前浏览器无法播放声音。'
 }
 function toggleAudio(){
+ stopTakes();
  unlock();mix.muted=!mix.muted;saveMix();tone(500,900,.15,.04,'triangle')
 }
 function selectCue(key,listen){
@@ -3338,6 +3459,7 @@ syncMix();selectCue('gun0',false);
 function burst(x,y,col,n,speed=85){for(let i=0;i<n&&(!activeMod||pieces.length<850);i++){let a=rand()*6.283,v=rand()*speed;pieces.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,t:.13+rand()*.37,col:i%4===0?white:col,r:1+rand()*2.6})}}
 function say(t,d=2.2){$('talk').classList.toggle('hot',splat>0||t.includes('败北语音'));$('talk').classList.toggle('notice',t.includes('本局战报'));$('talk').textContent=t;banner=d}
 function show(s){
+ stopTakes();
  $('exit').textContent=visiting?.resume?'返回编辑':plainExit;
  dragFinger=null;
  $('dispatchLine').hidden=$('reportActions').hidden=s!=='won'&&s!=='lost';
@@ -3719,10 +3841,10 @@ function fire(){
  let w=weapons[wp];cd+=policy==='quota' ? .7 : w.rate/(supply?.rapid?2:1);
  if(policy!=='quota')readyAt[wp]=time+cd;
  function bullet(x,vx,vy){shots.push({x:player.x+x,y:player.y-10,dx:vx,dy:vy,i:wp,skin:roundArt(wp),split:traitFor(wp)==='split' ? .13 : 0})}
- if(wp===0){bullet(-8,0,-440);bullet(8,0,-440);cue('gun0')}
- if(wp===1){for(let i=-3;i<=3;i++)bullet(i*1.8,i*30,-360);cue('gun1');shake=1.5}
- if(wp===3){bullet(-11,-52,-204);bullet(11,52,-204);cue('gun3')}
- if(wp===2){lastRay=.1;let hit=rayHit();if(hit)gunImpact(hit,{x:player.x,i:wp,skin:roundArt(wp)});if(rand()<.3)cue('gun2')}
+ if(wp===0){bullet(-8,0,-440);bullet(8,0,-440);if(!customShot(0))cue('gun0')}
+ if(wp===1){for(let i=-3;i<=3;i++)bullet(i*1.8,i*30,-360);if(!customShot(1))cue('gun1');shake=1.5}
+ if(wp===3){bullet(-11,-52,-204);bullet(11,52,-204);if(!customShot(3))cue('gun3')}
+ if(wp===2){lastRay=.1;let hit=rayHit();if(hit)gunImpact(hit,{x:player.x,i:wp,skin:roundArt(wp)});const blip=rand()<.3;if(!customShot(2)&&blip)cue('gun2')}
 }
 function rayHit(){
  return drones.find(d=>Math.abs(d.x-player.x)<18)||(!drones.length&&Math.abs(boss.x-player.x)<49?boss:null)
@@ -4181,6 +4303,28 @@ function checkMove(move){
  enumValue(sideEffects,move.extra,'skill.extra');
  if('quote' in move)shortText(move.quote,22,'skill.quote')
 }
+// Each byte stores two 16 kHz mono IMA ADPCM samples, low nibble first.
+// This validator is bundled into both Workers. No media URLs or container data.
+function checkClips(clips,scope){
+ const keys=scope?.slot?['gun'+scope.slot]:oneBased(5).map(i=>'gun'+i);
+ if(!scope?.slot){
+  for(const n of scope?[scope.boss]:oneBased(12)){
+   for(const p of scope?[scope.a,scope.b]:policyIds)keys.push('boss'+n+'.'+p)
+  }
+ }
+ record(clips,keys,'clips');
+ let total=0;
+ for(const [key,s] of Object.entries(clips)){
+  if(typeof s!=='string'||s.length<216||s.length>(key.startsWith('gun')?10668:42668)||
+   s.length%4||!/^[A-Za-z0-9+/]+={0,2}$/.test(s))throw Error('音频无效或太长。');
+  const bytes=s.length/4*3-(s.endsWith('==')?2:s.endsWith('=')?1:0);
+  if(bytes<160||bytes>(key.startsWith('gun')?8000:32000))throw Error('音频无效或太长。');
+  total+=s.length
+ }
+ if(!total||total>(scope?140000:655360))throw Error('音频总量超限，请移除部分录音。');
+ return clips
+}
+
 function checkedPack(raw){
  const pack=copyData(raw);
  record(pack,['version','title','author','bosses','weapons','duration','drops','notice'],'配置');
@@ -4300,12 +4444,13 @@ const portraitCache=new Map(),faceEditor=$('faceEditor'),faceCanvas=$('faceCanva
 const faceHelp=$('faceHelp').textContent;
 let crop=null;
 function publicPack(pack){
- if(!pack?.portraits&&!pack?.badges)return pack;
- const {portraits,badges,...config}=pack;
+ if(!pack?.portraits&&!pack?.badges&&!pack?.clips)return pack;
+ const {portraits,badges,clips,...config}=pack;
  return config
 }
 function localPack(pack){
  const result=checkedPack(publicPack(pack));
+ if(pack?.clips!==undefined)result.clips={...checkClips(pack.clips)};
  for(const key of ['portraits','badges']){
   if(!pack?.[key])continue;
   record(pack[key],oneBased(12),key);
@@ -4579,6 +4724,7 @@ $('badgeFile').onchange=async e=>{
  }
 };
 function showDirector(data){
+ voiceOptions();
  renderBadge();
  const patch=draftMod.bosses?.[editIndex+1],skill=patch?.skill;
  const seq=data.rotations[editIndex];
@@ -4599,9 +4745,7 @@ $('waveEdit').onchange=()=>{
 $('ruleTwo').onchange=()=>{
  const p=forgePatch();p.policies=[$('modPolicy').value,$('ruleTwo').value,...(p.policies||originals.rotations[editIndex]).slice(2)];forgeSummary()
 };
-$('modPolicy').addEventListener('change',()=>{
- const seq=forgePatch().policies;$('ruleTwo').value=seq[1]||seq[0];forgeSummary()
-});
+
 function setSkill(){
  const p=forgePatch(),name=$('skillName').value.trim(),quote=$('skillQuote').value.trim();
  if(!name)delete p.skill;
@@ -4609,6 +4753,7 @@ function setSkill(){
  forgeSummary()
 }
 for(const id of ['skillName','skillTime','skillQuote','skillExtra'])$(id).oninput=setSkill;
+$('skillName').addEventListener('change',voiceOptions);
 $('dropPick').onchange=showDrop;
 function writeDrop(){
  const kind=$('dropPick').value,items=draftMod.drops?.items||[],i=items.findIndex(x=>x.kind===kind);
@@ -4637,7 +4782,7 @@ function showGun(){
  $('gunName').value=patch?.name||'';$('gunName').placeholder=weaponNames[id-1];
  $('gunDamage').disabled=$('gunRate').disabled=!w;
  $('gunDamage').value=patch?.damage??w?.d??'';$('gunRate').value=patch?.interval??w?.rate??'';
- $('gunOut').disabled=$('gunReset').disabled=!patch
+ updateClipLabels()
 }
 function setGun(patch){
  const id=$('gunSlot').value;
@@ -4645,13 +4790,15 @@ function setGun(patch){
  else if(draftMod.weapons){
   delete draftMod.weapons[id];if(!Object.keys(draftMod.weapons).length)delete draftMod.weapons
  }
- $('gunOut').disabled=$('gunReset').disabled=!draftMod.weapons?.[id]
+ updateClipLabels()
 }
 $('gunOut').onclick=()=>{
  try{
   const id=$('gunSlot').value,patch=draftMod.weapons?.[id]||{};
   const pack=checkedPack({version:1,title:patch.name||weaponNames[id-1],weapons:{[id]:patch}});
+  if($('exportClips').checked&&draftMod.clips?.[gunKey()])pack.clips={[gunKey()]:draftMod.clips[gunKey()]};
   downloadPack(pack,'gun-'+id+'-'+pack.title);
+  if(pack.clips){message('已导出，包含所选音频。');return}
   message('仅导出了这把武器的配置。用「导入 JSON」打开，图片可在高级设置中单独导出。')
  }catch(e){message(e.message,true)}
 };
@@ -4661,7 +4808,9 @@ $('gunExample').onclick=()=>{
  setGun(weaponExample(slot).weapons[slot]);showGun();
  message(slot===5?'糊脸弹只可改名，伤害和充能规则固定。':'只替换了当前武器。伤害 1–100，发射间隔 0.04–2 秒。')
 };
-$('gunReset').onclick=()=>{setGun(null);showGun();message(introHelp)};
+$('gunReset').onclick=()=>{
+ if(draftMod.clips){delete draftMod.clips[gunKey()];if(!Object.keys(draftMod.clips).length)delete draftMod.clips}
+ setGun(null);showGun();message(introHelp)};
 for(const [field,key] of [['gunName','name'],['gunDamage','damage'],['gunRate','interval']]){
  $(field).oninput=()=>{
   const id=$('gunSlot').value,patch={...draftMod.weapons?.[id]};
@@ -4709,10 +4858,12 @@ $('modPolicy').onchange=()=>{
  const sequence=patch.policies||originals.rotations[editIndex];
  const next=$('modPolicy').value;
  patch.policies=[next,...sequence.slice(1).filter(id=>id!==next)];
+ $('ruleTwo').value=patch.policies[1]||next;forgeSummary();
  message('本关政策顺序 · '+patch.policies.map(k=>rules[k].name).join(' → '))
 };
 $('modLevel').onchange=()=>{editIndex=Number($('modLevel').value);renderDraft();message(introHelp)};
 function loadDraft(pack,info){
+ $('exportClips').checked=false;
  ++fileGeneration;draftMod=copyData(pack);trimPortraitCache();editIndex=Number(Object.keys(pack.portraits||{})[0]||Object.keys(pack.bosses||{})[0]||1)-1;
  $('gunSlot').value=Object.keys(pack.weapons||{})[0]||'1';
  renderDraft();message(info)
@@ -4737,10 +4888,14 @@ $('modFile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
  const ticket=++fileGeneration;importing(true);
  try{
-  if(file.size>131072)throw Error('文件超过 128 KB，请使用游戏配置 JSON。');
+  if(file.size>786432)throw Error('二创包超过 768 KiB。');
   const text=await file.text();
   if(!workshop.open||ticket!==fileGeneration)return;
-  const pack=checkedPack(JSON.parse(text.replace(/^\uFEFF/,'')));
+  const raw=JSON.parse(text.replace(/^\uFEFF/,''));
+  const {clips,...config}=raw;
+  if(new Blob([JSON.stringify(config)]).size>131072||clips===undefined&&file.size>131072)throw Error('不含音频的配置最多 128 KiB。');
+  const pack=checkedPack(config);
+  if(clips!==undefined)pack.clips=checkClips(clips);
   importing(false);loadDraft(pack,'校验通过，已载入草稿。应用后生效。')
  }catch(err){if(ticket===fileGeneration)message(err instanceof SyntaxError?'JSON 格式有误，已保留原草稿。':err.message,true)}
  finally{if(ticket===fileGeneration)importing(false)}
@@ -4754,7 +4909,9 @@ function downloadPack(pack,title){
 $('modExport').onclick=()=>{
  try{
   const pack=checkedPack(publicPack(draftMod));
+  if($('exportClips').checked&&draftMod.clips)pack.clips=checkClips(draftMod.clips);
   downloadPack(pack,pack.title);
+  if(pack.clips){message('已导出，包含所选音频。');return}
   message('已生成二创配置，包含许可声明。头像和武器图片仅留在本机。')
  }catch(e){message(e.message,true)}
 };
@@ -4927,6 +5084,10 @@ function ensureService(){
  return infoPending
 }
 async function submitCreation(kind,x,title){
+ if(x.clips){
+  if($('online').dataset.level==='warn')throw Error(limitedClips);
+  x={...x,shareAudio:true}
+ }
  // Store the withdrawal key before sending. A lost response can be resolved by token.
  const token=crypto.randomUUID(),key=receiptPrefix+token;
  const save=id=>localStorage.setItem(key,JSON.stringify({kind,id,title,token}));
@@ -4974,6 +5135,7 @@ async function api(path,data){
  try{
   const res=await fetch('/api/'+path,{signal:ac.signal,cache:!data&&['cards','weapons'].includes(path)?'default':'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
   checkService(res);
+  if(res.status===409)throw Object.assign(Error(limitedClips),{responseStatus:409});
   if(!res.ok)throw Object.assign(Error(res.status===503?'投稿暂时关闭。':res.status===429?'操作太频繁，请稍后再试。':res.status===413?'挑战包太大，取消部分附件再试。':'服务未连接或数据无效。可先导出到本机。'),{responseStatus:res.status});
   if(!res.headers.get('Content-Type')?.includes('application/json'))throw Error('未连接共创服务。可先导出到本机。');
   return await res.json()
@@ -5224,6 +5386,7 @@ function checkCard(x){
   x.base={nick,boss}
  }
  if(x.pack)x.pack=checkedPack(x.pack);
+ if(x.clips!==undefined)checkClips(x.clips,{boss:x.boss,a:x.a,b:x.b});
  if(x.film&&(!x.result||!Number.isInteger(x.result.score)||x.result.score<0||x.result.score>99999999))throw Error('无效的回放战绩');
  if(x.film){
   if(!Array.isArray(x.film)||!x.film.length||x.film.length>1600)throw Error('回放长度异常');
@@ -5237,7 +5400,7 @@ function checkCard(x){
 }
 // Used in the standalone studio and the Worker. Only the selected slot can travel.
 function checkWeapon(x){
- record(x,['kind','v','nick','name','slot','damage','interval','effect','ammo','icon','base'],'weapon');
+ record(x,['kind','v','nick','name','slot','damage','interval','effect','ammo','icon','base','clips'],'weapon');
  if(x.kind!=='arcade-weapon'||x.v!==1)throw Error('请选择武器库导出的武器包。');
  const credit=p=>{
   shortText(p.name,8,'name');
@@ -5246,6 +5409,7 @@ function checkWeapon(x){
  credit(x);
  if(x.base!==undefined){record(x.base,['nick','name'],'base');credit(x.base)}
  inRange(x.slot,1,5,'slot',true);
+ if(x.clips!==undefined)checkClips(x.clips,{slot:x.slot});
  checkTrait(x,'weapon',x.slot);
  if(x.slot<5){
   inRange(x.damage,1,100,'damage',true);inRange(x.interval,.04,2,'interval')
@@ -5286,11 +5450,52 @@ function sketch(){
 }
 for(const id of ['rivalId','tier','firstRule','otherRule'])$(id).onchange=sketch;
 let attachments;
+const soundRights='含音频。请确认你有权公开并允许他人下载、使用、改编，且已获被录音者同意。',limitedClips='音频共享暂时关闭，仍可不带音频游玩或投稿。';
+function pickCardClips(){
+ const src=attachments?.[$('packSource').value]?.clips;
+ if(!src)return;
+ const keys=['firstRule','otherRule'].map(k=>'boss'+$('rivalId').value+'.'+$(k).value);
+ const clips=Object.fromEntries(Object.entries(src).filter(([k])=>k.startsWith('gun')||keys.includes(k)));
+ if(Object.keys(clips).length)return clips
+}
+function syncCardClips(){
+ $('cardInclude').checked=false;
+ const clips=pickCardClips();
+ $('cardConsent').hidden=!clips;
+ $('clipList').textContent=clips?Object.keys(clips).map(k=>k.startsWith('gun')?weaponNames[+k.slice(3)-1]:originals.rules[k.split('.')[1]].name).join(' · '):''
+}
+for(const id of ['rivalId','firstRule','otherRule','packSource'])$(id).addEventListener('change',syncCardClips);
+function galleryItem(row,kind,x){
+ let loaded;
+ if(x.id&&x.hasAudio){
+  const btn=document.createElement('button');
+  btn.className='loadAudio';btn.textContent='♫ 加载音频';btn.setAttribute('aria-pressed','false');
+  btn.onclick=guard(async()=>{
+   if(loaded){loaded=null;btn.setAttribute('aria-pressed','false');btn.textContent='♫ 加载音频';return}
+   if(Date.now()<blockedUntil||$('online').dataset.level==='warn')throw Error(limitedClips);
+   btn.disabled=true;
+   try{
+    const clips=await api(kind+'/'+x.id+'/audio');
+    if(!arena.open||!btn.isConnected)return;
+    loaded=checkClips(clips,x);btn.textContent='♫ 已加载 · 移除';btn.setAttribute('aria-pressed','true')
+   }finally{btn.disabled=false}
+  });
+  row.querySelector('div').append(btn)
+ }
+ return async()=>{
+  if(!x.id)return x;
+  const data=await api(kind+'/'+x.id);
+  delete data.clips;
+  if(loaded)data.clips=loaded;
+  return data
+ }
+}
+
 const originalLabel='原作',localLabel='本机';
 function resetAttachments(from){
- const local=publicPack(visiting?visiting.pack:activeMod);
+ const selected=visiting?visiting.pack:activeMod,local=publicPack(selected);
  attachments={
-  local:{pack:local||(personalNames.some(Boolean)?withWeaponNames({version:1,title:'我的装备'},personalNames):null),
+  local:{clips:selected?.clips,pack:local||(personalNames.some(Boolean)?withWeaponNames({version:1,title:'我的装备'},personalNames):null),
    pics:(visiting?visiting.art:activeArt).map(picture)},
   original:from||{}
  };
@@ -5303,7 +5508,7 @@ function resetAttachments(from){
   }
   el.value=''
  }
- pickImages()
+ pickImages();syncCardClips()
 }
 function pickImages(){
  const el=$('picChoices');el.replaceChildren();
@@ -5326,7 +5531,7 @@ function describeAttachments(){
 }
 $('packSource').onchange=describeAttachments;$('picSource').onchange=pickImages;
 function reviewCard(x){
- return describe(x)+'\n署名 '+x.nick+'\n'+describeAttachments()+(x.film?'\n附上一局战绩和回放':'')
+ return describe(x)+(x.clips?'\n'+soundRights:'')+'\n署名 '+x.nick+'\n'+describeAttachments()+(x.film?'\n附上一局战绩和回放':'')
 }
 function makeCard(){
  const x={...baseCard(),nick:nickname()};
@@ -5340,6 +5545,7 @@ function makeCard(){
   if(!indices.length||!indices.every(i=>attachments[pics]?.pics?.[i]))throw Error('请勾选要附带的图片，或选择不附带。');
   x.pics=attachments[pics].pics.map((a,i)=>indices.includes(i)?a:null)
  }
+ if($('cardInclude').checked&&pickCardClips())x.clips=pickCardClips();
  if($('includeFilm').checked){x.film=lastFilm;x.result=lastRun}
  const out=checkCard(copyData(x));
  if(new Blob([JSON.stringify(out)]).size>1700000)throw Error('挑战包超过 1.7 MB，请减少附件。');
@@ -5364,6 +5570,7 @@ async function playCard(x){
  const pack=data.pack||{version:1,title:'共创挑战'};
  const patch=(pack.bosses??={})[data.boss]??={};patch.policies=[data.a,data.b];
  const checked=checkedPack(pack);
+ if(data.clips)checked.clips=data.clips;
  const resume=workshop.open?editorSnapshot(data.mode):visiting?.resume||null;
  if(resume)closeWorkshop();
  arena.close();home();
@@ -5382,7 +5589,7 @@ function saveCard(x){
  const url=URL.createObjectURL(new Blob([JSON.stringify({...x,notice:licenseText})],{type:'application/json'})),link=document.createElement('a');
  link.download='Atheripoc-挑战-'+x.boss+'.json';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
-$('exportCard').onclick=guard(()=>{const x=makeCard();if((x.pack||x.pics||x.film)&&!confirm('导出挑战包？\n'+reviewCard(x)))return;saveCard(x);note('已导出。朋友在「挑战关」导入即可试玩。')});
+$('exportCard').onclick=guard(()=>{const x=makeCard();if((x.pack||x.pics||x.film||x.clips)&&!confirm('导出挑战包？\n'+reviewCard(x)))return;saveCard(x);note('已导出。朋友在「挑战关」导入即可试玩。')});
 $('postCard').onclick=guard(async()=>{
  if(needIdentity())return;
  const x=makeCard(),btn=$('postCard');
@@ -5400,13 +5607,15 @@ function entryRow(title,desc){
 function entryCard(x){
  const row=entryRow(describe(x),x.nick+titleText(x.title)+(x.pack?' · 二创':'')+(x.pics?' · 图包':'')+(x.film?' · 回放':''));
  if(x.base){const by=document.createElement('small');by.textContent='改编自 '+x.base.nick+' · '+numberOf(x.base.boss);row.firstChild.append(by)}
- async function get(){return x.id?checkCard(await api('cards/'+x.id)):x}
+ const fetchCard=galleryItem(row,'cards',x);
+ async function get(){return checkCard(await fetchCard())}
  addButton(row,'挑战',async()=>playCard(await get()));
  addButton(row,'改编',async()=>{const card=await get();fillCard(card,card);page('make');note('已带入关卡。配置和图片请分别选择来源。')});
  if(x.pack&&state==='home'&&!workshop.open)addButton(row,'编辑 Boss',async()=>{
   const card=await get();
   if(!arena.open||!card.pack||state!=='home'||workshop.open)return;
   const pack=copyData(card.pack);
+  if(card.clips)pack.clips=card.clips;
   ((pack.bosses??={})[card.boss]??={}).policies=[card.a,card.b];
   arena.close();resumeDesign(pack,card.boss-1,card.mode,Object.keys(pack.weapons||{})[0]);
   forgeCredit={nick:card.nick,boss:card.boss}
@@ -5456,6 +5665,7 @@ const foodKits=foodTypes.map(({name,src,slot})=>{
 function myKit(i){
  const w=weapons[i];
  return {kind:'arcade-weapon',v:1,slot:i+1,name:displayName(i),nick:nickname(),
+  ...(activeMod?.clips?.['gun'+(i+1)]?{clips:{['gun'+(i+1)]:activeMod.clips['gun'+(i+1)]}}:{}),
   ...(w?{damage:w.d,interval:w.rate}:{}),...(traitFor(i)?{effect:traitFor(i)}:{}),ammo:picture(activeArt[2*i]),icon:picture(activeArt[2*i+1])}
 }
 function studioKit(){
@@ -5464,6 +5674,7 @@ function studioKit(){
   nick:$('gunNick').value.trim()||'匿名玩家',ammo:picture(draftArt[2*slot-2]),icon:picture(draftArt[2*slot-1])};
  if(slot<5){x.damage=Number($('shareDamage').value);x.interval=Number($('shareRate').value);if($('shareEffect').value)x.effect=$('shareEffect').value}
  if(base)x.base=base;
+ if(sharedDraft.sound)x.clips={['gun'+slot]:sharedDraft.sound};
  return checkWeapon(x)
 }
 function shareControls(){
@@ -5475,6 +5686,7 @@ function shareControls(){
 function editKit(x,images,origin){
  const i=x.slot-1;
  sharedDraft={slot:x.slot,base:origin==='own'?x.base:{nick:x.nick,name:x.name}};
+ sharedDraft.sound=x.clips?.['gun'+x.slot];$('kitInclude').checked=false;updateClipLabels();
  studio.classList.add('sharing');$('shareFields').hidden=$('shareActions').hidden=false;
  $('studioTitle').textContent=weaponNames[i]+' · 武器制作';
  $('gunNick').value=me.nick?me.nick:origin==='own'?x.nick:$('alias').value.trim();
@@ -5502,6 +5714,7 @@ function playKit(x,images){
  if(i<4){patch.damage=x.damage;patch.interval=x.interval;if(x.effect)patch.effect=x.effect}
  // Start a separate rush with the current difficulty. Restore the exact prior setup on exit.
  const pack=withWeaponNames({version:1,title:x.name},nameList());(pack.weapons??={})[x.slot]=patch;
+ if(x.clips)pack.clips=x.clips;
  visiting={mode:difficulty,art:activeArt,pack:activeMod,saved:modStored,weapon:x,resume,startGun:i<4?i:0};
  activeArt=activeArt.slice();activeArt.splice(i*2,2,...images);refreshIcons();
  installPack(pack,false);init()
@@ -5564,7 +5777,7 @@ function shelfGroup(id,title,items,kind){
    const a=x.icon||x.ammo;
    skinPicture(a,!!x.icon).then(pic=>{const art=emptyArt();art[i*2+1]=pic;renderIcon(icon,i,art)}).catch(()=>{})
   }
-  const get=async()=>kind==='public'?api('weapons/'+x.id):x;
+  const get=kind==='public'?galleryItem(row,'weapons',x):async()=>x;
   const actions=document.createElement('div');actions.className='gunActions';row.append(actions);
   if(kind==='local'){
    addButton(actions,'移除',()=>{
@@ -5627,6 +5840,7 @@ function kitAction(fn){
  }
 }
 $('kitExport').onclick=kitAction(x=>{
+ if(!$('kitInclude').checked)delete x.clips;
  downloadPack(x,'kit-'+x.slot+'-'+x.name);
  artNote('已导出完整武器包。朋友在武器库导入后可以接着改。')
 });
@@ -5640,11 +5854,12 @@ $('kitSave').onclick=kitAction(async x=>{
  hints('副本已存到本机，未上传。')
 });
 $('kitPost').onclick=kitAction(async x=>{
+ if(!$('kitInclude').checked)delete x.clips;
  if(needIdentity())return;
  x.nick=me.nick;
  if(!network)return;
  const credit=x.base?'\n'+byline(x.base):'';
- if(!confirm('提交审核 '+x.name+' · '+x.nick+'?'+credit+'\n含这把武器的名称、数值、弹药、图标和缩略图。'+'\n'+consent))return;
+ if(!confirm('提交审核 '+x.name+' · '+x.nick+'?'+credit+(x.clips?'\n'+soundRights:'')+'\n含这把武器的名称、数值、弹药、图标和缩略图。'+'\n'+consent))return;
  postingGun=true;shareControls();const draft=sharedDraft;studio.querySelector('main').inert=true;
  try{
   await submitCreation('weapons',{...x,thumb:weaponPreview()},x.name);
@@ -5848,6 +6063,7 @@ function launchDesign(card,editing=false){
  if(editing)for(const key of ['portraits','badges']){
   const src=draftMod[key]?.[card.boss];if(src)plan[key]={[card.boss]:src}
  }
+ if(editing&&draftMod.clips)plan.clips=draftMod.clips;
  const checked=localPack(plan);
  if(editing)closeWorkshop();else bossInvite.close();
  visiting={mode:difficulty,art:activeArt,pack:activeMod,saved:modStored,design:card,resume};
@@ -5883,8 +6099,8 @@ $('submitBoss').onclick=fromDesign(card=>{
  attachDesign(card)
 });
 function attachDesign(card){
- attachments.design={pack:card.pack};
- const picker=$('packSource');picker.add(new Option('本次 Boss 设计','design'));picker.value='design';describeAttachments();
+ attachments.design={pack:card.pack,clips:workshop.open?draftMod?.clips:activeMod?.clips};
+ const picker=$('packSource');picker.add(new Option('本次 Boss 设计','design'));picker.value='design';syncCardClips();describeAttachments();
  note('已带入设计。确认昵称和配置后，提交审核。')
 }
 window.addEventListener('hashchange',openBossHash);
@@ -6141,6 +6357,154 @@ function loop(now){
 }
 requestAnimationFrame(loop)
 inviteFromHash();inviteDay();openBossHash();
+const clipPanel=$('clipPanel');
+let clipEdit=null;
+const gunKey=()=> 'gun'+$('gunSlot').value;
+const voiceKey=()=> 'boss'+(editIndex+1)+'.'+$('voicePolicy').value;
+const clipDuration=s=>Number((atob(s).length/8000).toFixed(2))+'s';
+function clipLabel(id,name,s){
+ $(id).textContent='♫ '+name+' · '+(s?clipDuration(s):'上传或录音')
+}
+function voiceOptions(){
+ const p=draftMod.bosses?.[editIndex+1],seq=p?.policies||originals.rotations[editIndex],el=$('voicePolicy');
+ const ids=new Set([...seq,...policyIds.filter(id=>draftMod.clips?.['boss'+(editIndex+1)+'.'+id])]);
+ el.replaceChildren(...Array.from(ids,id=>new Option((p?.skill&&id===seq[0]?p.skill.name:rules[id].name)+(draftMod.clips?.['boss'+(editIndex+1)+'.'+id]?' ♫':''),id)));
+ updateClipLabels()
+}
+function updateClipLabels(){
+ if(draftMod){
+  clipLabel('gunClip','开火声',draftMod.clips?.[gunKey()]);
+  clipLabel('bossClip','技能配音',draftMod.clips?.[voiceKey()]);
+  $('exportClipsRow').hidden=!draftMod.clips;
+  if(!draftMod.clips)$('exportClips').checked=false;
+  const present=draftMod.clips?.[gunKey()]||draftMod.weapons?.[$('gunSlot').value];
+  $('gunReset').disabled=$('gunOut').disabled=!present
+ }
+ if(sharedDraft){
+  clipLabel('kitClip','开火声',sharedDraft.sound);
+  $('kitConsent').hidden=!sharedDraft.sound
+ }
+}
+function editSound(kind){
+ unlock();stopClip('preview');
+ const key=kind==='kit'?'gun'+sharedDraft.slot:kind==='boss'?voiceKey():gunKey();
+ const boss=kind==='boss',seconds=boss?4:1;
+ const name=boss?$('voicePolicy').selectedOptions[0].textContent:weaponNames[+key.slice(3)-1];
+ clipEdit={kind,key,seconds,value:kind==='kit'?sharedDraft.sound:draftMod.clips?.[key]};
+ $('clipTitle').textContent=(boss?'技能配音':'开火声')+' · '+name;
+ $('clipHint').textContent='MP3、WAV、M4A、OGG、WebM，最大 6 MB、60 秒。自动去掉开头静音，最多保留 '+seconds+' 秒。';
+ $('clipMic').hidden=!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;
+ showTake();clipPanel.showModal();clipPanel.scrollTop=0
+}
+function showTake(info=''){
+ const {busy,rec,value}=clipEdit,recording=rec?.state==='recording';
+ $('clipPick').disabled=$('clipUse').disabled=!!busy;
+ $('clipMic').disabled=!!busy&&!recording;
+ $('clipMic').classList.toggle('recording',!!recording);
+ $('clipMic').textContent=recording?'停止录音':'录音';
+ $('clipListen').disabled=$('clipClear').disabled=!!busy||!value;
+ $('clipStatus').textContent=info||(value?clipDuration(value)+' · '+(atob(value).length/1024).toFixed(1)+' KiB · 16 kHz ADPCM':'未设置，将使用游戏音效。');
+ const g=$('clipWave').getContext('2d'),bytes=value?atob(value):'',{decode}=clipCodec();
+ g.clearRect(0,0,800,112);g.fillStyle='#64f6df';
+ for(let x=0,j=0;x<800;x+=5){
+  let peak=0;
+  for(;j<(x+5)*bytes.length/800;j++){
+   const v=bytes.charCodeAt(j);peak=Math.max(peak,Math.abs(decode(v&15)),Math.abs(decode(v>>4)))
+  }
+  const h=1+Math.round(peak/640);g.fillRect(x,56-h,3,h*2)
+ }
+}
+function releaseMic(job){
+ clearTimeout(job.timer);
+ if(job.rec?.state==='recording')job.rec.stop();
+ job.stream?.getTracks().forEach(t=>t.stop())
+}
+function cancelTake(){
+ const job=clipEdit;clipEdit=null;
+ if(job)releaseMic(job);
+ stopClip('preview');clipPanel.close()
+}
+$('clipClose').onclick=$('clipCancel').onclick=cancelTake;
+clipPanel.oncancel=e=>{e.preventDefault();cancelTake()};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stopTakes();if(clipEdit?.asking||clipEdit?.stream)cancelTake()}
+});
+async function loadTake(job,file,mic=false){
+ if(job!==clipEdit)return;
+ stopClip('preview');job.busy=true;showTake('正在本机压缩…');
+ try{
+  if(!file.size||file.size>6291456)throw Error('文件为空或超过 6 MB。');
+  if(!mic&&!/\.(wav|mp3|ogg|m4a|webm)$/i.test(file.name))throw Error('无法读取音频，请尝试 MP3 或 WAV。');
+  const data=await file.arrayBuffer();
+  if(job!==clipEdit)return;
+  const ctx=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,16000);
+  const decoded=await ctx.decodeAudioData(data);
+  if(job!==clipEdit)return;
+  if(decoded.duration>60||decoded.numberOfChannels>2)throw Error('请选择 60 秒内的单声道或立体声音频。');
+  const pcm=decoded.getChannelData(0);
+  if(decoded.numberOfChannels===2){
+   const right=decoded.getChannelData(1);
+   for(let j=0;j<pcm.length;j++)pcm[j]=(pcm[j]+right[j])*.5
+  }
+  job.value=packClip(pcm,job.seconds);
+  job.busy=false;showTake()
+ }catch(e){
+  if(job!==clipEdit)return;
+  job.busy=false;showTake(e.constructor===Error?e.message:'无法读取音频，请尝试 MP3 或 WAV。')
+ }
+}
+$('clipPick').onclick=()=>$('clipFile').click();
+$('clipFile').onchange=e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(file&&clipEdit&&!clipEdit.busy)loadTake(clipEdit,file)
+};
+$('clipMic').onclick=async()=>{
+ const job=clipEdit;
+ if(job.busy){if(job.rec?.state==='recording')releaseMic(job);return}
+ stopClip('preview');job.asking=job.busy=true;showTake('请允许浏览器使用麦克风，或取消后选择文件。');
+ try{
+  job.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(job!==clipEdit){releaseMic(job);return}
+  job.asking=false;
+  const rec=job.rec=new MediaRecorder(job.stream),parts=[];
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  rec.onerror=()=>{job.failed=true;releaseMic(job)};
+  rec.onstop=()=>{
+   releaseMic(job);job.stream=job.rec=null;
+   if(job!==clipEdit)return;
+   if(!parts.length||job.failed){job.busy=job.failed=false;showTake('录音不可用。请检查麦克风权限，或直接上传文件。');return}
+   loadTake(job,new Blob(parts,{type:rec.mimeType}),true)
+  };
+  rec.start();showTake('正在录音，到时自动停止。');job.timer=setTimeout(()=>releaseMic(job),job.seconds*1000)
+ }catch{
+  releaseMic(job);job.stream=job.rec=null;job.asking=job.busy=false;if(job===clipEdit)showTake('录音不可用。请检查麦克风权限，或直接上传文件。')
+ }
+};
+$('clipListen').onclick=()=>{
+ unlock();showTake();
+ if(!playClip(clipEdit.value,clipEdit.kind==='boss'?'danger':'shots',true))showTake('请先打开声音并调高对应音量。')
+};
+$('clipClear').onclick=()=>{stopClip('preview');clipEdit.value=null;showTake()};
+$('clipUse').onclick=()=>{
+ const {kind,key,value}=clipEdit;
+ if(kind==='kit'){
+  sharedDraft.sound=value;$('kitInclude').checked=false
+ }else{
+  const clips={...draftMod.clips};
+  if(value)clips[key]=value;else delete clips[key];
+  if(Object.keys(clips).length){
+   try{draftMod.clips=checkClips(clips)}catch(e){showTake(e.message);return}
+  }else delete draftMod.clips;
+  $('exportClips').checked=false;
+  if(kind==='boss'){voiceOptions();$('voicePolicy').value=key.split('.')[1]}
+ }
+ updateClipLabels();cancelTake()
+};
+$('gunClip').onclick=()=>editSound('gun');$('bossClip').onclick=()=>editSound('boss');
+$('kitClip').onclick=()=>editSound('kit');$('voicePolicy').onchange=updateClipLabels;
+$('ruleTwo').addEventListener('change',voiceOptions);
+$('modPolicy').addEventListener('change',voiceOptions);
+
 function openSectionLink(){
  if(state!=='home'||!$('guide').hidden||document.querySelector('dialog[open]'))return;
  if(location.hash==='#forge'||location.hash==='#forge-demo'){

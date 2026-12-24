@@ -37,7 +37,15 @@ Tap the music note at the top right of the home or pause screen. Adjust weapons 
 
 Tap any sound to preview it, then choose a replacement or silence it. Try assigning **Egg** to **Ban** to hear a shell crack when you get banned. The speaker button mutes everything, even in combat. Reset restores the original sounds, volumes and track selection while keeping your mute setting.
 
-The browser synthesizes all audio locally. Both languages on the same site share preferences on this device. Weapon packs, community posts and leaderboard submissions never include them.
+The browser synthesizes the built-in sounds. Both languages on the same site share mixer preferences on this device.
+
+### Record your own sounds
+
+In Mod Lab, pick a weapon and tap **Fire sound**, or choose a skill under **Be the Boss** and tap **Boss voice**. A voice plays only when that Boss uses that skill. The weapon studio also supports custom shots.
+
+Choose a file or tap **Record** to request microphone access. Preview the compressed clip, save it to the draft and test it. The browser must support the chosen format. MP3, WAV, M4A, OGG and WebM files up to 6 MiB and 60 seconds are accepted. Shots keep up to one second and Boss lines up to four. Use files if recording is unavailable.
+
+Clips stay local by default. Opt in to include them in JSON exports or community submissions. Boss links, reports and leaderboards exclude audio. Get consent from speakers and avoid personal details. After approval, players can tap **Load audio** before playing or remixing. Withdrawal cannot recall downloaded copies. Uncheck audio to submit during a sound-sharing pause.
 
 ## Garage
 

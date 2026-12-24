@@ -31,7 +31,7 @@ Save this block as a UTF-8 JSON file and import it from Mod Lab.
 }
 ```
 
-Each pack starts from the original data. Unknown keys are rejected. Mod Lab imports are limited to 128 KB. Use single-line text without angle brackets or control characters. Lengths are counted in JavaScript string units.
+Each pack starts from the original data. Unknown keys are rejected. Mod Lab accepts up to 128 KiB of configuration or 768 KiB for a file including sound attachments. Use single-line text without angle brackets or control characters. Lengths are counted in JavaScript string units.
 
 | Field | Accepted values |
 | --- | --- |
@@ -89,3 +89,7 @@ const unsubscribe = game.on("stage", snapshot => console.log(snapshot.stage));
 `current()` returns a copy of the active pack or null. `defaults()` returns the base data with zero-based arrays. `snapshot()` reports state, mod, stage, practice, boss, hp, maxHp, weapon, weaponName, lives, score, charge and policy. Stage and weapon IDs start at 1. Events are `mod`, `stage`, `policy`, `clear` and `finish`. Call `reset()` to restore the original game. Share JSON files instead of executable scripts.
 
 Challenges are a separate format. Import those in Arcade Hub. The English edition allows longer dialogue than the original language edition. Keep the game, pack and service on matching editions when sharing.
+
+## Sound attachments
+
+Opt-in Mod Lab JSON exports can include top-level `clips`. Keys are `gun1` through `gun5` or a stage and policy such as `boss1.ban`. Values are Base64 mono 16 kHz IMA ADPCM, initial predictor and step index zero, low nibble first. Limit each shot to 8,000 bytes and each voice to 32,000 bytes. Combined encoded text is limited to 655,360 characters. Use Mod Lab for import. The public scripting API only takes configurations without audio. Gallery weapons permit one matching shot. Challenges permit the five shots and the chosen two policies of that stage.

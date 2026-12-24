@@ -73,3 +73,11 @@ Apply the latest idempotent guard.sql to the shared PLAYERS database before upda
 Each GET that misses the public cache uses one read allocation. Each isolate reserves up to eight at a time to reduce counter writes. Unused reservations expire on eviction, so availability may end early. Valid public snapshots still work when the read budget runs out. Personalized responses stay out of the shared cache. Write costs are independent estimates. Reporting, withdrawal, receipt lookup and logout remain rate limited outside the write budget.
 
 These counters do not cap a bill. Rejected requests and public cache hits can still count as Worker invocations. Allocating reads uses D1 and the rows scanned per query vary. Stay on Free. Local games load as static assets.
+
+## Reviewing sounds
+
+Audio sharing defaults to closed. Enable it with `COMMUNITY_AUDIO = "review"` alongside reviewed submissions and a valid review contact. Set it to `closed` to stop audio uploads and downloads. Either shared budget reaching 75% pauses audio with HTTP 409. Existing 429 and 503 protections and post size limits still apply. Application budgets are not a billing cap.
+
+Submissions with `clips` require `shareAudio: true` and enter the existing moderation queue. Lists use `hasAudio` and normal details omit clips. Only an explicit GET to `/en/api/cards/ID/audio` or `/en/api/weapons/ID/audio` returns approved, unflagged audio on the bilingual site. The standalone deployment omits `/en`.
+
+Before approval, privately save a single body JSON and run `python3 cloudflare/review_audio.py body.json preview.html` from the repository root. Check every clip for consent and personal information. Delete private copies after review. Never commit pending audio.
