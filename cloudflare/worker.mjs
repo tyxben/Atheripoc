@@ -1,7 +1,7 @@
 import {protect,reserve,costs,status} from './guard.mjs';
 import {players,current,credits} from './players.mjs';
 import stock from './stock.mjs';
-import {checkCard,checkWeapon,readFrame,checkedPack,checkClips} from './.build/validation.mjs';
+import {checkCard,checkWeapon,readFrame,checkedPack,checkClips,checkBossArt} from './.build/validation.mjs';
 
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const validNick=n=>typeof n==='string'&&/^[\p{L}\p{N}_-]{1,12}$/u.test(n);
@@ -13,7 +13,7 @@ function scoreRow({nick,mode,kind,stage,win,score,grazes,dunks}){
 }
 function cardBody(raw){
  const {nick,boss,mode,a,b,pack,pics,film,result,v,base,clips}=raw;
- const x=checkCard({nick,boss,mode,a,b,pack,pics,film,result,v,base,...(clips!==undefined?{clips}:{})});
+ const x=checkCard({nick,boss,mode,a,b,pack,pics,film,result,v,base,portraits:raw.portraits,badges:raw.badges,...(clips!==undefined?{clips}:{})});
  if(pack!=null&&(!pack||JSON.stringify(pack).length>20000))throw Error('Invalid pack');
  if(pics!=null){
   if(!pics)throw Error('Invalid art');
@@ -127,8 +127,9 @@ async function gifts(req,env,u,open){
  let value;
  try{
   if(kind==='mods'){
-   const {clips,...config}=data;
+   const {clips,portraits,badges,...config}=data;
    value=checkedPack(config);
+   Object.assign(value,checkBossArt(data));
    if(clips!==undefined)value.clips=checkClips(clips)
   }else{
    restoreArt(data,kind==='weapons');
@@ -136,7 +137,7 @@ async function gifts(req,env,u,open){
   }
  }catch{return json({},400)}
  const body=JSON.stringify({kind,data:value});
- if(new TextEncoder().encode(body).length>(kind==='weapons'?262144:kind==='mods'?786432:1700000))return json({},413);
+ if(new TextEncoder().encode(body).length>(kind==='weapons'?262144:kind==='mods'&&!value.portraits&&!value.badges?786432:1700000))return json({},413);
  await reserve(env,24);
  const id=crypto.randomUUID().replaceAll('-',''),expires=now+72*3600000;
  // Bound storage even under concurrent POSTs. Evict at most one expired row per write.
@@ -237,7 +238,7 @@ async function route(req,env){
  if(!owner||obj.nick!==owner.nick)return json({error:'login'},401);
  if(hasAudio&&!await allowAudio(env))return audioClosed();
  const media=artwork(obj,weapon),preset=stock.find(p=>p.src===(obj.icon||obj.ammo)?.src);
- const needsReview=hasAudio||media.some(image=>!stock.some(p=>p.src===image.src))||!!thumb&&!preset;
+ const needsReview=hasAudio||!!obj.portraits||!!obj.badges||media.some(image=>!stock.some(p=>p.src===image.src))||!!thumb&&!preset;
  const decision=mixed(env)&&!needsReview?'approved':'pending';
  if(decision==='approved')thumb=preset?.thumb;
  if(mixed(env)&&!await canPublish(env,owner.id))return json({error:'suspended'},403);
@@ -245,7 +246,7 @@ async function route(req,env){
  const {slot,nick,name,damage,interval,effect,base,v,boss,mode,a,b,pack,pics,film}=obj;
  const audioFlag=hasAudio?{hasAudio:true}:{};
  const summary=JSON.stringify(weapon?{...audioFlag,slot,nick,name,damage,interval,effect,base,thumb}:
-  {...audioFlag,v,nick,boss,mode,a,b,base,bossName:pack?.bosses?.[boss]?.name,pack:!!pack,pics:!!pics,film:!!film});
+  {...audioFlag,v,nick,boss,mode,a,b,base,bossName:pack?.bosses?.[boss]?.name,...(obj.portraits?{portraits:true}:{}),...(obj.badges?{badges:true}:{}),pack:!!pack,pics:!!pics,film:!!film});
  const hash=await receipt(token);
  const day=mixed(env)?await usePublication(env,owner.id):null;
  if(mixed(env)&&day===null)return json({error:'daily'},429);

@@ -52,7 +52,7 @@ Clips stay local by default. Opt in to include them in JSON exports or community
 In Mod Lab, choose **Share weapon** or **Share settings**. The weapon studio and challenge editor also have share buttons. The recipient can play an unranked run or start a remix. Sending a link never posts to the gallery.
 
 - **Copy link** keeps small settings and built-in sprites in the URL. No upload or player name is required. Anyone with the URL can read and forward it. It cannot be revoked.
-- **Create full link** uploads larger setups or the listed extras, including custom weapon art, clips or a replay, after confirmation. Portraits and skill badges stay local. The link works for 72 hours. Anyone with it can download and forward the work. It is unlisted and unreviewed. Open trusted links only. The recipient taps **Load creation** before downloading. Revoke in the original browser and language under **My submissions and withdrawal**. Copies already saved remain usable.
+- **Create full link** uploads larger setups or the listed extras, including custom weapon art, clips or a replay, after confirmation. Choose whether to include Boss portraits and skill icons. Both are off by default. The link works for 72 hours. Anyone with it can download and forward the work. It is unlisted and unreviewed. Open trusted links only. The recipient taps **Load creation** before downloading. Revoke in the original browser and language under **My submissions and withdrawal**. Copies already saved remain usable.
 - **Publish** posts under your player name. Settings, dialogue, replays and built-in sprites go live immediately. Custom pictures or sounds hold the entire entry for review. Both galleries share three submissions per player per day, resetting at midnight UTC+8. Withdrawal does not refund a submission. Three distinct player reports pause a listing for review.
 - If storage or the service budget runs low, use a basic link or export a file. The editor and ordinary runs still work.
 
@@ -125,7 +125,7 @@ The unlock lives in this browser. Practice, mods and community duels do not gran
 1. Give the opening policy a name, a duration and a taunt. Pick an extra effect, a second policy and a barrage. Click **Test fight** and exit to return to your draft.
 2. In **Random drops**, choose an item, set **Drop pool** to **Included**, and choose its cost. Repeat for other items. Move under a falling item to catch it. Watch for the warning sign.
 3. Choose a weapon effect in **Weapons** or the gallery weapon editor. Beam supports Pierce, Blast and Burn. Projectile weapons can also split or rebound. Splat stays unchanged.
-4. **Get link** shares this boss, the difficulty, text, weapon settings and items. Anyone with the link can play or remix it. Portraits, skill icons, weapon images, player accounts and replays stay out of the link. The PNG report QR still opens the matching original duel.
+4. **Get link** shares this boss, the difficulty, text, weapon settings and items. Anyone with the link can play or remix it. The basic link omits custom images, audio, accounts and replays. Choose **Share art or voice** for optional extras. The PNG report QR still opens the matching original duel.
 
 Challenge stats belong to this browser. The last 12 designs keep a win count, best score and average fight duration. Link play and new mechanics do not spend ranked attempts. **Gallery** opens a separate publication form. Check attachments before confirming. You can still edit, test and export [a JSON mod](mods/forge.json) offline.
 
@@ -158,7 +158,7 @@ Try [Cashback](skins/1.json), [One Star](skins/2.json), [Offline](skins/3.json),
 
 **Change a boss portrait.** In Mod Lab, choose one of the 12 bosses and select **Add portrait**. Pick a still PNG, JPG or WebP up to 8 MB, 24 megapixels and 8192 pixels per side. Drag and zoom to preview the crop. Choose **Use portrait**, repeat for other bosses, then **Apply mod**. A ◆ marks each replacement. **Restore** only resets the selected portrait.
 
-The browser compresses and saves portraits locally for Boss Files, battles and your own replay. JSON exports, scorecards and Arcade Hub posts omit portraits. Keep the original files if you plan to reset the mod or replace it.
+The browser compresses and saves portraits locally for Boss Files, battles and your own replay. Basic links, mod JSON and scorecards omit this art. In Mod Lab choose **Gallery** and select the portrait or skill icon to include it in a challenge. Both require review for public listing. A challenge includes artwork only for its own stage. **Share settings** supports a full 12-stage set via a 72-hour link. Only share images you have permission to use. Keep the original files if you plan to reset the mod or replace it.
 
 ![Editing a challenge in Mod Lab](screenshots/mod-lab.png)
 

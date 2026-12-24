@@ -20,7 +20,7 @@ function store(file){
  try{for(const prefix of ['','/en']){
   const errors=[],calls=[],posts=[],db=(prefix?env.DB_EN:env.DB).sql;
   const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
-  let cookie='';
+  let cookie='',delayDetail=0;
   p.setDefaultTimeout(6500);p.on('pageerror',e=>console.error(e.message)||errors.push(e.stack));
   await p.route('**/*',async r=>{
    const req=r.request(),url=new URL(req.url());
@@ -30,6 +30,7 @@ function store(file){
    if(body)headers['content-length']=String(body.length);
    if(cookie)headers.cookie=cookie;
    calls.push(url.pathname);
+   if(delayDetail&&url.pathname.includes('/cards/'))await new Promise(r=>setTimeout(r,delayDetail));
    if(body&&/\/(weapons|cards)$/.test(url.pathname))posts.push(JSON.parse(body));
    const res=await worker.fetch(new Request(req.url(),{headers,method:req.method(),body}),env);
    if(res.headers.has('set-cookie'))cookie=res.headers.get('set-cookie').split(';')[0];
@@ -139,6 +140,66 @@ function store(file){
   env.PLAYERS.sql.exec('UPDATE arcade_reads SET spent=30000');
   assert.equal((await read('gifts',{...payload,withdrawToken:crypto.randomUUID()})).status,409);
   env.PLAYERS.sql.exec('UPDATE arcade_reads SET spent=100');
+  // Real canvas -> portrait cropper + badge editor -> opt-in upload -> review -> play.
+  await go();await p.tap('#mods');
+  const png=await p.evaluate(()=>{
+   const canvas=layer(480,480),g=canvas.getContext('2d');
+   g.fillStyle='#f3c949';g.fillRect(0,0,480,480);
+   g.fillStyle='#802399';g.fillRect(90,100,90,110);g.fillRect(300,100,90,110);g.fillRect(150,315,180,40);
+   return canvas.toDataURL().split(',')[1]
+  });
+  const file={name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')};
+  await p.setInputFiles('#faceFile',file);await p.tap('#faceUse');await p.waitForSelector('#faceEditor',{state:'hidden'});
+  await p.setInputFiles('#badgeFile',file);await p.waitForFunction(()=>$('badgePreview').naturalWidth===64);
+  await p.evaluate(()=>{
+   for(let i=2;i<=12;i++)for(const k of ['portraits','badges'])draftMod[k][i]=draftMod[k][1]
+  });
+  const small=await link('modLink');
+  assert.ok(await p.isDisabled('#makeExtra'));
+  assert.equal(await p.evaluate(()=>!!(gift.data.badges&&gift.data.portraits)),true);
+  await p.check('#friendArt input[value=portraits]');await p.check('#friendArt input[value=badges]');
+  await shot('friendArt');p.once('dialog',d=>d.accept());await p.tap('#makeExtra');
+  await p.waitForFunction(()=>$('friendURL').value.includes('#gift='));
+  const large=await p.inputValue('#friendURL');
+  await p.tap('#closeFriend');await p.tap('#sendBoss');await p.tap('#bossExtras');
+  assert.equal(await p.evaluate(()=>Object.keys(gift.data.portraits).length),1);
+  await p.tap('#closeFriend');await p.evaluate(()=>bossInvite.close());
+  await p.tap('#submitBoss');await p.waitForSelector('#cardArt');
+  assert.equal(await p.evaluate(()=>!!(makeCard().badges||makeCard().portraits)),false);
+  await p.check('#cardArt input[value=badges]');await p.check('#cardArt input[value=portraits]');
+  const art=await p.evaluate(()=>makeCard());
+  assert.deepEqual(Object.keys(art.portraits),['1']);assert.deepEqual(Object.keys(art.badges),['1']);
+  await shot('cardArt');
+  env.PLAYERS.sql.exec('UPDATE publication_quota SET day=day-1');
+  p.once('dialog',d=>d.accept());
+  const [posted]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/api/cards')&&r.request().method()==='POST'),p.tap('#postCard')]);
+  const item=await posted.json();assert.equal(item.status,'pending');
+  const detail='cards/'+item.id;
+  assert.equal((await read(detail)).status,404);
+  assert.equal((await read('cards',make({...art,badges:{2:art.badges[1]}}))).status,400);
+  assert.equal((await read('cards',make({...art,badges:art.portraits}))).status,400);
+  assert.equal((await read('cards',make({...art,portraits:{1:'data:image/png;base64,YQ=='}}))).status,400);
+  for(const skip of ['portraits','badges']){
+   const one=make(art);delete one[skip];
+   assert.equal((await (await read('cards',one)).json()).status,'pending')
+  }
+  db.prepare("UPDATE moderation SET status='approved' WHERE kind='cards' AND item_id=?").run(item.id);
+  const listed=await (await read('cards')).json(),summary=listed.find(o=>o.id===item.id);
+  assert.ok(summary.portraits===true&&summary.badges===true&&!JSON.stringify(listed).includes('data:image'));
+  assert.equal((await (await read(detail)).json()).portraits[1],art.portraits[1]);
+  await go(small);assert.equal(await p.evaluate(()=>!!(gift.data.badges||gift.data.portraits)),false);
+  await go(large);await p.tap('#makeExtra');await p.tap('#editFriend');await p.waitForSelector('#workshop');
+  assert.equal(await p.evaluate(()=>Object.keys(draftMod.badges).length+Object.keys(draftMod.portraits).length),24);
+  await go();await p.tap('#arenaBtn');await p.waitForFunction(()=>document.querySelector('#entries article')?.innerText.includes(me.nick));
+  const btn=p.locator('#entries article').first().locator('button').first();
+  const before=calls.length;delayDetail=850;
+  await btn.tap();assert.equal(await btn.getAttribute('aria-busy'),'true');assert.ok(await btn.isDisabled());
+  await btn.evaluate(b=>b.click());await shot('busy');
+  await p.waitForFunction(()=>state==='live'&&!!activeMod?.portraits?.[1]&&!!portraitImage(activeMod,0));
+  assert.equal(calls.slice(before).filter(url=>url.endsWith(detail)).length,1);
+  assert.equal(await p.evaluate(()=>{policy=rotations[0][0];policyHUD();return $('skillBadge').getAttribute('src')}),art.badges[1]);
+  delayDetail=0;
+  console.log(prefix||'zh','PASS opt-in artwork, all 12 stages, server validation, review, slow response and single click')
   await p.setViewportSize({width:320,height:568});
   await go();await p.tap('#mods');await link('modLink');
   assert.equal(await p.evaluate(()=>friendPanel.scrollWidth<=friendPanel.clientWidth+1),true);
