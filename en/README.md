@@ -21,7 +21,7 @@ Boss Rush is still the main button. Open **Mode** on the home screen for these l
 - **If I were the client** unlocks after you win a normal Boss Rush and answer Dally’s appeal. Approve one clause, enforce it and win a rematch to get a different reply. The unlock stays in this browser if storage is available.
 - **Arcade Hub → Challenges → Picks** rotates one approved challenge and one approved weapon daily. Open a pick to play or remix it. Built-in examples cover empty and offline lists.
 
-Switch languages at the top of the home screen or on the standalone leaderboard. Ranked is off by default. Each player gets two submissions per day. Starting a run does not use an entry. Turn it on **before** playing a standard mode to request a start ticket. Confirm the score after the run. A network outage leaves local play available.
+Open **Global Leaderboard** to the left of **Boss Rush**. Both languages share the same rankings. Switching languages keeps your time range, mode and difficulty. Ranked is off by default. Each player gets two submissions per day. Starting a run does not use an entry. Turn it on **before** playing a standard mode to request a start ticket. Confirm the score after the run. A network outage leaves local play available.
 
 ## Tickets, reports and friend duels
 

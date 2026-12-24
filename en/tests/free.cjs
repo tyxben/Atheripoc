@@ -27,6 +27,12 @@ const base='https://arcade.invalid/';
     return r.left<0||r.right>innerWidth||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
    }));
    assert.deepEqual(clear,[],width+' unreadable controls '+clear);
+   assert.ok(await p.evaluate(()=>{
+    const controls=['topBtn','play','rankSwitch'].map(id=>document.getElementById(id));
+    const [board,play,ranked]=controls.map(el=>el.getBoundingClientRect());
+    return board.right<=play.left&&play.right<=ranked.left&&board.top===play.top&&play.top===ranked.top&&
+     controls.every(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)
+   }),width+' global leaderboard, play and ranked must fit in order');
    if(process.env.SHOTS&&[1366,390,568,320].includes(width))await p.screenshot({path:path.join(process.env.SHOTS,(await p.getAttribute('html','lang'))+width+'.png')})
   }
   await p.tap('#play');

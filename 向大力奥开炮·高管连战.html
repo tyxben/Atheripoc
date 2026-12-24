@@ -506,9 +506,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
  #garage footer{font-size:12px}
 }
 </style><style>
-#modes #topBtn{color:#ffdb66;border-color:#ffbe4f;background:#322042}
-#modes:has(#topBtn:not([hidden])){gap:min(.52em,1vw);width:100%;left:0;right:0;transform:none}
-@media(max-width:600px){#modes:has(#topBtn:not([hidden])) button{padding:.62em .42em;font-size:min(3vw,15px)}#hud #hearts,#hud.hasGold #hearts{font-size:min(3.7vw,2.55vh);letter-spacing:.04em}}
+@media(max-width:600px){#hud #hearts,#hud.hasGold #hearts{font-size:min(3.7vw,2.55vh);letter-spacing:.04em}}
 #identity{width:min(420px,94vw)}#identity input,#identity select{width:100%;box-sizing:border-box}
 #identity .row,#rank .row{margin:.72em 0}
 #identity hr{border:0;border-top:1px solid #49426c;margin:1.2em 0}
@@ -615,9 +613,9 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 @media(max-height:540px) and (orientation:landscape){
  #play{top:67%;min-height:min(9.5vh,38px)}
  #modes{top:78%;font-size:min(3.1vh,12px)}
- #modes button,#modes:has(#topBtn:not([hidden])) button{padding:.36em .6em;font-size:inherit}
+ #modes button{padding:.36em .6em;font-size:inherit;min-height:26px}
  #homeLinks{font-size:min(3.2vh,11px);bottom:max(14px,4%)}
- #homeLinks button,#sourceLink{padding:.45em .64em}
+ #homeLinks button,#sourceLink{padding:.45em .64em;min-height:26px}
 }
 /* Support desk, receipts and friend duels */
 #dispatch,#duel,#receipt{border-color:#a19aff;max-height:94dvh;width:min(94vw,464px);font-size:clamp(14px,1.95dvh,17px)}
@@ -700,10 +698,14 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 }
 
 #duelTip{white-space:pre-line}#duelStatus{color:#9cffe4;font-size:.88em}
-#launch:has(#rankSwitch:not([hidden])){position:absolute;left:50%;transform:translateX(-50%);top:69%;display:flex;align-items:stretch;gap:min(2vw,1.5vh)}
- #launch:has(#rankSwitch:not([hidden])) #play{position:relative;inset:auto;transform:none;min-width:min(48vw,198px);width:min(48vw,31vh)}
+#launch:has(#rankSwitch:not([hidden])){position:absolute;left:50%;transform:translateX(-50%);top:69%;width:min(94vw,clamp(418px,81vh,1000px));display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:min(2vw,1.5vh)}
+ #topBtn{min-width:0;gap:.48em;background:#301c40;color:#ffd961;border:2px solid #ffb63b;box-shadow:inset 0 -3px #702f40,0 4px #08051e;font-size:clamp(12px,min(3.06vw,2.3vh),24px);font-weight:900;line-height:1.05}
+ #topBtn svg{width:1.45em;flex:none}
+ #topBtn span:lang(en){max-width:7em}
+ #topBtn:hover,#topBtn:focus-visible{background:#462047;color:#fff09a}
+ #launch:has(#rankSwitch:not([hidden])) #play{position:relative;inset:auto;transform:none;min-width:0;width:100%;white-space:nowrap}
  #launch:has(#rankSwitch:not([hidden])) #play:before,#launch:has(#rankSwitch:not([hidden])) #play:after{display:none}
- #rankSwitch{font-size:clamp(12px,min(3.4vw,2.15vh),21px);font-weight:850;white-space:nowrap;gap:.6em;background:#121435ef;color:#d4d1fc;border:2px solid #9696d0;box-shadow:0 4px #05071c;padding:0 .8em}
+ #rankSwitch{min-width:0;font-size:clamp(12px,min(3.4vw,2.15vh),21px);font-weight:850;white-space:nowrap;gap:.6em;background:#121435ef;color:#d4d1fc;border:2px solid #9696d0;box-shadow:0 4px #05071c;padding:0 .8em}
  #rankSwitch i{position:relative;background:#464568;border-radius:1em;width:2.25em;height:1.23em;border:1px solid currentColor}
  #rankSwitch i:after{content:'';position:absolute;border-radius:50%;height:75%;aspect-ratio:1;top:12.5%;left:8%;background:currentColor}
  #rankSwitch[aria-checked=true]{color:#69ffdb;border-color:currentColor;background:#093941}
@@ -717,7 +719,8 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
  }
  @media(max-height:540px) and (orientation:landscape){
  #launch:has(#rankSwitch:not([hidden])){top:67%}
- #launch:has(#rankSwitch:not([hidden])) #play{min-width:142px}
+ #rankSwitch{padding:0 .25em;gap:.38em}
+ #launch:has(#rankSwitch:not([hidden])) #play{font-size:min(4vw,18px)}
  }
 #levelPick,#draft,#survey,#reviewPanel,#calendar{overflow:auto;overscroll-behavior:contain}
 #draft,#calendar,#reviewPanel,#survey{width:min(94vw,510px)}
@@ -750,13 +753,22 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 #rankSwitch span{display:grid;gap:.18em;line-height:1.1}
 #rankSwitch small{color:#ffdf79;font-size:max(10px,.76em);letter-spacing:0;font-weight:700}
 #leaderboard footer{display:block;line-height:1.42}
-#leaderboard header{gap:.55em}
+#leaderboard header{display:grid;grid-template-columns:1fr auto auto auto;gap:.48em}
 #leaderboard header h2{font-size:1.25em;letter-spacing:0}
 #allowance{color:#ffe492}
 @media(max-width:420px){
- #leaderboard header{flex-wrap:wrap;padding:.7em}
- #leaderboard header h2{font-size:1.1em}
- #rankSwitch{padding:0 .5em;gap:.45em}
+ #leaderboard header{padding:.7em .5em;gap:.35em}
+ #leaderboard header h2{font-size:1.05em}
+}
+@media(max-width:620px) and (min-height:541px), (max-width:520px) and (orientation:portrait){
+ #launch:has(#rankSwitch:not([hidden])) #play{font-size:min(4.1vw,3.2vh);gap:.36em}
+ #topBtn{gap:.25em}
+ #topBtn:lang(en){flex-direction:column;gap:.12em;font-size:clamp(11px,3.1vw,15px)}
+ #topBtn svg{width:1.1em}
+ #rankSwitch{display:grid;grid-template-columns:auto auto;align-content:center;gap:.2em .35em;padding:0}
+ #rankSwitch span{display:contents}
+ #rankSwitch i{grid-column:2;grid-row:1;width:1.85em}
+ #rankSwitch small{grid-column:1/-1;grid-row:2;line-height:1.1}
 }
 /* Portrait controls share the stage selector with the dialogue editor. */
 #faceActions{display:flex;gap:.4em;width:100%;justify-content:center}
@@ -832,9 +844,11 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 <div id="homeLinks"><button id="howTo" aria-haspopup="dialog">游戏说明</button><button id="file">高管图鉴 <b>12</b></button>
 <a id="sourceLink" href="https://github.com/tyxben/Atheripoc" target="_blank" rel="noopener noreferrer" title="在 GitHub 查看源码（新标签页打开）" aria-label="在 GitHub 查看源码（新标签页打开）">GitHub<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0h10v10h-2V3.4l-8.4 8.4L.2 10.4 8.6 2H2Z"/></svg></a></div>
 <canvas id="logo" width="371" height="76" aria-label="A 畜"></canvas>
-<div id="launch"><button id="play" class="start"><svg viewBox="0 0 12 14"><path d="M0 0h3v2h3v2h3v2h3v2H9v2H6v2H3v2H0Z"/></svg>十二连战</button>
+<div id="launch">
+<button id="topBtn" hidden aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h8v1h4v5h-1v1h-2v1h-2v1H9v2h2v1h2v2H3v-2h2v-1h2v-2H5V9H3V8H1V7H0V2h4zm0 3H2v2h2zm8 0v2h2V4z"/><path fill="#fff9bf" d="M5 2h2v4H5z"/></svg><span>全球排行榜</span></button>
+<button id="play" class="start"><svg viewBox="0 0 12 14"><path d="M0 0h3v2h3v2h3v2h3v2H9v2H6v2H3v2H0Z"/></svg>十二连战</button>
 <button id="rankSwitch" hidden role="switch" aria-checked="false" title="每天可提交 2 次。开局不扣次数，结算后自行确认。"><span>冲榜模式<small id="rankHint">每天可提交 2 次</small></span><i aria-hidden="true"></i></button></div>
-<div class="hint" id="modes"><button id="levelBtn">难度 · 标准</button><button id="rideBtn" aria-haspopup="dialog">换座驾</button><button id="arenaBtn">共创广场</button><button id="topBtn" hidden>🏆 排行榜</button></div>
+<div class="hint" id="modes"><button id="levelBtn">难度 · 标准</button><button id="rideBtn" aria-haspopup="dialog">换座驾</button><button id="arenaBtn">共创广场</button></div>
 <div id="fiction">独立讽刺游戏 · 剧情与台词均属虚构</div>
 <div id="best"><span id="recordLabel">最高解气分</span><b id="record">000000</b></div></div>
 <div id="guide" role="dialog" aria-modal="true" aria-labelledby="gridtitle" hidden>
@@ -966,13 +980,13 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
  <footer><label>昵称<input id="alias" maxlength="12" placeholder="匿名玩家" autocomplete="off"></label><span id="arenaStatus" role="status"></span></footer>
 </dialog>
 <dialog id="leaderboard" class="panel" aria-labelledby="boardTitle">
- <header><h2 id="boardTitle">🏆 排行榜</h2><a id="rankLanguage" class="langLink" lang="en" href="https://play.coordbound.com/en/#rank">English</a><button data-back aria-label="关闭">×</button></header>
+ <header><h2 id="boardTitle">🏆 全球排行榜</h2><a id="rankLanguage" class="langLink" lang="en" href="https://play.coordbound.com/en/#rank">English</a><button data-back aria-label="关闭">×</button></header>
  <section id="rank">
   <div class="row identityLine"><button id="identityBtn">设置昵称 / 恢复</button><b id="allowance"></b></div>
   <div id="runBox" hidden><strong id="pendingScore"></strong><button id="postScore">用本局冲榜</button></div>
   <div class="row" id="periods"><button data-period="day">今日</button><button data-period="week">本周</button><button data-period="all">历史</button></div>
   <div class="row filters"><select id="rankKind" aria-label="模式"></select><select id="rankMode" aria-label="难度"></select><button id="refreshRank" aria-label="刷新榜单">↻</button></div>
-  <p id="rankInfo">每天可提交 2 次，开局不扣次数。中英文、所有模式和难度共用，北京时间 0 点重置。</p>
+  <p id="rankInfo">中英文玩家同榜。所有模式和难度每天共可提交 2 次，开局不扣次数。北京时间 0 点重置。</p>
   <div id="myPlace"></div>
   <div id="ranks" aria-live="polite"></div>
   <p>每人取最高分，同分先到优先。周一换周。连战只收原版成绩，异常成绩需复核。</p>
@@ -4943,11 +4957,15 @@ function setRunLinks(){
  $('rankBtn').textContent=runTicket?'冲榜':'看榜';refreshSubmit()
 }
 $('postScore').onclick=submitScore;
+const rankLink=/^#rank=(day|week|all)\.(rush|solo|infinite|mod|remix)\.([0-2])$/;
 async function standings(el,id){
  const mode=$('rankMode').value,kind=$('rankKind').value;
  for(const b of $('periods').children)b.setAttribute('aria-pressed',String(b.dataset.period===period));
  $('myPlace').textContent='';refreshSubmit();
  if(!network)return;
+ const hash=period==='day'&&kind==='rush'&&mode==='0'?'#rank':'#rank='+period+'.'+kind+'.'+mode;
+ $('rankLanguage').href=$('language').getAttribute('href')+hash;
+ if(location.hash!==hash&&(location.hash==='#rank'||rankLink.test(location.hash)))history.replaceState(null,'',hash);
  const path='scores?period='+period+'&mode='+mode+'&kind='+kind;
  const {rows,mine}=await previewList(path,()=>onlineApi(path));
  if(id!==requestNo||!leaderboard.open)return;
@@ -5464,7 +5482,7 @@ function openRanking(){
 leaderboard.addEventListener('close',()=>{
  $('arenaTitle').after($('online'));
  if(!arena.open)requestNo++;
- if(location.hash==='#rank')history.replaceState(null,'',location.pathname+location.search)
+ if(location.hash==='#rank'||rankLink.test(location.hash))history.replaceState(null,'',location.pathname+location.search)
 });
 function openArena(after,first=after?'make':'hall'){
  if(network){
@@ -5915,7 +5933,11 @@ function openSectionLink(){
   }
   $('bossJump').click();return
  }
- if(location.hash==='#rank'&&network)$('topBtn').click();
+ const filters=rankLink.exec(location.hash);
+ if(network&&filters){
+  period=filters[1];$('rankKind').value=filters[2];$('rankMode').value=filters[3];
+  openRanking()
+ }else if(location.hash==='#rank'&&network)$('topBtn').click();
  if(location.hash==='#arena'||location.hash==='#armory')openArena(false,location.hash==='#armory'?'armory':'hall')
 }
 window.addEventListener('focus',refreshSubmit);
