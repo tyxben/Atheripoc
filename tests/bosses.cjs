@@ -21,6 +21,29 @@ const url=pathToFileURL(require('node:path').resolve(__dirname,'../向大力奥�
      home();setLevel(mode);init(i);drones=[];hurt=0;
      nextPolicy=gap=spawn=cd=50;boss.hp=maxHp*.4
     }
+    // Isolate one contact at a time. Neither aim assist nor the rush bot reliably samples edges.
+    for(const [mode,radius] of [4,4.5,5].entries()){
+     for(const r of [3,4,5,6]){
+      setup(0,mode);boss.hp=maxHp;
+      const hp=lives;
+      attack(player.x+r+radius,player.y,0,0,r);step(1);
+      check(lives===hp&&grazes===1,'tangent should graze');
+      step(1);check(grazes===1,'duplicate graze');
+      attack(player.x-r-radius+.25,player.y,0,0,r);step(1);
+      check(lives===hp-1&&hurt===1.95,'inside hit radius');
+      attack(player.x,player.y,0,0,r);step(1);
+      check(lives===hp-1,'hit protection')
+     }
+     for(const [offset,remaining,hit] of [[0,.6,false],[13.75,.4,true],[-14,.4,false],[14,.4,false],[16,.4,false],[0,.005,false]]){
+      setup(0,mode);boss.hp=maxHp;
+      const hp=lives;laserX=player.x+offset;laser=remaining;step(1);
+      check(lives===hp-Number(hit),'laser boundary '+offset+' at '+remaining)
+     }
+     setup(0,mode);boss.hp=maxHp;
+     const hp=lives;
+     for(const offset of [-10,10])foes.push({x:player.x+offset,y:player.y,dx:0,dy:0,r:5,counter:true});
+     step(1);check(lives===hp-1,'gap between adjacent lock shots')
+    }
     // Sample actual starts, firing intervals, policy resets and post-volley cooldowns.
     for(let mode=0;mode<3;mode++){
      home();setLevel(mode);init();

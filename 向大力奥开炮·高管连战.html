@@ -986,7 +986,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 <dialog id="instructions" aria-labelledby="howTitle">
  <h2 id="howTitle">游戏说明</h2>
  <p class="goal">自动开火。躲开弹幕，打倒 12 位高管！</p>
- <p><b>移动</b>左右滑动、移动鼠标或按 A / D。</p>
+ <p><b>移动</b>滑动、移动鼠标或按 A / D，盯住座驾中心的白点。</p>
  <p><b>换炮</b>点武器或按 1–4。</p>
  <p><b>换弹</b>点弹药或按 5 / 6 / 7。0 恢复原配，Q 循环。</p>
  <p><b>清屏</b>点脉冲或按空格。</p>
@@ -1776,9 +1776,9 @@ garage.onkeydown=e=>{if('1234'.includes(e.key)&&e.key.length===1&&!e.metaKey&&!e
 let state='home',clockT=0,time=0,lives,score,best=0,wp=0,cd,hurt,emp,flash,shake,pulse,phase,age,gap,spawn,laser,laserX,player,boss,drones=[],foes=[],shots=[],pieces=[],banner=0,goal=0,killClock=0;
 const keys=new Set();
 const levels=[
- {name:'标准',hearts:6,speed:1,gap:1,heal:1,tip:'6 颗心 · 过关回 1 颗心'},
- {name:'高压',hearts:5,speed:1.08,gap:.94,heal:1,tip:'5 颗心 · 半血追加激光，过关回 1 颗心'},
- {name:'地狱',hearts:4,speed:1.16,gap:.85,heal:1,tip:'4 颗心 · 全程锁定激光，过关回 1 颗心'}
+ {name:'标准',hearts:6,hitRadius:4,speed:1,gap:1,heal:1,tip:'6 颗心 · 过关回 1 颗心'},
+ {name:'高压',hearts:5,hitRadius:4.5,speed:1.08,gap:.94,heal:1,tip:'5 颗心 · 半血追加激光，过关回 1 颗心'},
+ {name:'地狱',hearts:4,hitRadius:5,speed:1.16,gap:.85,heal:1,tip:'4 颗心 · 全程锁定激光，过关回 1 颗心'}
 ];
 let difficulty=0,grazes=0,grazeGlow=0,grazeStreak=0,grace=0;
 const bestKey=()=>difficulty?'atheripoc-12-'+difficulty:'atheripoc-12';
@@ -3268,6 +3268,8 @@ function damage(t,v,x,i=wp,ultimate=false,skin=roundArt(i)){
  score+=Math.min(t.hp,v)*2;t.hp-=v;t.hit=.044;burst(x,t.y+(t===boss?39:10),weapons[i].color,3,59);
  if(t!==boss&&t.hp<=0){burst(t.x,t.y,ice,28);score+=400;tone(170,33,.18,.08);drones=drones.filter(e=>e.hp>0);if(!drones.length)say('护盾已离线  ·  集中火力',1.6)}
 }
+// Counter rows use a fixed 11-unit reach to match the marked lanes (20-unit spacing).
+const counterReach=11,beamHalf=14,beamDuration=.52;
 function hurtMe(){
  if(hurt>0||state!=='live')return;
  if(variant?.shield){variant.shield=false;hurt=1.5;say('离线备份 · 挡下 1 次',1.15);return}
@@ -3314,7 +3316,7 @@ function tickCounter(dt){
   const drop=(x,lag=0)=>foes.push({x,y:y-lag,dx:0,dy:speed,r:5,counter:true});
   if(v.wall){
    for(const dir of [-1,1]){
-    for(let x=v.center+dir*(v.half+11);x>0&&x<W;x+=dir*19)drop(x)
+    for(let x=v.center+dir*(v.half+counterReach);x>0&&x<W;x+=dir*19)drop(x)
    }
   }else{
    for(let j=-1;j<=1;j++){
@@ -3492,7 +3494,12 @@ function update(dt){
   }
   else if(phase===0||phase===1){let x=boss.x+(Math.sin(age)>0?64:-64);attack(x,boss.y,Math.atan2(player.x-x,player.y-boss.y),132,6);spawn=2.25}
  }
- if(laser>0){laser-=dt;if(laser<.52&&laser+dt>=.52){tone(210,50,.43,.085,'sawtooth');shake=3}if(laser<.52&&Math.abs(player.x-laserX)<18)hurtMe()}
+ if(laser>0){
+  const warning=laser>beamDuration;
+  laser=Math.max(0,laser-dt);
+  if(warning&&laser<=beamDuration){tone(210,50,.43,.085,'sawtooth');shake=3}
+  if(laser>0&&laser<=beamDuration&&Math.abs(player.x-laserX)<beamHalf)hurtMe()
+ }
  for(let b of foes){
   const tick=dt*levels[difficulty].speed*(b.counter?1:pacing[phase].speed*pacing[phase].patternSpeed);
   b.y+=b.dy*tick;b.x+=b.dx*tick;
@@ -3511,7 +3518,8 @@ function update(dt){
   }
   if(wp===1&&b.r===6&&shots.some(p=>p.i===1&&!p.dead&&Math.hypot(p.x-b.x,p.y-b.y)<10)){burst(b.x,b.y,gold,14);b.dead=true;score+=60;continue}
   const distance=Math.hypot(player.x-b.x,player.y-b.y);
-  if(state==='live'&&distance<b.r+6){hurtMe();b.dead=true}
+  const reach=b.counter?counterReach:b.r+levels[difficulty].hitRadius;
+  if(state==='live'&&distance<reach){hurtMe();b.dead=true}
   else if(state==='live'&&!b.grazed&&hurt<=0&&distance<b.r+17&&(b.x-player.x)*b.dx+(b.y-player.y)*b.dy>=0)graze(b)
  }
  foes=foes.filter(b=>!b.dead&&b.y<player.y+24&&b.x>-40&&b.x<W+40);
@@ -3556,8 +3564,12 @@ function draw(){
  }
  if(laser>0){
   let x=laserX;
-  if(laser>.52){box(x-14,0,28,H,'#ff3b5735');for(let j=0;j<H;j+=11){box(x-14,j,1,7,pink);box(x+14,j,1,7,pink)}label('!',x,player.y-45,21,gold)}
-  else{box(x-16,0,32,H,'#ff244444');box(x-11,0,22,H,pink);box(x-8,0,16,H,'#ff9043');box(x-5,0,10,H,white)}
+  if(laser>beamDuration){
+   box(x-beamHalf,0,beamHalf*2,H,'#ff3b5735');
+   for(let j=0;j<H;j+=11){box(x-beamHalf,j,1,7,pink);box(x+beamHalf,j,1,7,pink)}
+   label('!',x,player.y-45,21,gold)
+  }
+  else{box(x-beamHalf,0,beamHalf*2,H,'#ff244444');box(x-11,0,22,H,pink);box(x-8,0,16,H,'#ff9043');box(x-5,0,10,H,white)}
  }
  if(wp===2&&!flight&&!restricted()&&(policy!=='quota'||lastRay>0)&&state!=='dying'&&!transition){
   let x=player.x,q=rayHit(),y=q?q.y+(q===boss?39:12):drones.length&&Math.abs(x-boss.x)<54?boss.y+36:0;
@@ -3569,6 +3581,9 @@ function draw(){
  runway(player.y);
  ship(player.x,player.y,time,wp,hurt);
  drawPolicy();
+ // Use the same center cue on every ride, even when a policy covers the cockpit.
+ box(round(player.x)-2,round(player.y)-2,5,5,V);
+ box(round(player.x)-1,round(player.y)-1,3,3,white);
  for(let b of foes){
   if(b.counter){
    const {x,y}=b;
@@ -4097,7 +4112,7 @@ function resetFilm(){film=[];frameClock=0}
 function captureFrame(force,dt=0){
  frameClock+=dt;if(!force&&frameClock<.125)return;
  frameClock=force?0:frameClock-.125;
- const bytes=[phase,lives,clamp(round(boss.hp/maxHp*100),0,100),wp,Math.round(W/H*100),policyIds.indexOf(policy)+1,laser>0?laser>.52?1:2:0,goldFlying?2:flight>0?1:0];
+ const bytes=[phase,lives,clamp(round(boss.hp/maxHp*100),0,100),wp,Math.round(W/H*100),policyIds.indexOf(policy)+1,laser>0?laser>beamDuration?1:2:0,goldFlying?2:flight>0?1:0];
  const point=(x,y)=>bytes.push(clamp(round(x/W*255),0,255),clamp(round(y/H*255),0,255));
  point(player.x,player.y);point(boss.x,boss.y);point(laserX,0);
  for(const list of [drones,foes,shots]){
