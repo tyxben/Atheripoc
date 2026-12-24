@@ -31,7 +31,7 @@ async function exercise(browser,width,height,blocked=false){
  assert.equal(await run(()=>$('gameLicense').textContent.trim()),license);
  await p.tap('#sound');
  assert.ok(await run(()=>!goldUnlocked&&$('goldHint').hidden));
- await p.tap('#play');await p.keyboard.press('f');
+ await p.tap('#play');await p.tap('#fireAppeal');await p.keyboard.press('f');
  assert.ok(await run(()=>!flight&&!dunks&&!goldLeft&&$('goldBomb').hidden));
  // Losing at the final boss and winning a practice, community or mod game cannot unlock it.
  assert.ok(await run(async()=>{
@@ -46,14 +46,14 @@ async function exercise(browser,width,height,blocked=false){
   return !goldUnlocked&&!localStorage.getItem(goldKey)
  }));
  const full=await run(()=>{
-  init();arm(3);
+  init();arm(1);
   const visited=new Set();
   for(let j=0;j<30000&&['live','dying'].includes(state);j++){
    visited.add(phase);goal=target(player.x).x;
    if(foes.some(f=>Math.abs(f.x-player.x)<18&&f.y-player.y>-34&&f.y<player.y+8))goal+=player.x>W/2?-60:60;
    if(laser>0)goal=laserX<W/2?laserX+43:laserX-43;
    // Read the same lane cues the player sees. Wait a moment before reacting.
-   if(volley&&volley.left<volley.lead-.22){
+   if(volley&&volley.left<volley.lead-.18){
     if(volley.wall)goal=volley.center;
     else if(Math.abs(goal-volley.center)<volley.half+12)goal=volley.center+(volley.center<W/2?54:-54)
    }

@@ -7,7 +7,9 @@ for (const [width,height] of [[1366,768],[390,844],[844,390],[320,568],[768,844]
  const results=await p.evaluate(()=>{
  const record={runs:0,clears:0,bombs:0,frames:0,maxShots:0};
  for(let i=0;i<18;i++){
-  home();setLevel(i%3);init();arm(i===0?3:i%4);
+  // Open with the fast shotgun profile, then rotate all weapons at the usual reaction time.
+  const reaction=i===0 ? .18 : .22;
+  home();setLevel(i%3);init();arm(i===0?1:i%4);
   if(lives!==[6,5,4][i%3]||goldLeft!==goldUnlocked||dunks||grazes||score||flight||splat||policy||goldFlying||goldSplash)throw Error('start dirty '+i);
   const start=goldLeft;let ammoUsed=0;
   for(let j=0;j<45000&&['live','dying'].includes(state);j++){
@@ -16,7 +18,7 @@ for (const [width,height] of [[1366,768],[390,844],[844,390],[320,568],[768,844]
    if(foes.some(f=>Math.abs(f.x-player.x)<18&&f.y-player.y>-34&&f.y<player.y+8))goal+=player.x>W/2?-60:60;
    if(laser>0)goal=laserX<W/2?laserX+43:laserX-43;
    // Read the same lane cues the player sees. Wait a moment before reacting.
-   if(volley&&volley.left<volley.lead-.22){
+   if(volley&&volley.left<volley.lead-reaction){
     if(volley.wall)goal=volley.center;
     else if(Math.abs(goal-volley.center)<volley.half+12)goal=volley.center+(volley.center<W/2?54:-54)
    }

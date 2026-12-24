@@ -1,4 +1,6 @@
-import {checkCard,checkWeapon} from './.build/validation.mjs';
+import {protect,reserve,costs,status} from './guard.mjs';
+import {players,current,credits} from './players.mjs';
+import {checkCard,checkWeapon,readFrame} from './.build/validation.mjs';
 
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const validNick=n=>typeof n==='string'&&/^[\p{L}\p{N}_-]{1,12}$/u.test(n);
@@ -9,8 +11,8 @@ function scoreRow({nick,mode,kind,stage,win,score,grazes,dunks}){
  return {nick,mode,kind,stage,win,score,grazes,dunks}
 }
 function cardBody(raw){
- const {nick,boss,mode,a,b,pack,pics,film,result,v}=raw;
- const x=checkCard({nick,boss,mode,a,b,pack,pics,film,result,v});
+ const {nick,boss,mode,a,b,pack,pics,film,result,v,base}=raw;
+ const x=checkCard({nick,boss,mode,a,b,pack,pics,film,result,v,base});
  if(pack!=null&&(!pack||JSON.stringify(pack).length>20000))throw Error('Invalid pack');
  if(pics!=null){
   if(!pics)throw Error('Invalid art');
@@ -40,11 +42,27 @@ async function route(req,env){
  const u=new URL(req.url),p=u.pathname,db=env.DB;
  const contact=env.REVIEW_CONTACT?.trim()||'',open=env.SUBMISSIONS==='review'&&!!contact;
  // Only allow the two literal table names in SQL.
+ if(['/api/me','/api/availability','/api/start','/api/scores'].includes(p))return players(req,env,readFrame);
  const match=p.match(/^\/api\/(cards|weapons)(?:\/([0-9]{1,15})(?:\/(report|withdraw|status))?)?$/);
  const [,kind,num,action]=match||[],id=Number(num);
  if(req.method==='GET'){
-  if(p==='/api/info')return json({open,contact});
-  if(p==='/api/scores')return json((await recent(db)).sort((a,b)=>b.score-a.score));
+  if(p==='/api/info'){
+   const info=await status(env);
+   return json({open:open&&!info.readOnly,contact,...info})
+  }
+  // Only public summaries. Bypass the cache so a moderation change takes effect on the next view.
+  if(p==='/api/featured'){
+   const day=Math.floor((Date.now()+28800000)/86400000);
+   async function pick(table){
+    const {results}=await db.prepare('SELECT id,summary FROM '+table+
+     " JOIN moderation ON item_id=id WHERE kind=? AND status='approved' AND flagged=0 ORDER BY item_id DESC LIMIT 24").bind(table).all();
+    if(!results.length)return null;
+    const row=results[day%results.length];
+    return {...JSON.parse(row.summary),id:row.id}
+   }
+   const [card,weapon]=await Promise.all([pick('cards'),pick('weapons')]);
+   return json({card,weapon})
+  }
   if(!match||action)return json({},404);
   const visible=" FROM "+kind+" JOIN moderation ON item_id=id WHERE kind=? AND status='approved'";
   if(num){
@@ -52,9 +70,9 @@ async function route(req,env){
    return row?json(JSON.parse(row.body)):json({},404)
   }
   const {results}=await db.prepare('SELECT id,summary'+visible+' ORDER BY id DESC LIMIT 30').bind(kind).all();
-  return json(results.map(r=>({...JSON.parse(r.summary),id:r.id})))
+  return json(await credits(env,results.map(r=>({...JSON.parse(r.summary),id:r.id}))))
  }
- if(req.method!=='POST'||(!match&&p!=='/api/scores')||(num&&!action))return json({},405);
+ if(req.method!=='POST'||!match||(num&&!action))return json({},405);
  if(req.headers.get('Origin')!==u.origin||req.headers.get('Content-Type')?.split(';')[0]!=='application/json')return json({},403);
  if(!action&&!open)return json({},503);
  const card=kind==='cards',weapon=kind==='weapons',limit=action?1024:weapon?262144:card?1700000:1024;
@@ -68,7 +86,7 @@ async function route(req,env){
  try{data=JSON.parse(raw);if(!data||typeof data!=='object')throw Error()}catch{return json({},400)}
  if(action){
   if(action==='report'){
-   await db.prepare("UPDATE moderation SET flagged=1 WHERE kind=? AND item_id=? AND status='approved'").bind(kind,id).run();
+   await db.prepare("UPDATE moderation SET flagged=1 WHERE flagged=0 AND kind=? AND item_id=? AND status='approved'").bind(kind,id).run();
    return json({ok:true})
   }
   if(!uuid(data.token))return json({},403);
@@ -88,20 +106,14 @@ async function route(req,env){
    thumb=data.thumb;delete data.thumb;
    if(thumb!==undefined&&(typeof thumb!=='string'||!/^[A-Za-z0-9+/]{768}$/.test(thumb)))throw Error('Invalid preview');
    obj=checkWeapon(data)
-  }else obj=card?cardBody(data):scoreRow(data)
+  }else obj=cardBody(data)
  }catch{return json({},400)}
- if(!kind){
-  if(!uuid(data.runId))return json({},400);
-  const body=JSON.stringify({...obj,runId:data.runId});
-  await db.batch([
-   db.prepare('INSERT OR IGNORE INTO runs(body) VALUES (?)').bind(body),
-   db.prepare('DELETE FROM runs WHERE id IN (SELECT id FROM runs ORDER BY id DESC LIMIT -1 OFFSET 1000)')
-  ]);
-  return json({ok:true},201)
- }
+ const owner=await current(req,env);
+ if(!owner||obj.nick!==owner.nick)return json({error:'login'},401);
+ await reserve(env,costs.creation);
  const {slot,nick,name,damage,interval,base,v,boss,mode,a,b,pack,pics,film}=obj;
  const summary=JSON.stringify(weapon?{slot,nick,name,damage,interval,base,thumb}:
-  {v,nick,boss,mode,a,b,pack:!!pack,pics:!!pics,film:!!film});
+  {v,nick,boss,mode,a,b,base,pack:!!pack,pics:!!pics,film:!!film});
  const hash=await receipt(token);
  // One batch is a transaction. New submissions never evict approved work.
  const [write]=await db.batch([
@@ -141,4 +153,4 @@ export async function sync(env,send=fetch){
  body:JSON.stringify({message:'更新街机玩家战绩',content,sha:file?.sha})});
  if(!write.ok)throw Error('GitHub write '+write.status)
 }
-export default {fetch:route,scheduled(_event,env,ctx){ctx.waitUntil(sync(env))}};
+export default {fetch:protect(route),scheduled(_event,env,ctx){ctx.waitUntil(sync(env))}};

@@ -1,6 +1,6 @@
-# Optional arcade service · v0.1.0-beta.6
+# Optional arcade service · v0.1.0
 
-The standalone HTML works offline. Only the generated .build/public/index.html enables same-origin requests. Submissions, GitHub mirroring, the public development domain and preview URLs start disabled. Keep the English Worker, D1 database and credentials separate from other editions.
+The standalone file stays offline. The generated HTML talks to its own Worker. Each site uses a separate DB for its gallery. Both Workers must bind PLAYERS to the same D1 database. Apply players.sql to that database once. Keep login and recovery data private.
 
 ## Local rehearsal
 
@@ -10,6 +10,7 @@ Use Node.js 22.22 or compatible and [Playwright](../tests/README.md). Run these 
 node build.mjs
 node test.mjs
 node ../tests/sharing.cjs
+npx wrangler@4.176.2 d1 execute atheripoc-players --local --file=players.sql
 npx wrangler@4.176.2 d1 execute atheripoc-arcade-en --local --file=schema.sql
 npx wrangler@4.176.2 dev --local --ip 127.0.0.1 --port 8787 --var SUBMISSIONS:review --var REVIEW_CONTACT:test-only
 ~~~
@@ -42,8 +43,8 @@ Approval allows download, use and remix. Nicknames and credits are unverified. C
 
 1. Create a separate staging D1 and restrict the site to invitees. Replace the placeholder database ID in wrangler.toml and keep the DB binding. Back up existing data before applying schema.sql. Check indexes, triggers, read-only behavior and access controls before testing submissions.
 2. Set REVIEW_CONTACT to a monitored public channel. Establish a policy for reports, privacy requests and backup retention. Set SUBMISSIONS to review to allow submissions and scores. To stop intake, apply closed again, confirm open is false at /api/info and check new submissions return 503. Reporting, status and withdrawal stay available. Close the access route for a full shutdown.
-3. The POST rate limit is configured for 12 per minute per source address, including reports and status checks. Verify 429 responses, retries, cross-device play, removals and realistic traffic. Monitor [Worker limits](https://developers.cloudflare.com/workers/platform/limits/) and [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) with large attachments.
-4. Back up before changes. Restore to an isolated database. For rollback, close writes, validate a matching Worker and database, verify visibility and withdrawal, then switch routes. Older Workers without review controls could expose the queue. This release includes no live deployment or operator contact.
+3. Gallery requests share a POST limit of 12 per minute per source address. Session, run and score endpoints are limited separately. Verify 429 responses, retries, cross-device play, removals and realistic traffic. Monitor [Worker limits](https://developers.cloudflare.com/workers/platform/limits/) and [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) with large attachments.
+4. Back up before changes. Restore to an isolated database. For rollback, close writes, validate a matching Worker and database, verify visibility and withdrawal, then switch routes. Older Workers without review controls could expose the queue. The template omits live database IDs and private configuration.
 
 Use an empty recovery directory for a local drill. Keep backups outside the repository and restrict access.
 
@@ -52,8 +53,21 @@ npx wrangler@4.176.2 d1 export atheripoc-arcade-en --local --output=../../../loc
 npx wrangler@4.176.2 d1 execute atheripoc-arcade-en --local --persist-to ../../../restore-test --file=../../../local-backup.sql
 ~~~
 
-## Scores and GitHub
 
-Players can opt into automatic posting. Scores bypass content review. The leaderboard filters the latest 100 runs by mode and difficulty. Scores are self-reported and names are unverified. The database retains up to 1,000 runs and deduplicates retries by run ID. Operators can remove a score after verifying its runs table ID.
+## Shared leaderboard
 
-Keep GITHUB_REPO empty to disable mirroring. For an approved rollout, set it to owner/repository and store GH_TOKEN as a Worker secret with Contents write permission limited to that repository. Leave PLAYERS.md absent on the default branch. A pre-created empty file trips the overwrite guard. Every 15 minutes the scheduled task can aggregate best scores and run counts by mode, difficulty and nickname. Identical names in a group merge. Only changed reports are written. Images and dialogue stay out of the report. Tell players that Git history can persist. Local tests mock the GitHub API.
+Set TURN_KEY to your Turnstile site key and store TURN_SECRET using Wrangler secrets for each Worker. Allow both hostnames. After three claim or recovery attempts per network per hour the server requires a challenge. Without those settings additional attempts are blocked. The two daily submissions are shared across all boards. Only review entries keep a replay. Review scores.status and replays.score_id in PLAYERS. Moving review to ok or hidden clears the replay. The legacy runs table and optional GitHub mirror do not receive beta.7 scores. Build both language sites before running node cloudflare/ranking.test.mjs from the bilingual project root.
+
+## Free plan safeguards
+
+Enable Ranked before starting. Local runs make no API calls. Apply guard.sql once to the shared PLAYERS database before upgrading existing sites. New installations include it in players.sql. Keep WRITE_BUDGET on both sites. Set it to "0" to block new entries. Reserve 8 units per start, 18 per score, 20 per creation and 24 per profile action. Both languages share 60,000 units per UTC day. These are estimates, not a Cloudflare meter. A warning appears at 75%. Public summaries and anonymous standings are cached at the edge for up to 60 seconds. Personalized data and full works bypass that cache. Run node guard.test.mjs and node ../tests/free.cjs after building.
+
+For an existing single-submission PLAYERS database, save a restore point and apply two-scores.sql **once** before deploying either site. Skip this migration if scores already has a slot column. Fresh installs use players.sql. Both languages share the two daily entries.
+
+### Shared read protection
+
+Apply the latest idempotent guard.sql to the shared PLAYERS database before updating either Worker. Keep READ_BUDGET (40000) and WRITE_BUDGET (60000) identical across both sites. Missing, invalid or zero settings disable the corresponding protected operations. Both budgets reset at 00:00 UTC. Player entries reset at midnight UTC+8.
+
+Each GET that misses the public cache uses one read allocation. Each isolate reserves up to eight at a time to reduce counter writes. Unused reservations expire on eviction, so availability may end early. Valid public snapshots still work when the read budget runs out. Personalized responses stay out of the shared cache. Write costs are independent estimates. Reporting, withdrawal, receipt lookup and logout remain rate limited outside the write budget.
+
+These counters do not cap a bill. Rejected requests and public cache hits can still count as Worker invocations. Allocating reads uses D1 and the rows scanned per query vary. Stay on Free. Local games load as static assets.

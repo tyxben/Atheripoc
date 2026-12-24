@@ -2,6 +2,11 @@
 
 Open **Mod Lab**, load the [sample](mods/trial.json) and use **Apply mod**. The lab edits a draft. Cancel discards the draft. Export before replacing a mod you want to keep.
 
+
+**Change a boss portrait.** In Mod Lab, choose one of the 12 bosses and select **Add portrait**. Pick a still PNG, JPG or WebP up to 8 MB, 24 megapixels and 8192 pixels per side. Drag and zoom to preview the crop. Choose **Use portrait**, repeat for other bosses, then **Apply mod**. A ◆ marks each replacement. **Restore** only resets the selected portrait.
+
+The browser compresses and saves portraits locally for Boss Files, battles and your own replay. JSON exports, scorecards and Arcade Hub posts omit portraits. Keep the original files if you plan to reset the mod or replace it.
+
 ## A small first mod
 
 Save this block as a UTF-8 JSON file and import it from Mod Lab.

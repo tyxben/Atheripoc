@@ -1,4 +1,4 @@
-# Beta feedback · v0.1.0-beta.6
+# Feedback · v0.1.0
 
 - Language, offline or hosted, OS and browser version
 - Device, orientation and controls

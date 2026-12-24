@@ -1,6 +1,6 @@
 # Fire the Boss!
 
-[Offline beta · v0.1.0-beta.6](RELEASE.md) · [Feedback](FEEDBACK.md)
+[Play now](https://atheripoc-arcade-en.wty229027377.workers.dev/) · [Release · v0.1.0](RELEASE.md) · [Feedback](FEEDBACK.md)
 
 > Your account has been suspended. Your subscription is in excellent standing.
 
@@ -11,6 +11,25 @@ A one-player arcade shooter set inside **Atheripoc**, a fictional AI company. Wo
 **Play locally.** Download the English release, unzip it and open [index.html](index.html) in a browser. Pick **Boss Rush** for the full run or **Bosses** to practice one fight. No install, account or connection required. The HTML file contains the game, art, sounds and editors.
 
 **Fiction notice.** This is an independent satire of the AI industry. The characters, conversations, company announcements and in-game events are fictional. Any resemblance between the invented dialogue or scenes and actual private conversations or incidents is purely coincidental. No dialogue is presented as a quotation from a real person. No AI company sponsors or endorses this game.
+
+## Modes and side events
+
+Boss Rush is still the main button. Open **Mode** on the home screen for these local events. They do not affect your normal record, ranking allowance or golden bomb unlock.
+
+- **Rogue Rush** offers three perks after stages 3, 6 and 9. Choose one each time. Shoot the memo before a boss restores HP. Switch guns to return a refusal or dodge surge pricing. Counter three contracts to unlock the customer survey on the results screen. Pause to review your perks. Restarting clears them.
+- **Daily challenge** uses the device clock and rolls over at midnight UTC+8. Copy the dated link from the challenge panel to share the exact rules. Retries are unlimited. The QR code on a combat report still opens a standard single-boss duel.
+- **If I were the client** unlocks after you win a normal Boss Rush and answer Dally’s appeal. Approve one clause, enforce it and win a rematch to get a different reply. The unlock stays in this browser if storage is available.
+- **Arcade Hub → Challenges → Picks** rotates one approved challenge and one approved weapon daily. Open a pick to play or remix it. Built-in examples cover empty and offline lists.
+
+Switch languages at the top of the home screen or on the standalone leaderboard. Ranked is off by default. Each player gets two submissions per day. Starting a run does not use an entry. Turn it on **before** playing a standard mode to request a start ticket. Confirm the score after the run. A network outage leaves local play available.
+
+## Tickets, reports and friend duels
+
+Try signing in on the suspension notice before starting your first original Boss Rush. Reopen it under How to Play. On touchscreens, drag anywhere on the battlefield and lift your thumb to reposition it. A mint outline suggests a weapon for each of the first two stages.
+
+After a win or a loss, select Run report to save a PNG. Hold the image if your browser blocks downloads. Copy duel link or scan the QR to challenge a friend to the original boss on the same difficulty. Only the stage and difficulty travel in the link. For custom settings, art and replays, use Remix. Reports work offline. Opening a duel link requires internet access.
+
+Clear an original Boss Rush to review one more ticket before you go.
 
 ## Garage
 
@@ -28,6 +47,7 @@ Slide under the boss to aim. Keep an eye on the warning above the stage. A red c
 | --- | --- | --- |
 | Move | Mouse, A / D or arrow keys | Drag across the playfield |
 | Switch weapon | 1–4, mouse wheel or click | Tap a weapon |
+| Change ammo | 5 / 6 / 7 for Banana, Bad Egg or Poo Shot. Q cycles, 0 restores your loadout. | Tap an ammo icon |
 | Clear bullets | Space | Tap **Pulse** |
 | Splat the boss | E at 100 charge | Tap the lit 💩 button |
 | Pause | P or Esc | Tap the pause icon |
@@ -99,13 +119,28 @@ Try [Cashback](skins/1.json), [One Star](skins/2.json), [Offline](skins/3.json),
 
 **Mod Lab** edits the officers themselves. Import [Trial Ends Today](mods/trial.json), change the opening line, then play the first stage. A Mod Lab export includes names and settings. Use Weapons for a single weapon or attach both to a challenge in Arcade Hub to include a stage.
 
+
+**Change a boss portrait.** In Mod Lab, choose one of the 12 bosses and select **Add portrait**. Pick a still PNG, JPG or WebP up to 8 MB, 24 megapixels and 8192 pixels per side. Drag and zoom to preview the crop. Choose **Use portrait**, repeat for other bosses, then **Apply mod**. A ◆ marks each replacement. **Restore** only resets the selected portrait.
+
+The browser compresses and saves portraits locally for Boss Files, battles and your own replay. JSON exports, scorecards and Arcade Hub posts omit portraits. Keep the original files if you plan to reset the mod or replace it.
+
 ![Editing a challenge in Mod Lab](screenshots/mod-lab.png)
 
 ## Privacy and hosting
 
 The standalone file makes no network requests. Scores, unlocks and saved settings stay in browser storage. Replays are simplified game snapshots of up to 200 seconds. They do not capture your screen, camera or microphone.
 
-An optional [Cloudflare service](cloudflare/README.md) adds public weapons, challenges and scores. Automatic posting starts off. If you enable it, each completed run can publish your nickname and results. A host may also mirror scores to GitHub, where history can persist. Use a pseudonym. Only share material you have permission to distribute.
+[Play online](https://atheripoc-arcade-en.wty229027377.workers.dev/) · [Leaderboard](https://atheripoc-arcade-en.wty229027377.workers.dev/#rank)
+
+All 12 bosses have more health. Felix now starts with 760 HP (up from 740) and Dally with 2,050 HP (up from 1,940). You still start with six hearts on Normal, five on Hard and four on Hell. You recover one heart between bosses.
+
+Ban, Rate Limit and Nerf give a 1.15-second full-screen warning. Moving past the sweep does not avoid the effect. Dally locks weapons for 3 seconds. His Nerf and Rate Limit last 5 seconds each. Timers for new barrages and lasers slow during these controls. Existing bullets keep their speed. Hit protection lasts 1.95 seconds.
+
+Change ammo mid-fight. Tap the icons or press 5 for Banana, 6 for Bad Egg or 7 for Poo Shot. Q cycles through all four choices. Press 0 for the original loadout. This affects new shots across weapons and stages for the current run. Damage, fire rate, charge and saved skins stay the same. Use Weapon Art to save a permanent look.
+
+Choose a permanent public name to submit a score or publish a creation. Save the recovery code privately when it appears. It restores your player identity on another device or language site. Local saves, weapons and withdrawal receipts remain in the original browser.
+
+Both sites share two manual submissions per player per day across all modes and difficulties. The limit resets at midnight UTC+8. Daily, weekly and all-time boards show the best result per player. Weeks start on Monday. Ties favor the earlier entry. Stock Rush is separate from Solo, Infinite, Mod and Remix. Replays are checked on submission. Flagged runs wait for manual review. Scores still rely on the game client.
 
 ## For makers
 

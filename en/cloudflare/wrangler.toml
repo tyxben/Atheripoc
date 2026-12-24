@@ -12,17 +12,32 @@ binding = "DB"
 database_name = "atheripoc-arcade-en"
 database_id = "00000000-0000-0000-0000-000000000000"
 
+[[d1_databases]]
+binding = "PLAYERS"
+database_name = "atheripoc-players"
+database_id = "00000000-0000-0000-0000-000000000000"
+
 [[ratelimits]]
 name = "POST_LIMIT"
-namespace_id = "1011"
+namespace_id = "602362"
 [ratelimits.simple]
 limit = 12
 period = 60
 
+[[ratelimits]]
+name = "READ_LIMIT"
+namespace_id = "602363"
+[ratelimits.simple]
+limit = 60
+period = 60
+
 [triggers]
-crons = ["*/15 * * * *"]
+crons = []
 
 [vars]
+WRITE_BUDGET = "60000"
+READ_BUDGET = "40000"
+TURN_KEY = ""
 SUBMISSIONS = "closed"
 REVIEW_CONTACT = ""
 GITHUB_REPO = ""

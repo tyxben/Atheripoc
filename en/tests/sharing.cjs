@@ -8,12 +8,12 @@ const folder=path.resolve(__dirname,'../cloudflare');
 const origin='https://arcade.invalid',errors=[],queries=[];
 const read=f=>fs.readFileSync(path.join(folder,f),'utf8');
 const sql=new DatabaseSync(':memory:');
-sql.exec(read('schema.sql'));sql.exec(read('schema.sql'));
-const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:async()=>({success:true})},DB:{
+sql.exec(read('schema.sql'));sql.exec(read('schema.sql'));sql.exec(read('players.sql'));
+const env={WRITE_BUDGET:'60000',READ_BUDGET:'40000',READ_LIMIT:{limit:async()=>({success:true})},SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:async()=>({success:true})},DB:{
  prepare(query){
   const statement=sql.prepare(query);let args=[];
   return {bind(...a){args=a;return this},all:()=>({results:statement.all(...args)}),first:()=>statement.get(...args),
-   run:()=>({meta:{last_row_id:statement.run(...args).lastInsertRowid}})}
+   run:()=>({meta:{...statement.run(...args),last_row_id:sql.prepare("SELECT last_insert_rowid() id").get().id}})}
  },batch:ops=>{
   sql.exec('BEGIN');
   try{const out=ops.map(op=>op.run());sql.exec('COMMIT');return out}
@@ -22,6 +22,7 @@ const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:asy
 }};
 (async()=>{
  await import(pathToFileURL(path.join(folder,'build.mjs')).href);
+ env.PLAYERS=env.DB;
  const worker=(await import(pathToFileURL(path.join(folder,'worker.mjs')).href)).default;
  const channel=process.env.CHROME_CHANNEL||(fs.existsSync(chromium.executablePath())?'chromium':'chrome');
  const browser=await chromium.launch({channel});
@@ -33,7 +34,7 @@ const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:asy
    return worker.fetch(new Request(origin+'/api/'+path,data?{method:'POST',body,headers:{Origin:origin,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body))}}:{}),env)
   };
   async function player(width,height,offline=false){
-   const p=await browser.newPage({viewport:{width,height},hasTouch:true});
+   let cookie='';const p=await browser.newPage({viewport:{width,height},hasTouch:true});
    p.setDefaultTimeout(4000);p.on('pageerror',e=>errors.push(e.message));
    await p.addInitScript(()=>window.requestAnimationFrame=()=>0);
    if(!offline)await p.route('**/*',async route=>{
@@ -43,8 +44,9 @@ const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:asy
     queries.push(r.method()+' '+u.pathname);
     if(rejectNext&&r.method()==='POST'){rejectNext=false;return route.fulfill({status:429,body:'{}'})}
     const body=r.postDataBuffer(),headers=await r.allHeaders();
-    if(body)headers['content-length']=String(body.length);
+    if(cookie)headers.cookie=cookie;if(body)headers['content-length']=String(body.length);
     const response=await worker.fetch(new Request(r.url(),{method:r.method(),headers,body}),env);
+    if(response.headers.has('set-cookie'))cookie=response.headers.get('set-cookie').split(';')[0];
     if(loseNext&&r.method()==='POST'){loseNext=false;return route.abort('timedout')}
     await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()})
    });
@@ -57,12 +59,24 @@ const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:asy
    await p.waitForSelector('#presetGuns article')
   }
   const a=await player(1200,760),b=await player(390,844),local=await player(320,568,true);
+  assert.deepEqual(queries,[],'no API calls on the home screen');
+  await a.evaluate(()=>{init();settle(false);home();init();settle(false);home()});
+  assert.deepEqual(queries,[],'no API calls on local runs or restarts');
+  assert.ok(await a.isDisabled('#postScore'));
+  for(const [p,n] of [[a,'Ada'],[b,'Lee']]){
+   await p.click('#topBtn');await p.click('#identityBtn');await p.fill('#newNick',n);
+   await p.click('#claimName');await p.waitForSelector('#secretCode');
+   assert.equal((await p.innerText('#secretCode')).length,39);
+   await p.waitForFunction(()=>!identityBusy,undefined,{polling:40});
+   await p.click('#savedSecret');await p.click('#leaderboard header button');
+  }
+  queries.length=0;
   await a.evaluate(()=>installPack({...demoPack,weapons:{3:{name:'Ray',damage:21,interval:.17}}}));
   await a.click('#gear');await a.click('#useExample');await a.click('#skinTabs button:nth-child(3)');
   await a.click('#useExample');await a.fill('#weaponAlias','Comet');await a.click('#applyArt');
   await library(a);await a.selectOption('#shareSlot','2');await a.click('#makeWeapon');await a.waitForSelector('#kitPost');
   assert.equal(await a.inputValue('#shareDamage'),'21');assert.equal(await a.inputValue('#shareRate'),'0.17');
-  assert.equal(await a.inputValue('#weaponAlias'),'Comet');await a.fill('#gunNick','Ada');
+  assert.equal(await a.inputValue('#weaponAlias'),'Comet');assert.equal(await a.inputValue('#gunNick'),'Ada');
   a.once('dialog',d=>d.dismiss());await a.click('#kitPost');
   assert.ok(!queries.some(q=>q.startsWith('POST')));
   rejectNext=true;a.once('dialog',d=>d.accept());await a.click('#kitPost');
@@ -71,7 +85,10 @@ const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:asy
   await a.waitForSelector('#studio',{state:'hidden'});
   assert.deepEqual(await (await request('weapons')).json(),[]);
   assert.equal((await request('weapons/1')).status,404);
+  assert.equal((await (await request('featured')).json()).weapon,null);
   approve('weapons');await a.click('#reloadShelf');
+  const firstPick=(await (await request('featured')).json()).weapon;
+  assert.equal(firstPick.name,'Comet');assert.equal(firstPick.nick,'Ada');assert.ok(!firstPick.ammo);
   await a.waitForSelector('#publicGuns .equipGun');
   const get=async i=>(await worker.fetch(new Request(origin+'/api/weapons/'+i),env)).json();
   const one=await get(1);
@@ -90,7 +107,7 @@ const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:asy
   await b.evaluate(()=>home());
   assert.ok(await b.evaluate(()=>activeMod.title===demoPack.title&&!visiting&&!activeArt.some(Boolean)&&modStored));
   await library(b);await b.tap('#publicGuns article button:first-child');
-  await b.fill('#gunNick','Lee');await b.fill('#weaponAlias','Nova');await b.fill('#shareDamage','18');
+  assert.equal(await b.inputValue('#gunNick'),'Lee');await b.fill('#weaponAlias','Nova');await b.fill('#shareDamage','18');
   await b.tap('#paintArt');await b.tap('#pixelGrid',{position:{x:6,y:6}});await b.tap('#pixelDone');
   const [dl]=await Promise.all([b.waitForEvent('download'),b.click('#kitExport')]);
   b.once('dialog',d=>d.accept());await b.click('#kitPost');await b.waitForSelector('#studio',{state:'hidden'});
@@ -114,7 +131,15 @@ const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:asy
   a.once('dialog',d=>d.accept());await a.click('#postCard');
   await a.waitForFunction(()=>!$('postCard').disabled&&$('mine').children.length===2,undefined,{polling:40});
   assert.equal((await request('cards/1')).status,404);assert.deepEqual(await (await request('cards')).json(),[]);
+  assert.equal((await (await request('featured')).json()).card,null);
   approve('cards');
+  const pick=(await (await request('featured')).json()).card;assert.equal(pick.id,1);
+  await b.click('[data-page=hall]');await b.click('#featured');
+  await b.waitForSelector('#spotGun .equipGun');
+  await b.waitForFunction(()=>$('entries').querySelector('article')?.textContent.includes('Ada'),undefined,{polling:40});
+  await b.locator('#entries article:first-of-type button').nth(1).click();
+  await b.waitForSelector('#make:not([hidden])');
+  assert.equal(await b.evaluate(()=>makeCard().base.nick),'Ada');
   const challenge=await (await request('cards/1')).json();
   assert.ok(challenge.pics[4]&&challenge.pics.filter(Boolean).length===1&&!challenge.pack&&!challenge.withdrawToken);
   const receipt=await a.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith(receiptPrefix)).map(k=>JSON.parse(localStorage.getItem(k))).find(x=>x.kind==='cards'));
@@ -124,6 +149,7 @@ const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:asy
   b.once('dialog',d=>d.accept());
   await Promise.all([b.waitForResponse(r=>r.url().endsWith('/report')),b.click('#entries article:first-child button:last-child')]);
   assert.equal(sql.prepare("SELECT flagged FROM moderation WHERE kind='cards'").get().flagged,1);
+  assert.equal((await (await request('featured')).json()).card,null);
   env.SUBMISSIONS='closed';
   sql.exec("UPDATE moderation SET status='hidden' WHERE kind='cards'");
   assert.equal((await request('cards/1')).status,404);
@@ -134,33 +160,29 @@ const env={SUBMISSIONS:'review',REVIEW_CONTACT:'test only',POST_LIMIT:{limit:asy
   assert.equal(sql.prepare("SELECT count(*) n FROM cards").get().n,0);
   assert.equal(sql.prepare("SELECT count(*) n FROM moderation WHERE kind='cards'").get().n,0);
   env.SUBMISSIONS='review';
-  await a.evaluate(()=>{init();score=777;settle(true);page('rank')});
-  rejectNext=true;await a.evaluate(()=>submitScore());
+  await a.evaluate(async()=>{setRanked(true);init();await flightTicket;score=777;lives=0;captureFrame(true);settle(false);arena.close();openRanking()});
+  a.once('dialog',d=>d.accept());rejectNext=true;await a.evaluate(()=>submitScore());
   assert.equal(await a.isDisabled('#postScore'),false);
-  loseNext=true;await a.evaluate(()=>submitScore());
+  a.once('dialog',d=>d.accept());loseNext=true;await a.evaluate(()=>submitScore());
+  await a.waitForFunction(()=>me.used===1,undefined,{polling:40});
+  // Retry after a lost response. Reusing a ticket must not cost the other entry.
   assert.equal(await a.isDisabled('#postScore'),false);
-  await a.evaluate(()=>submitScore());await a.evaluate(()=>submitScore());
-  assert.equal(queries.filter(q=>q==='POST /api/scores').length,3);
+  a.once('dialog',d=>d.accept());await a.evaluate(()=>submitScore());
+  await a.waitForFunction(()=>scoreSent&&me.used===1,undefined,{polling:40});
   assert.equal(await a.isDisabled('#postScore'),true);
-  const results=await (await request('scores')).json();
-  assert.equal(results.length,1);assert.equal(results[0].score,777);assert.ok(!results[0].runId);
-  assert.ok(await a.evaluate(async()=>{
-   const original=window.fetch;
-   let release;
-   window.fetch=()=>new Promise(resolve=>{release=()=>resolve(Response.json({ok:true}))});
-   settle(false);const first=submitScore();const previous=release;
-   settle(true);const second=submitScore();previous();await first;
-   const ok=!scoreSent&&sending===runSeq;
-   release();await second;window.fetch=original;
-   return ok&&scoreSent&&!sending
-  }));
+  const results=await (await request('scores?kind=mod')).json();
+  assert.equal(results.rows.length,1);assert.equal(results.rows[0].score,777);assert.ok(!results.rows[0].ticket);
+  assert.equal(sql.prepare('SELECT count(*) n FROM scores').get().n,1);
   env.SUBMISSIONS='closed';
-  await b.reload();await b.waitForFunction(()=>$('contact').textContent.includes('test only'),undefined,{polling:40});
-  assert.ok(await b.isDisabled('#postCard')&&await b.isDisabled('#autoScores'));
+  await b.reload();await b.click('#arenaBtn');await b.waitForFunction(()=>$('contact').textContent.includes('test only'),undefined,{polling:40});
+  assert.ok(await b.isDisabled('#postCard')&&await b.isDisabled('#postScore'));
   env.SUBMISSIONS='review';
+  const adminCookie='__Host-arc='+'b'.repeat(32);
+  const digest=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('b'.repeat(32)))).toString('base64');
+  sql.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest,1,Date.now()+100000);
   async function post(data){
    const body=JSON.stringify({...data,withdrawToken:crypto.randomUUID()});
-   return (await worker.fetch(new Request(origin+'/api/weapons',{method:'POST',body,headers:{Origin:origin,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body))}}),env)).status
+   return (await worker.fetch(new Request(origin+'/api/weapons',{method:'POST',body,headers:{Cookie:adminCookie,Origin:origin,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body))}}),env)).status
   }
   for(const patch of [{thumb:'broken'},{damage:101},{interval:0},{slot:5},{nick:'<a>'},{ammo:{...one.ammo,src:'https://invalid.test/a.png'}},{base:{...two.base,extra:1}},{bosses:{}},{icon:{...one.icon,size:126}}]){
    assert.equal(await post({...one,...patch}),400)

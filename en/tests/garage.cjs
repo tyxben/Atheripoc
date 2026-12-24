@@ -25,7 +25,7 @@ const url=pathToFileURL(path.join(folder,fs.readdirSync(folder).find(f=>f.endsWi
    assert.equal(await p.evaluate(()=>ride),'rail');
    await click('#rideBtn');await click('#rideGrid button:nth-child(8)');await click('#rideUse');
    await p.reload();assert.equal(await p.evaluate(()=>ride),'arcade');
-   await click('#play');
+   await click('#play');await click('#fireAppeal');
    await p.evaluate(()=>{for(let n=0;n<10;n++)update(1/90)});
    const snapshot=()=>p.evaluate(()=>JSON.stringify([player,lives,score,wp,boss,shots,foes,emp,cd,fuel,age]));
    const before=await snapshot();

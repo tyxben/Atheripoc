@@ -68,7 +68,7 @@ const url=pathToFileURL(require('node:path').resolve(__dirname,'../向大力奥�
       setup(i,mode);step(1);fuel=500;launch();check(!volley&&flight>0,'Splat telegraph')
      }
     }
-    for(const [index,id,seconds] of [[2,'ban',1.7],[3,'lite',1.8],[7,'ban',1.9],[11,'ban',1.2],[11,'lite',1.2]]){
+    for(const [index,id,seconds] of [[1,'quota',3.6],[2,'ban',2.1],[3,'lite',3.6],[7,'ban',2.3],[5,'reverse',2.6],[10,'zone',3],[11,'ban',3],[11,'lite',5],[11,'zone',3.6],[11,'quota',5],[11,'reverse',3.1]]){
      setup(index,0);pending=id;beginPolicy();
      check(remaining===seconds,'incorrect lock duration');
      tickPolicy(seconds-.01);check(policy===id,'early unlock');tickPolicy(.02);

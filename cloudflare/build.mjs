@@ -17,5 +17,5 @@ writeFileSync('.build/validation.mjs',[
  slice('const oneBased=', 'function materialize('),
  slice('function readFrame(', 'function showFrame('),
  slice('function checkCard(', 'function describe('),
- 'export {checkCard,checkWeapon};'
+ 'export {checkCard,checkWeapon,readFrame};'
 ].join('\n'));

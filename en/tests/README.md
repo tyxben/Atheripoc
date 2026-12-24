@@ -5,11 +5,20 @@ Run these commands from the directory containing index.html with Node.js 22 and 
 ```sh
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
+node cloudflare/build.mjs
+node cloudflare/guard.test.mjs
+node tests/free.cjs
+node tests/ranked.cjs
+node tests/events.cjs
 node tests/game.cjs
+node tests/desk.cjs
+node tests/food.cjs
+node tests/ammo.cjs
 node tests/apology.cjs
 node tests/tabs.cjs
 node tests/sharing.cjs
 node tests/weapons.cjs
+node tests/portraits.cjs
 node tests/bosses.cjs
 node tests/garage.cjs
 node tests/soak.cjs
@@ -23,3 +32,5 @@ The tabs suite checks shared saves, conflicts, high scores, imported cards, atta
 The boss suite checks strictly increasing base and shield-inclusive HP, the base projectile speed multiplier (before pattern-specific adjustments), and strictly decreasing opening, wave, policy, warning and recovery timers across all 12 stages in all three modes.
 
 Garage tests cover preview, cancel, persistence, blocked storage, pausing, touch input and switching all eight rides without changing combat state.
+
+desk.cjs exercises the letter, touch movement, receipts, downloads, both decisions and restoration after a friend duel. Run python3 tests/duel-qr.py to check both sets of embedded codes (requires qrcode).

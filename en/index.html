@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
 <meta name="license" content="LicenseRef-MITNC-1.0">
 <title>Fire the Boss! | Atheripoc Arcade</title>
 <style>
@@ -46,7 +47,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 #stamp{position:absolute;top:3.1%;left:50%;transform:translateX(-50%);font:1000 min(3vh,4vw) 'Avenir Next',Arial,sans-serif;letter-spacing:.125em;color:#fff4d9;text-shadow:0 2px #110619;display:flex;align-items:center;gap:.26em;line-height:1}
 #stamp svg,#gridtitle svg{width:1.27em;color:#ff814e}
 #homeLinks{display:flex;gap:.65em;position:absolute;right:3.2%;bottom:4.5%;font-size:clamp(13px,2vh,23px)}
-#homeLinks button{border:2px solid #a6a8ef;background:#131539dd;padding:.55em .85em;font-weight:800;box-shadow:0 4px #05071c;letter-spacing:.04em}
+#homeLinks button,#sourceLink{border:2px solid #a6a8ef;background:#131539dd;padding:.55em .85em;font-weight:800;box-shadow:0 4px #05071c;letter-spacing:.04em}
 #file b{font-family:var(--mono);color:var(--a,#ffdb58)}
 #guide{position:absolute;inset:0;z-index:2;overflow:auto;touch-action:pan-y;background:#070722;display:flex;align-items:center;flex-direction:column;padding:3.5vh 3vw;color:white}
 #guide *{touch-action:pan-y}
@@ -562,28 +563,291 @@ body{font-family:Arial,Helvetica,sans-serif}
  #rideGrid canvas{height:clamp(42px,calc(23dvh - 72px),100px)}
  #garage footer{font-size:12px}
 }
+</style><style>
+#modes #topBtn{color:#ffdb66;border-color:#ffbe4f;background:#322042}
+#modes:has(#topBtn:not([hidden])){gap:min(.52em,1vw);width:100%;left:0;right:0;transform:none}
+@media(max-width:600px){#modes:has(#topBtn:not([hidden])) button{padding:.62em .42em;font-size:min(3vw,15px)}#hud #hearts,#hud.hasGold #hearts{font-size:min(3.7vw,2.55vh);letter-spacing:.04em}}
+#identity{width:min(420px,94vw)}#identity input,#identity select{width:100%;box-sizing:border-box}
+#identity .row,#rank .row{margin:.72em 0}
+#identity hr{border:0;border-top:1px solid #49426c;margin:1.2em 0}
+#identity h3,#nameCheck,#identity #idError,#myPlace{color:#7affea}
+#idError:not(:empty),#myPlace:not(:empty){padding:.65em;background:#23214a;line-height:1.45;overflow-wrap:anywhere}
+#idError{margin:0}#secretCode{display:block;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#060820;color:#ffed92;padding:1em;font:700 16px/1.5 monospace}
+#rank{max-height:58dvh;overscroll-behavior:contain}
+#rank .identityLine{justify-content:space-between;margin-top:0;flex-wrap:wrap}
+#identityBtn,#allowance{font-size:.92em;overflow-wrap:anywhere}#allowance{color:#8dfff2}
+#periods{gap:0}#periods button[aria-pressed=true]{background:#7affea;color:#151433;border-color:#7affea}
+#rank .filters select{flex:1;min-width:0;margin:0;width:38%}#rank #refreshRank{flex:0;padding:.4em .8em}
+#runBox:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:.5em;background:#382c43;padding:.8em;color:#fff3b2}
+#postScore{background:#ffe453;color:#19152b;padding:.65em .8em;font-weight:bold;flex-shrink:0}
+#rank p{font-size:.88em;margin:.45em 0}
+#ranks article{justify-content:space-between;gap:.5em}#ranks article div{overflow-wrap:anywhere}#ranks article strong{color:#ffdf6d;font:700 1.2em monospace}
+#ranks article.mine{background:#183750}#ranks article small{display:block}
+#rank .empty{padding:1.5em .4em;text-align:center}
+#identity[open]{pointer-events:auto}#identity button{pointer-events:auto}
+</style><style>
+@media(max-width:620px),(max-height:650px){
+ #studio footer{position:sticky;bottom:0;z-index:1}
+ #studio main{scroll-margin-bottom:4em}
+ #studio{scroll-padding-bottom:4em}
+}
+#foodTray{display:flex;gap:.45em;margin-top:.65em;align-items:center}
+#foodTray strong{color:#ab9ed6;font-size:.92em}
+#foodTray button{display:flex;align-items:center;gap:.4em;flex:1;justify-content:center;background:#211b42;border:1px solid #645790;font-weight:800;padding:.38em .17em;color:#fff6df;white-space:nowrap}
+#foodTray button[aria-pressed=true]{background:#403449;border-color:#ffdc51;color:#ffdc51}
+#foodTray canvas{width:1.65em;height:1.65em;image-rendering:pixelated}
+@media(max-width:500px){#foodTray{font-size:12px;gap:.25em}#foodTray button{gap:.17em}}
+#policyNotice[data-control=quota]:not(.warn){border-color:#ff9339;color:#ffe0ab;background:#3c1730f5}
+#policyNotice[data-control=lite]:not(.warn){border-color:#be8aff;color:#f1dfff}
+</style><style>
+/* Gun slots and ammunition stay separate so a tap never changes the fire rate. */
+#screen{height:calc(100% - max(0px,env(safe-area-inset-bottom,0px) - 1dvh))}
+#combatDock{position:absolute;left:1.5%;right:1.5%;bottom:max(1.8%,env(safe-area-inset-bottom));display:flex;align-items:stretch;justify-content:center;gap:1.5vh;--cell:min(14.8vh,12.3vw);--tile:clamp(35px,7.1vh,88px)}
+#combatDock #load{position:static;width:auto;gap:min(.9vh,.65vw)}
+#combatDock .slot{width:var(--cell);min-height:0;height:var(--tile);gap:.22em;font-size:clamp(11px,min(1.73vh,1.33vw),22px)}
+#combatDock .slot canvas{max-width:36%}
+#ammoQuick{display:grid;grid-template-columns:repeat(4,1fr);gap:min(.62vh,.48vw)}
+#ammoQuick button{width:min(8.7vh,7vw);height:var(--tile);position:relative;flex-direction:column;gap:.12em;color:#d5d2f1;font-size:clamp(10px,min(1.42vh,1.12vw),19px);line-height:1.1;border:2px solid #665789;background:#171234f5;box-shadow:0 3px #080524;white-space:nowrap}
+#ammoQuick button[aria-pressed=true]{background:#123647;border-color:#71ffda;color:#9effed;box-shadow:inset 0 -3px #1f877b,0 0 9px #69ffdb38}
+#ammoQuick canvas{width:min(3.35vh,3.25vw);height:auto;aspect-ratio:1;image-rendering:pixelated}
+#ammoQuick kbd{position:absolute;top:3px;left:4px;line-height:1;font-family:var(--mono);font-size:.92em;color:inherit}
+@media(min-aspect-ratio:9/10) and (max-aspect-ratio:13/10){
+ #combatDock .slot{flex-direction:column;gap:0}
+ #combatDock kbd{display:none}
+ #combatDock .slot canvas{max-width:50%;max-height:48%}
+ #ammoQuick button{font-size:min(1.38vh,1.4vw)}
+}
+@media(min-aspect-ratio:9/10) and (max-height:530px){
+ #combatDock{bottom:1%;--tile:clamp(28px,9.5dvh,42px);--cell:min(17.8vh,12.3vw)}
+ #combatDock .slot{font-size:min(2.55vh,1.54vw)}
+ #combatDock kbd,#ammoQuick span{display:none}
+ #ammoQuick button{width:min(9.5vh,7vw)}
+ #ammoQuick canvas{width:min(6.4vh,4.9vw)}
+}
+@media(max-aspect-ratio:9/10){
+ #combatDock{bottom:max(.85%,env(safe-area-inset-bottom));left:2%;right:2%;flex-direction:column-reverse;gap:clamp(4px,.6dvh,8px);--tile:clamp(34px,6.45dvh,70px)}
+ #combatDock #load{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1vw}
+ #combatDock .slot{width:auto;font-size:clamp(10px,3vw,18px);gap:0}
+ #combatDock .slot canvas{max-height:50%;max-width:62%;object-fit:contain}
+ #combatDock .slot.longTitle canvas{max-height:36%}
+ #ammoQuick{gap:1vw}
+ #ammoQuick button{width:100%;height:clamp(30px,5.15dvh,56px);flex-direction:row;gap:.26em;font-size:clamp(10px,2.96vw,17px)}
+ #ammoQuick canvas{width:min(5.85vw,3.8dvh,40px)}
+ #ammoQuick kbd{display:none}
+}
+@media(max-aspect-ratio:9/10) and (max-height:620px){
+ #combatDock{--tile:6.25dvh}
+ #ammoQuick button{height:5.45dvh}
+}
+
+#sourceLink{display:inline-flex;align-items:center;justify-content:center;gap:.4em;pointer-events:auto;touch-action:manipulation;text-decoration:none;color:#87f8ff;border-color:#4cd2db;letter-spacing:0}
+#sourceLink svg{width:.87em;height:.87em}
+#sourceLink:hover,#sourceLink:focus-visible{background:#1c3861;color:white}
+#sourceLink:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-width:700px),(max-aspect-ratio:9/10){
+ #sourceLink{padding:.5em}
+ #sourceLink svg{display:none}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #play{top:67%;min-height:min(9.5vh,38px)}
+ #modes{top:78%;font-size:min(3.1vh,12px)}
+ #modes button,#modes:has(#topBtn:not([hidden])) button{padding:.36em .6em;font-size:inherit}
+ #homeLinks{font-size:min(3.2vh,11px);bottom:max(14px,4%)}
+ #homeLinks button,#sourceLink{padding:.45em .64em}
+}
+/* Support desk, receipts and friend duels */
+#dispatch,#duel,#receipt{border-color:#a19aff;max-height:94dvh;width:min(94vw,464px);font-size:clamp(14px,1.95dvh,17px)}
+#dispatch header,#duel header,#receipt header{padding:.76em 1em;color:#aefff2;background:#25214e}
+#dispatch header h2,#duel header h2,#receipt header h2{font-size:1em}
+#dispatch header button,#duel header button,#receipt header button{min-width:36px;min-height:32px}
+#dispatch section,#duel section{padding:1.25em;background:#fff1ce;color:#271e3d}
+#dispatch h3,#duel h3{font-size:1.45em;line-height:1.25;margin:0 0 .65em;font-weight:1000}
+#dispatch p,#duel p{line-height:1.55;color:#432e4c;margin:.65em 0}
+#dispatch .bill{padding:.7em 0;margin:1em 0;border-block:2px dashed #cba87c;display:flex;justify-content:space-between;gap:.6em;flex-wrap:wrap;font-weight:900}
+#dispatch .bill b{color:#b01a46}
+#dispatch .bill strong{color:#00604f}
+#dispatch #reply{color:#ac1b48;font-weight:900}
+#dispatch #appeal{border-bottom:1px solid;color:#5030a4;font-weight:bold;min-height:36px}
+#dispatch .row,#duel .row,#receipt .row{padding:.85em 1em;flex-wrap:wrap}
+#dispatch .row button,#duel .row button,#receipt .row button{min-height:42px;font-size:1.04em}
+#dispatch small,#duel small{display:block;text-align:center;color:#cccafa;padding:0 .7em 1em;line-height:1.5}
+#instructions #readMail{margin-top:.45em;background:#25214e;color:#a3fff4;box-shadow:none;border:1px solid #8073db}
+#receipt{width:min(94vw,520px);overflow:auto}
+#receipt img{display:block;width:min(100%,48dvh);height:auto;margin:auto;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+#receipt .row{padding:.5em .9em}
+#receipt .row button{min-width:7em}
+#receiptHint{display:block;font-size:.88em;text-align:center;margin:.35em .7em .7em;color:#aaffef;line-height:1.45}
+#receiptLink{width:90%;margin:.5em auto 1em;user-select:all;-webkit-user-select:all}
+#end{padding:1.1em .6em;pointer-events:auto;overflow:auto;touch-action:pan-y;justify-content:flex-start;gap:clamp(7px,1.35dvh,18px)}
+#end>*{flex-shrink:0}
+#end h2{margin-top:auto;font-size:clamp(23px,min(5.7dvh,7vw),62px)}
+#end #resultLinks{margin-bottom:auto;flex-wrap:wrap;justify-content:center;row-gap:.5em}
+#end #resultLinks button{min-height:36px}
+#endText{line-height:1.55;max-width:min(95%,32em);overflow-wrap:anywhere;text-wrap:balance}
+#end .start{margin:.4em 0}
+#dispatchLine{color:#fff1bf;background:#221d46;border:1px solid #706ab8;border-left:4px solid #ffdc54;text-align:left;max-width:min(95%,33em);font-size:clamp(13px,1.96dvh,18px);padding:.62em 1em;line-height:1.55;white-space:pre-line}
+#dispatchLine strong{display:block;color:#76ffde;margin-bottom:.18em;letter-spacing:.035em}
+#reportActions{display:flex;gap:.6em;font-size:clamp(13px,2dvh,20px)}
+#reportActions button{padding:.68em .9em;background:#27204e;border:2px solid #b099ff;min-height:41px;font-weight:900}
+#reportActions #openReport{color:#9affea;border-color:#59ebce;background:#0e3043}
+#playHint{position:absolute;left:50%;transform:translateX(-50%);top:62%;font-size:clamp(12px,3.4vw,16px);color:#adfff1;background:#110b31e8;padding:.55em .85em;border:1px solid #55e8de;white-space:nowrap;pointer-events:none}
+#combatDock .slot.recommend:not(.on){border-color:#68ffe4;box-shadow:inset 0 0 8px #00dbbb77,0 0 8px #00dbbb66}
+@media (pointer:coarse) and (max-aspect-ratio:9/10){
+ #combatDock{--tile:clamp(40px,6.55dvh,70px)}
+ #ammoQuick button{height:clamp(34px,5.2dvh,56px)}
+ #dunk{min-height:36px}
+ #end .start{font-size:clamp(18px,5.8vw,26px)}
+}
+@media(max-height:540px){
+ #end{padding:.5em;gap:5px}
+ #end .start{font-size:18px;padding:.42em 1em;margin:3px auto}
+ #end h2{font-size:21px}
+ #dispatchLine,#endText{padding:.3em .6em;line-height:1.32;font-size:12px;max-width:96%}
+ #end #resultLinks button,#reportActions button{min-height:32px;padding:.45em .72em}
+ #dispatch,#duel{width:min(94vw,660px);font-size:13px}
+ #dispatch section,#duel section{padding:.6em 1em}
+ #dispatch h3,#dispatch p,#dispatch .bill{margin:.28em 0}
+ #dispatch .bill{padding:.28em 0}
+ #dispatch .row,#duel .row{padding:.45em}
+ #dispatch #appeal{min-height:26px}
+ #receipt[open]{display:grid;width:90vw;grid-template-columns:43% 1fr;align-items:center}
+ #receipt img{grid-column:1;grid-row:1 / 6;width:min(100%,65dvh)}
+ #receipt>*:not(img){grid-column:2}
+}
+#appealDesk{width:min(94vw,450px);font-size:clamp(14px,2dvh,17px)}
+#appealDesk header h2{font-size:1em;color:#8fffe0}
+#appealDesk header button{min-width:34px;min-height:34px}
+#appealDesk section{background:#fff1ce;color:#241b37}
+#appealDesk section h3{margin:0;font-size:1.42em}
+#appealDesk section p{color:#372441;margin-bottom:0;font-size:1.06em}
+#appealDesk section #appealAnswer{border-top:2px dashed #c6a77d;padding-top:.8em;color:#ae173d;font-weight:800}
+#appealDesk .row{padding:1em}
+#handleCase{font-weight:bold;color:#ffe257;padding:.58em 0 .25em;min-height:34px;text-decoration:underline;text-underline-offset:4px}
+#dispatchLine{pointer-events:auto}
+#dispatchText{text-wrap:pretty}
+#end #dispatchLine{font-size:clamp(13px,min(3.65vw,1.95dvh),18px)}
+#end #duelStatus{line-height:1.35;max-width:94%}
+@media(max-height:540px){
+ #end #dispatchLine{font-size:12px}
+ #handleCase{display:inline-flex;margin-left:.8em;min-height:27px;padding:.3em}
+ #receipt[open]{width:min(94vw,720px);grid-template-rows:auto 1fr auto 1fr auto}
+ #receipt .row{align-self:end}
+ #receiptHint{align-self:start}
+}
+
+#duelTip{white-space:pre-line}#duelStatus{color:#9cffe4;font-size:.88em}
+#launch:has(#rankSwitch:not([hidden])){position:absolute;left:50%;transform:translateX(-50%);top:69%;display:flex;align-items:stretch;gap:min(2vw,1.5vh)}
+ #launch:has(#rankSwitch:not([hidden])) #play{position:relative;inset:auto;transform:none;min-width:min(48vw,198px);width:min(48vw,31vh)}
+ #launch:has(#rankSwitch:not([hidden])) #play:before,#launch:has(#rankSwitch:not([hidden])) #play:after{display:none}
+ #rankSwitch{font-size:clamp(12px,min(3.4vw,2.15vh),21px);font-weight:850;white-space:nowrap;gap:.6em;background:#121435ef;color:#d4d1fc;border:2px solid #9696d0;box-shadow:0 4px #05071c;padding:0 .8em}
+ #rankSwitch i{position:relative;background:#464568;border-radius:1em;width:2.25em;height:1.23em;border:1px solid currentColor}
+ #rankSwitch i:after{content:'';position:absolute;border-radius:50%;height:75%;aspect-ratio:1;top:12.5%;left:8%;background:currentColor}
+ #rankSwitch[aria-checked=true]{color:#69ffdb;border-color:currentColor;background:#093941}
+ #rankSwitch[aria-checked=true] i{background:#106952}
+ #rankSwitch[aria-checked=true] i:after{left:auto;right:8%}
+ #online[data-level=warn]{color:#ffda6a}
+ #online[data-level=closed]{color:#ffa0bb}
+ @media(max-aspect-ratio:9/10){
+ #launch:has(#rankSwitch:not([hidden])){top:66.5%}
+ #launch:has(#rankSwitch:not([hidden])) #play{font-size:min(4.65vw,3.2vh)}
+ }
+ @media(max-height:540px) and (orientation:landscape){
+ #launch:has(#rankSwitch:not([hidden])){top:67%}
+ #launch:has(#rankSwitch:not([hidden])) #play{min-width:142px}
+ }
+#levelPick,#draft,#survey,#reviewPanel,#calendar{overflow:auto;overscroll-behavior:contain}
+#draft,#calendar,#reviewPanel,#survey{width:min(94vw,510px)}
+#sideRuns,#offers,#decisions{display:grid;gap:.65em}
+#sideRuns{background:#201942;border-top:1px dashed #9886db}
+#sideRuns strong,#owned{font-size:.88em;color:#98eaea}
+#sideRuns button,#offers button,#decisions button{display:grid;grid-template-columns:1fr;text-align:left;justify-items:start;padding:.9em;gap:.35em;background:linear-gradient(110deg,#323060,#171639);border:1px solid #9a91ea;color:#ffeb70;line-height:1.3}
+#offers button:nth-child(2){border-color:#41dbc9;color:#76fff4}
+#offers button:nth-child(3){border-color:#ff76b3;color:#ffafd2}
+#sideRuns small,#offers small,#decisions small,#calendar p,#reviewPanel p{line-height:1.38;color:#e4e1ff}
+#draft section,#owned{margin:0 0 .5em}
+#levelPick{width:min(94vw,490px)}
+#levelPick #levelList{padding-bottom:.75em}
+@media (max-height:700px){#levelList button,#sideRuns button,#offers button,#decisions button{padding:.54em}#levelPick,#draft,#survey,#calendar,#reviewPanel{font-size:13px}#levelList{gap:.35em}}
+@media(max-height:500px) and (orientation:landscape){#levelPick,#draft,#reviewPanel{width:94vw}#levelPick #levelList,#offers,#decisions{grid-template-columns:repeat(3,1fr)}#sideRuns{grid-template-columns:1fr 1fr}#sideRuns strong,#sideRuns>small{grid-column:1/-1}}
+#dayStamp,#dayBoss,#featured{color:#ffe56b}
+#spotGun article{flex-wrap:wrap}
+#spotGun canvas{width:4em;height:auto}
+#spotGun .gunActions{display:flex;gap:1em;flex-wrap:wrap;margin-left:auto}
+#spotGun .equipGun{color:#72ffdf}
+#entries h3{font-size:.95em;color:#ffec90}
+#hall>.row{flex-wrap:wrap}
+#dayLink{width:100%;user-select:text;-webkit-user-select:text}
+#dayRules p{border-left:3px solid #65edd8;background:#262349;padding:.75em}
+#appealDone{flex-wrap:wrap}
+#appealDone button{min-width:8em}
+#stamp .langLink{margin-left:.5em;font-size:max(12px,.7em)}
+.langLink{pointer-events:auto;color:#8dfff2;border:1px solid #65dccb;border-radius:5px;font:750 13px/1.1 system-ui,sans-serif;letter-spacing:0;white-space:nowrap;background:#111938;padding:.55em .7em;text-decoration:none;touch-action:manipulation}
+.langLink:focus-visible,.langLink:hover{color:#111938;background:#8dfff2}
+#rankSwitch span{display:grid;gap:.18em;line-height:1.1}
+#rankSwitch small{color:#ffdf79;font-size:max(10px,.76em);letter-spacing:0;font-weight:700}
+#leaderboard footer{display:block;line-height:1.42}
+#leaderboard header{gap:.55em}
+#leaderboard header h2{font-size:1.25em;letter-spacing:0}
+#allowance{color:#ffe492}
+@media(max-width:420px){
+ #leaderboard header{flex-wrap:wrap;padding:.7em}
+ #leaderboard header h2{font-size:1.1em}
+ #rankSwitch{padding:0 .5em;gap:.45em}
+}
+/* Portrait controls share the stage selector with the dialogue editor. */
+#faceActions{display:flex;gap:.4em;width:100%;justify-content:center}
+#faceActions button,#faceEditor button:not([data-back]){padding:.58em .7em;background:#2b2758;color:#f1eeff;border:1px solid #716da5;font-weight:800}
+#faceActions #facePick{color:#84ffeb;background:#123945;border-color:#4bcbbd;flex:1}
+#faceActions button{font-size:.9em;white-space:nowrap}
+#faceHelp{color:#c0bbde;font-size:.82em;line-height:1.5}
+#faceHelp.error,#faceError{color:#ffa3b8}
+#faceEditor{width:min(420px,95vw);overflow:auto}
+#faceEditor header h2{font-size:1.16em;overflow-wrap:anywhere}
+#faceEditor section{text-align:center;padding:1em}
+#faceCanvas{width:min(65vw,34dvh,245px);aspect-ratio:1;display:block;touch-action:none;cursor:move;margin:auto;image-rendering:auto;background:radial-gradient(ellipse,#463060,#161335);border:1px solid #62588b}
+#faceEditor p{font-size:.9em;margin:.6em auto}
+#faceEditor label{display:flex;gap:.7em;align-items:center;font-weight:bold}
+#faceZoom{accent-color:#65ffe8;min-width:0;flex:1;touch-action:pan-y;padding:0;height:28px}
+#faceEditor output{min-width:3em}
+#faceEditor footer{display:flex;gap:.5em;justify-content:space-between}
+#faceEditor #faceUse{background:#ffe452;color:#1c1238;border-color:#ffef9f}
+#faceEditor #faceError:empty{display:none}
+@media(max-width:550px){
+ #modFields #faceActions,#modFields #faceHelp{grid-column:1/-1;text-align:center}
+ #modFields #faceActions{margin-top:.4em}
+ #modFields #faceHelp{font-size:.84em}
+ #modFields #modPortrait{max-height:110px;object-fit:contain}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #faceEditor{width:min(620px,96vw)}
+ #faceEditor section{display:grid;grid-template-columns:36% 1fr;gap:.5em;align-items:center;padding:.6em}
+ #faceCanvas{grid-row:1/4;width:min(100%,45dvh)}
+ #faceEditor header,#faceEditor footer{padding:.5em .9em}
+}
 </style></head><body>
 <div id="g"><canvas id="screen"></canvas><div id="scan"></div>
 <div class="edge" id="brand"><canvas id="mark" width="19" height="18"></canvas><div>Horror Inc.<small>ARCADE</small></div></div>
 <div id="home">
-<div id="stamp"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 1h22v27l-5-3-6 4-6-4-5 3z"/><path fill="#160c37" d="M8 6h14v3H8zM8 12h8v3H8zm0 6h12v3H8z"/></svg>ATHERIPOC</div>
-<div id="homeLinks"><button id="howTo" aria-haspopup="dialog">How to Play</button><button id="file">Bosses <b>12</b></button></div>
+<div id="stamp"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 1h22v27l-5-3-6 4-6-4-5 3z"/><path fill="#160c37" d="M8 6h14v3H8zM8 12h8v3H8zm0 6h12v3H8z"/></svg>ATHERIPOC<a id="language" class="langLink" lang="zh-CN" href="https://play.coordbound.com/">中文</a></div>
+<div id="homeLinks"><button id="howTo" aria-haspopup="dialog">How to Play</button><button id="file">Bosses <b>12</b></button>
+<a id="sourceLink" href="https://github.com/tyxben/Atheripoc" target="_blank" rel="noopener noreferrer" title="View source on GitHub (opens in a new tab)" aria-label="View source on GitHub (opens in a new tab)">GitHub<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0h10v10h-2V3.4l-8.4 8.4L.2 10.4 8.6 2H2Z"/></svg></a></div>
 <canvas id="logo" width="371" height="76" aria-label="Fire the Boss!"></canvas>
-<button id="play" class="start"><svg viewBox="0 0 12 14"><path d="M0 0h3v2h3v2h3v2h3v2H9v2H6v2H3v2H0Z"/></svg>Boss Rush</button>
-<div class="hint" id="modes"><button id="levelBtn">Mode · Normal</button><button id="rideBtn" aria-haspopup="dialog">Garage</button><button id="arenaBtn">Arcade Hub</button></div>
+<div id="launch"><button id="play" class="start"><svg viewBox="0 0 12 14"><path d="M0 0h3v2h3v2h3v2h3v2H9v2H6v2H3v2H0Z"/></svg>Boss Rush</button>
+<button id="rankSwitch" hidden role="switch" aria-checked="false" title="Two submissions per day. Only confirmed scores count."><span>Ranked<small id="rankHint">2 entries/day</small></span><i aria-hidden="true"></i></button></div>
+<div class="hint" id="modes"><button id="levelBtn">Mode · Normal</button><button id="rideBtn" aria-haspopup="dialog">Garage</button><button id="arenaBtn">Arcade Hub</button><button id="topBtn" hidden>🏆 Ranks</button></div>
 <div id="fiction">Independent satire · Fictional characters and dialogue</div>
 <div id="best"><span id="recordLabel">High score</span><b id="record">000000</b></div></div>
 <div id="guide" role="dialog" aria-modal="true" aria-labelledby="gridtitle" hidden>
 <div id="gridtitle">ATHERIPOC / BOSS FILES</div>
 <p>Policies always hit. Practice is unranked.<button id="free" aria-pressed="false">💩 Infinite · Off</button></p><button id="closeGuide" aria-label="Close boss files">×</button>
 <div id="board"></div><button id="return">Main Menu</button>
-<small>v0.1.0-beta.6 · A work of fiction. All dialogue and game events are invented.</small></div>
+<small>v0.1.0 · A work of fiction. All dialogue and game events are invented.</small></div>
 <div id="hud" hidden>
-<div id="self"><div id="hearts"></div><div id="points"></div></div>
+<div id="playHint" hidden>Swipe to move · Auto-fire</div><div id="self"><div id="hearts"></div><div id="points"></div></div>
 <button id="dunk" title="Earn one point per five damage. At 100, tap or press E."><span id="powerDefault">💩</span><canvas id="powerCustom" width="80" height="80" hidden></canvas><div id="powerLabel"><small id="powerName" hidden></small><strong id="charge"></strong></div><kbd>E</kbd></button>
 <button id="goldBomb" hidden aria-label="Golden Poo Bomb. One per run. Press F." title="Golden Poo Bomb · One per run · 520 damage · No charge needed"><canvas width="84" height="84"></canvas><b>Gold ×1</b><kbd>F</kbd></button>
 <div id="hp"><div id="readout"><span id="name"></span><span id="percent"></span></div><div id="bar"><div id="fill"></div></div></div>
-<div id="talk" hidden></div><div id="policyNotice" hidden><b id="policyQuote"></b><small id="policyHint"></small></div><div id="load"></div></div>
+<div id="talk" hidden></div><div id="policyNotice" hidden><b id="policyQuote"></b><small id="policyHint"></small></div><div id="combatDock"><div id="load"></div><div id="ammoQuick" role="group" aria-label="Ammo · Q to cycle"></div></div></div>
 <div id="apology" hidden>
  <div id="apologyCard" role="group" aria-label="The founder apologizes">
   <header><span id="micLabel"></span><i id="micMeter"></i></header>
@@ -591,7 +855,7 @@ body{font-family:Arial,Helvetica,sans-serif}
   <button id="micNext">Next ▸</button><div id="micTime"></div>
  </div>
 </div>
-<div id="end" hidden><h2 id="result"></h2><div id="endText"></div><div id="goldAward" hidden role="status"><canvas width="84" height="84"></canvas><div><strong>Secret unlocked · Golden Poo</strong><small id="awardHint"></small></div></div><button class="start" id="again"></button><div id="resultLinks"><button id="shareBtn" hidden>Remix</button><button id="rankBtn" hidden>Score</button><button id="watchBtn" hidden>Replay</button><button id="exit">Main Menu</button></div><small id="syncStatus" hidden></small></div>
+<div id="end" hidden><h2 id="result"></h2><div id="dispatchLine" hidden><strong id="dispatchTitle"></strong><span id="dispatchText"></span><button id="handleCase" hidden></button></div><div id="endText"></div><div id="goldAward" hidden role="status"><canvas width="84" height="84"></canvas><div><strong>Secret unlocked · Golden Poo</strong><small id="awardHint"></small></div></div><button class="start" id="again"></button><div id="reportActions" hidden><button id="openReport">Run report</button><button id="inviteFriend">Copy duel link</button></div><div id="duelStatus" hidden role="status"></div><div id="resultLinks"><button id="shareBtn" hidden>Remix</button><button id="rankBtn" hidden>Score</button><button id="watchBtn" hidden>Replay</button><button id="exit">Main Menu</button></div><small id="syncStatus" hidden></small></div>
 <div id="rideToast" role="status" hidden></div>
 <div class="edge" id="controls">
 <button id="pauseRide" aria-haspopup="dialog" hidden>Garage</button><button id="mods" title="Mod Lab">Mod<span> Lab</span></button>
@@ -601,14 +865,67 @@ body{font-family:Arial,Helvetica,sans-serif}
 </div>
 </div>
 <dialog id="levelPick" class="panel" aria-labelledby="levelTitle">
- <header><h2 id="levelTitle">Select difficulty</h2><button data-back aria-label="Close">×</button></header>
+ <header><h2 id="levelTitle">Modes & difficulty</h2><button data-back aria-label="Close">×</button></header>
  <section id="levelList"></section>
+ <section id="sideRuns">
+  <strong>Side events · Local scores only</strong>
+  <button id="rogueStart"><b>Rogue Rush ▸</b><small>Draft a perk after 3, 6 and 9. Break memos. Return refusals.</small></button>
+  <button id="openDay"><b>Daily challenge ▸</b><small>One boss and two policies for everyone today.</small></button>
+  <button id="reviewStart" hidden><b>If I were the client ▸</b><small>You own the decision on Dally’s account.</small></button>
+  <small>No ranking, standard records or golden bombs.</small>
+ </section>
+</dialog>
+<dialog class="panel" id="draft" aria-labelledby="pickTitle">
+ <header><h2 id="pickTitle">Approve a perk</h2><small id="draftStage"></small></header>
+ <section><p id="owned"></p><div id="offers"></div></section>
+ <footer class="row"><button id="draftExit">End this run</button></footer>
+</dialog>
+<dialog class="panel" id="survey">
+ <header><h2>How was our service?</h2><button data-back aria-label="Close">×</button></header>
+ <section><p>My agent says the shift ends when I submit this form.</p><div class="row"><select aria-label="Stars" id="surveyStars"><option value="1">★</option><option value="2">★★</option><option value="3">★★★</option><option value="4">★★★★</option><option value="5">★★★★★</option></select><button id="surveyVote" class="yellow">Send to Dally</button></div></section>
+</dialog>
+
+<dialog class="panel" id="calendar" aria-labelledby="dayName">
+ <header><h2 id="dayName">Daily challenge</h2><button data-back aria-label="Close">×</button></header>
+ <section><small id="dayStamp"></small><h3 id="dayBoss"></h3><div id="dayRules"></div>
+ <p id="dayMessage" role="status"></p><input id="dayLink" readonly hidden aria-label="Link">
+ <div class="row"><button id="shareDay">Copy link</button><button id="runDay" class="yellow">Start ▸</button></div></section>
+</dialog>
+<dialog class="panel" id="reviewPanel" aria-labelledby="reviewName">
+ <header><h2 id="reviewName">If I were the client</h2><button data-back aria-label="Close">×</button></header>
+ <section><p>Stage 12 rematch. Pick a clause, enforce it, then win to read the reply. Local only.</p><div id="decisions"></div></section>
+</dialog>
+<dialog class="panel" id="identity" aria-labelledby="idTitle">
+ <header><h2 id="idTitle">Player card</h2><button id="idClose" aria-label="Close">×</button></header>
+ <section id="idGuest">
+  <p>One permanent name across both sites. No email or password.</p>
+  <label>Public name · 1–12 characters<input id="newNick" autocomplete="off" maxlength="24" placeholder="Letters, numbers, _ or -"></label>
+  <p id="nameCheck" aria-live="polite"></p>
+  <div class="row"><button class="yellow" id="claimName">Claim this name</button></div>
+  <hr>
+  <label>New device or language site? Enter your private recovery code<input type="password" id="recoverCode" autocomplete="off" maxlength="48"></label>
+  <div class="row"><button id="recoverName">Restore player</button></div>
+  <div id="humanCheck"></div>
+ </section>
+ <section id="idMember" hidden>
+  <h3 id="meName"></h3>
+  <div id="secretBox" hidden><strong>Private recovery code · shown once</strong>
+   <p>Save this privately. Anyone with it can play as you. Use it on another device or language site. Never share it, even with support.</p>
+   <code id="secretCode"></code><div class="row"><button id="copySecret">Copy code</button><button class="yellow" id="savedSecret">Saved</button></div>
+  </div>
+  <div id="memberTools">
+   <label>Wear a title<select id="badges"></select></label>
+   <p>Titles appear on boards, challenges and weapons. Earn more with a clear, seven days of entries, or a first place in Rush.</p>
+   <div class="row"><button id="forget">Sign out here</button><button id="idDone" class="yellow">Done</button></div>
+  </div>
+ </section>
+ <p id="idError" role="status"></p>
 </dialog>
 <dialog id="arena" class="panel" aria-labelledby="arenaTitle">
  <header><h2 id="arenaTitle">Arcade Hub</h2><small id="online">Offline</small><button data-back aria-label="Close">×</button></header>
- <nav><button data-page="hall">Challenges</button><button data-page="armory">Weapons</button><button data-page="make">Create</button><button data-page="rank">Scores</button></nav>
+ <nav><button data-page="hall">Challenges</button><button data-page="armory">Weapons</button><button data-page="make">Create</button></nav>
  <section id="hall">
-  <div class="row"><label class="pickFile">Import challenge<input type="file" id="challengeFile" accept=".json,application/json" hidden></label><button id="refreshHall">Refresh</button></div>
+  <div class="row"><label class="pickFile">Import challenge<input type="file" id="challengeFile" accept=".json,application/json" hidden></label><button id="featured">★ Picks</button><button id="refreshHall">Refresh</button></div>
   <div id="entries"></div>
  </section>
  <section id="armory" hidden>
@@ -624,6 +941,7 @@ body{font-family:Arial,Helvetica,sans-serif}
   <div id="shelfList">
    <div id="privateGuns"></div>
    <div id="publicGuns"></div>
+   <div id="foodGuns"></div>
    <div id="presetGuns"></div>
   </div>
  </section>
@@ -644,35 +962,77 @@ body{font-family:Arial,Helvetica,sans-serif}
   <label class="check"><input id="includeFilm" type="checkbox">Include the last score and replay</label>
   <div class="row"><button id="tryCard">Test</button><button id="exportCard">Export</button><button id="postCard" class="yellow">Submit</button></div>
  </section>
- <section id="rank" hidden>
-  <label class="check"><input type="checkbox" id="autoScores">Automatically publish my score after each run</label>
-  <p>Your name, mode, difficulty, stage, result, score, grazes and splats may appear in GitHub history indefinitely. Opt out to stop future posts.</p>
-  <div class="row"><button id="postScore">Post my score</button><button id="refreshRank">Refresh</button></div>
-  <div class="cols"><select id="rankKind" aria-label="Mode"></select><select id="rankMode" aria-label="Difficulty"></select></div>
-  <p>For fun only. Last 100 runs, self-reported scores and unverified names.</p>
-  <div id="ranks"></div>
- </section>
  <details id="receipts" hidden><summary>My submissions and withdrawal</summary><p id="contact"></p><div id="mine"></div></details>
  <footer><label>Player name<input id="alias" maxlength="12" placeholder="Guest" autocomplete="off"></label><span id="arenaStatus" role="status"></span></footer>
+</dialog>
+<dialog id="leaderboard" class="panel" aria-labelledby="boardTitle">
+ <header><h2 id="boardTitle">🏆 Leaderboard</h2><a id="rankLanguage" class="langLink" lang="zh-CN" href="https://play.coordbound.com/#rank">中文</a><button data-back aria-label="Close">×</button></header>
+ <section id="rank">
+  <div class="row identityLine"><button id="identityBtn">Pick a name / Restore</button><b id="allowance"></b></div>
+  <div id="runBox" hidden><strong id="pendingScore"></strong><button id="postScore">Submit this run</button></div>
+  <div class="row" id="periods"><button data-period="day">Today</button><button data-period="week">Week</button><button data-period="all">All time</button></div>
+  <div class="row filters"><select id="rankKind" aria-label="Mode"></select><select id="rankMode" aria-label="Difficulty"></select><button id="refreshRank" aria-label="Refresh">↻</button></div>
+  <p id="rankInfo">Two submissions per day across both sites, all modes and difficulties. Starting a run costs nothing. Resets at midnight UTC+8.</p>
+  <div id="myPlace"></div>
+  <div id="ranks" aria-live="polite"></div>
+  <p>Your best run counts. Earlier scores break ties. Weeks start Monday. Rush is stock only. Flagged runs need review.</p>
+ </section>
+ <footer id="rankStatus" role="status"></footer>
 </dialog>
 <dialog id="cinema" class="panel" aria-labelledby="filmTitle">
  <header><h2 id="filmTitle">Replay</h2><button data-back aria-label="Close">×</button></header>
  <canvas id="movie" width="480" height="320"></canvas>
  <div class="row"><button id="roll">Pause</button><input aria-label="Replay timeline" type="range" id="scrub" min="0" value="0"><small id="movieTime"></small></div>
 </dialog>
+<dialog class="panel" id="dispatch" aria-labelledby="mailTitle">
+ <header><h2 id="mailTitle">SUPPORT　/　TICKET #000001</h2><button data-back aria-label="Back">×</button></header>
+ <section>
+  <h3>Your account has been suspended. Permanently.</h3>
+  <p>Dear annual subscriber, you bought our unlimited plan. Our records show you took us at our word.</p>
+  <div class="bill"><b>Access · Frozen</b><strong>Renewal · Tomorrow</strong></div>
+  <p>To appeal this decision, please sign in.</p>
+  <button id="appeal">Sign in to appeal ↗</button>
+  <p id="reply" role="status" hidden>Sign-in failed. Good news! You just counted as an active user.</p>
+ </section>
+ <div class="row"><button class="yellow" id="fireAppeal" autofocus>Appeal in person　▶ FIRE</button></div>
+ <small>Move left or right. Auto-fire is on. Use Spread against press releases.</small>
+</dialog>
+<dialog class="panel" id="duel" aria-labelledby="duelTitle">
+ <header><h2 id="duelTitle">A FRIEND ESCALATED A TICKET</h2><button data-back aria-label="Close">×</button></header>
+ <section><h3 id="duelName"></h3><p id="duelTip"></p></section>
+ <div class="row"><button data-back>Home</button><button class="yellow" id="acceptDuel" autofocus>Take the case</button></div>
+ <small>Original duel · Your saved edits stay intact</small>
+</dialog>
+<dialog class="panel" id="receipt" aria-labelledby="receiptTitle">
+ <header><h2 id="receiptTitle">YOUR COPY　/　LEAK IT</h2><button data-back aria-label="Close">×</button></header>
+ <img id="receiptImg" alt="Run report and friend duel QR">
+ <div class="row"><button id="saveReceipt" class="yellow">Save PNG</button><button id="copyReceipt">Copy duel link</button></div>
+ <p id="receiptHint" role="status"></p><input id="receiptLink" aria-label="Duel URL" readonly hidden>
+</dialog>
+<dialog class="panel" id="appealDesk" aria-labelledby="chiefCase">
+ <header><h2 id="chiefCase">TICKET #000002　/　YOUR CALL</h2><button data-back aria-label="Close">×</button></header>
+ <section>
+  <h3>Dally wants his account back</h3>
+  <p>“I clicked Agree because you wouldn’t let me in otherwise. How is that consent?”</p>
+  <p id="appealAnswer" role="status" hidden></p>
+ </section>
+ <div class="row" id="appealChoices"><button id="reinstate">Unban</button><button id="askLogin" class="yellow">Sign in first</button></div>
+ <div class="row" id="appealDone" hidden><button class="yellow" data-back>Close ticket</button><button id="reviewNow">Client review ▸</button></div>
+</dialog>
 <dialog id="instructions" aria-labelledby="howTitle">
  <h2 id="howTitle">How to Play</h2>
  <p class="goal">Dodge and beat 12 bosses. Auto-fire is on.</p>
  <p><b>Move</b>Drag, use the mouse or press A/D.</p>
  <p><b>Guns</b>Tap a weapon or press 1–4.</p>
+ <p><b>Ammo</b>Tap ammo or press 5 / 6 / 7. 0 resets, Q cycles.</p>
  <p><b>Pulse</b>Tap Pulse or press Space.</p>
  <p><b>Splat</b>At 100, tap 💩 or press E.</p>
  <p><b>Graze</b>Near misses recharge Pulse faster.</p>
  <p><b>Rage</b>Dodge orange. Slip through green.</p>
  <p id="goldHint" hidden><b>Gold</b>One per unmodded rush. Tap the crown or press F.</p>
  <p><b>Rules</b>Banned? Dodge. Nerfed? Peashooter only.</p>
- <p class="fictionNote">v0.1.0-beta.6 · Independent satire. No company endorsement. Any resemblance to actual private conversations is purely coincidental.</p>
- <button id="howClose">Got it</button>
+ <p class="fictionNote">v0.1.0 · Independent satire. No company endorsement. Any resemblance to actual private conversations is purely coincidental.</p>
+ <button id="readMail">Read opening email</button><button id="howClose">Got it</button>
 </dialog>
 <dialog id="garage" aria-labelledby="rideTitle">
  <header><h2 id="rideTitle">Choose your ride</h2><small><span id="rideCount"></span></small><button id="rideClose" aria-label="Cancel">×</button></header>
@@ -698,6 +1058,7 @@ body{font-family:Arial,Helvetica,sans-serif}
    <button id="skinOut">Export skin</button>
    <input type="file" id="skinFile" accept=".json,application/json" hidden>
   </div>
+  <div id="foodTray" role="group" aria-label="Food ammo"><strong>Ammo</strong></div>
   <div id="skinBody">
    <div id="rangeView"><canvas id="rangeCanvas" width="224" height="200"></canvas><span>● LIVE PREVIEW</span></div>
    <div id="skinFields">
@@ -729,8 +1090,18 @@ body{font-family:Arial,Helvetica,sans-serif}
   <button id="pixelCancel">Cancel</button><button id="pixelDone">Use</button>
  </div>
 </dialog>
+<dialog id="faceEditor" class="panel" aria-labelledby="faceName">
+ <header><h2 id="faceName"></h2><small>Portrait preview</small></header>
+ <section>
+  <canvas id="faceCanvas" width="320" height="320" tabindex="0" aria-label="Drag or use arrow keys to position the portrait"></canvas>
+  <p>Drag to position. Zoom to frame your portrait.</p>
+  <label>Zoom<input type="range" min="25" max="300" id="faceZoom" value="100"><output id="facePercent" for="faceZoom">100%</output></label>
+  <p id="faceError" role="alert"></p>
+ </section>
+ <footer><button id="faceCancel">Cancel</button><button id="faceCenter">Reset</button><button id="faceUse">Use portrait</button></footer>
+</dialog>
 <dialog id="workshop" aria-labelledby="modHeading">
- <header><h2 id="modHeading">Mod Lab</h2><small>MOD / 01</small><button id="modClose" aria-label="Cancel and close">×</button></header>
+ <header><h2 id="modHeading">Mod Lab</h2><small id="faceStage">01 / 12</small><button id="modClose" aria-label="Cancel and close">×</button></header>
  <div class="editBody">
   <div class="modRow"><label>Title<input id="modTitle" maxlength="24"></label><label>Author (optional)<input id="modAuthor" maxlength="24" autocomplete="off"></label></div>
   <div id="modFields">
@@ -739,6 +1110,9 @@ body{font-family:Arial,Helvetica,sans-serif}
     <canvas id="modPortrait" width="200" height="174"></canvas>
     <strong id="modCaption"></strong>
     <small id="modPreview"></small>
+    <div id="faceActions"><button id="facePick" aria-haspopup="dialog">Add portrait</button><button id="faceReset" disabled>Restore</button></div>
+    <input id="faceFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <small id="faceHelp" role="status">PNG / JPG / WebP · 8 MB · Local only</small>
    </aside>
    <div>
     <div class="modRow"><label>Name<input id="modName" maxlength="14"></label><label>HP<input type="number" id="modHP" min="100" max="5000" step="1"></label></div>
@@ -958,7 +1332,8 @@ function bossArt(x,y,s,t,phase,hit,guard,dead){
  c.restore()
 }
 // The archive and combat share the same original portraits.
-function portraitArt(id,t,dead,upset=false,tint){
+function portraitArt(id,t,dead,upset=false,tint,photo=tint?null:portraitImage(activeMod,id)){
+ if(photo){framedPortrait(c,photo,tint||board[id].col,dead);return}
  const k=[0,1,2,3,6,7,8,9,10,11,4,5][id];
  const A=tint||board[id].col,blink=dead||Math.cos(t*2.8+k)>.985,look=round(Math.sin(2.6*t)*2.5);
  const face=['#ffbc91','#ffd5a7','#cb825e','#f0b899','#ad6341','#ffd195','#f6aa6c','#b87359','#ffcfad','#e8a77e','#b9754a','#ffcd9d'][k],shade=['#bc4b64','#e0747b','#9a4454','#be557c','#773749','#e96551','#c05031','#883353','#d87269','#b44969','#813542','#d45d70'][k];
@@ -1568,7 +1943,7 @@ function paintImage(g,item,x,y,extent,rotation=0,fit=false,aspect=1){
  const cos=Math.abs(Math.cos(theta)),sin=Math.abs(Math.sin(theta));
  const bound=fit?Math.max((w*cos+h*sin)/aspect,h*cos+w*sin):Math.max(w,h);
  const k=extent*(size/100)/bound;
- g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(x,y);g.rotate(theta);g.drawImage(image,-w*k/2,-h*k/2,w*k,h*k);g.restore()
+ g.save();g.imageSmoothingEnabled=!foodOf(item);g.imageSmoothingQuality='high';g.translate(x,y);g.rotate(theta);g.drawImage(image,-w*k/2,-h*k/2,w*k,h*k);g.restore()
 }
 function renderIcon(canvas,i,art){
  const item=art[i*2+1],g=canvas.getContext('2d'),{width:w,height:h}=canvas;
@@ -1588,8 +1963,12 @@ function refreshIcons(){
 }
 function paintShot(p,art){
  if(p.lite){disc(p.x,p.y,2,'#c697ff');box(p.x,p.y,1,1,white);return}
- const item=art[p.i*2],theta=Math.atan2(p.dx,-p.dy);
- if(item){paintImage(c,item,p.x,p.y,p.i===3?25:p.i===1?14:16,theta);return}
+ const item=p.skin===undefined?art[p.i*2]:p.skin,theta=Math.atan2(p.dx,-p.dy);
+ if(item){
+  const food=foodOf(item),twist=food?(food.slot===1?p.y*.034:food.slot===2?Math.sin(p.y*.06)*.38:Math.sin(p.y*.1)*.13):0;
+  if(food?.slot===2){box(p.x-1,p.y+7,2,4,'#a4e733aa');box(p.x+2,p.y+13,2,2,'#a4e73390')}
+  paintImage(c,item,p.x,p.y,p.i===3?25:p.i===1?14:16,theta+twist);return
+ }
  const col=weapons[p.i].color;
  if(p.i===3){c.save();c.translate(round(p.x),round(p.y));c.rotate(theta);box(-2,-6,5,11,col);box(-1,-7,3,7,white);box(-1,5,3,5,gold);c.restore()}
  else{box(p.x-1,p.y,4,7,col);box(p.x,p.y,2,5,white)}
@@ -1688,7 +2067,88 @@ async function pixelImage(canvas){
  g.imageSmoothingEnabled=false;g.drawImage(canvas,0,0,96,96);
  return decodeArt(big.toDataURL('image/png'))
 }
+// Use ordinary image slots so food ammo travels with saves and weapon kits.
+const foodTypes=[
+ {name:'Banana',slot:1,color:'#ffdf49',rows:[
+ '........dd..','.......dbad.','.......dgad.','.......dfyd.','......dffyd.',
+ '.....dffyod.','d...dffyyod.','dgddffyyod..','dyffyyyodd..','.dyyyoood...','..ddoood....','....ddd.....']},
+ {name:'Bad Egg',slot:2,color:'#b4ef48',rows:[
+ '..g....g....','...gddg.....','...dwwd.....','..dwwwwd....','..dwwcccd...',
+ '.dwwcgggcd..','.dwcgfggcd..','.dwcggagcd..','.dwwcgagcd..','..dccggcd...','...dddgdd...','......g.....']},
+ {name:'Poo Shot',slot:4,color:'#d67d43',rows:[
+ '.....dd.....','.....dbd....','....dhaad...','...dhbbabd..','...daaaaad..',
+ '..dhbbbbbad.','..dbdwbdwad.','.daaddaddad.','dhbbbbbbbbad','dbbawwwwbaad','daaaabbaaaad','.dddddddddd.']}
+];
+const foodColors={d:'#261633',b:'#ad5629',a:'#71301c',h:'#ed9750',f:'#fff4a6',y:'#ffda32',o:'#ec861e',g:'#a4e733',w:'#fffaf3',c:'#b6dae2'};
+const foodByURL=new Map(),foodButtons=[];
+for(const food of foodTypes){
+ const canvas=layer(12,12),g=canvas.getContext('2d');
+ food.rows.forEach((r,y)=>[...r].forEach((ch,x)=>{
+  if(ch!=='.'){g.fillStyle=foodColors[ch];g.fillRect(x,y,1,1)}
+ }));
+ food.src=canvas.toDataURL();foodByURL.set(food.src,food);
+ const b=document.createElement('button');b.type='button';b.append(canvas,food.name);b.setAttribute('aria-pressed','false');
+ b.onclick=()=>editSkin(async i=>{
+  const image=await decodeArt(food.src);
+  return ()=>{
+   draftArt[i*2]={image,size:[135,120,95,108,100][i],angle:0};
+   artKind=0;artNote('Ammo changed. Same stats. Resize it or edit the pixels.')
+  }
+ });
+ $('foodTray').append(b);foodButtons.push(b)
+}
+// A temporary overlay for the current run. Saved and community art stays intact.
+const ammoKeys=['0','5','6','7'],ammoButtons=[],ammoSkins=[null];
+let ammoChoice=0;
+for(let j=0;j<ammoKeys.length;j++){
+ const food=foodTypes[j-1],icon=layer(12,12),g=icon.getContext('2d');
+ if(food){
+  g.drawImage(foodButtons[j-1].firstChild,0,0);
+  ammoSkins.push([135,120,95,110].map(size=>({image:icon,food,size,angle:0})))
+ }else{
+  for(const x of [1,7]){
+   g.fillStyle='#69e7fa';g.fillRect(x,3,4,6);g.fillRect(x+1,1,2,2);
+   g.fillStyle='#fff';g.fillRect(x+1,3,1,4);
+   g.fillStyle='#ffce56';g.fillRect(x,10,4,1)
+  }
+ }
+ const b=document.createElement('button'),key=document.createElement('kbd'),text=document.createElement('span');
+ key.textContent=ammoKeys[j];text.textContent=food?.name||'Default';
+ b.type='button';b.dataset.ammo=String(j);
+ b.setAttribute('aria-label',text.textContent+' ammo');
+ b.setAttribute('aria-keyshortcuts',ammoKeys[j]);
+ b.title=ammoKeys[j]+' · '+text.textContent+' · Q cycles ammo';
+ b.setAttribute('aria-pressed',String(j===0));b.append(key,icon,text);
+ b.onclick=()=>switchAmmo(j);$('ammoQuick').append(b);ammoButtons.push(b)
+}
+function chooseAmmo(j){
+ ammoChoice=j;
+ ammoButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===j)))
+}
+function switchAmmo(j){
+ if(state!=='live'||onAir||!ammoButtons[j]||ammoChoice===j)return;
+ // Ban and Nerf still suppress normal fire. The selection is ready when they end.
+ chooseAmmo(j)
+}
+function roundArt(i){return ammoChoice?ammoSkins[ammoChoice][i]:activeArt[2*i]}
+
+function foodOf(item){return item&&(item.food||foodByURL.get(item.image.src))}
+function foodImpact(x,y,art){
+ const food=foodOf(art);
+ if(!food||policy==='lite'||policy==='ban')return;
+ // No random calls here. Cosmetics must not affect attack patterns.
+ for(let j=0;j<5;j++){
+  const a=j*1.257+time,v=(j%2?36:69);
+  pieces.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v-25,t:.22+j*.025,
+   col:j%3===0?(food.slot===2?'#fffcdf':food.slot===1?'#ff9827':'#85411e'):food.color,r:2+j%3})
+ }
+}
+
 function skinTools(){
+ foodButtons.forEach((b,i)=>{
+  b.disabled=artBusy;
+  b.setAttribute('aria-pressed',String(foodOf(draftArt[artIndex*2])===foodTypes[i]))
+ });
  drawBlueprint($('exampleIcon'),artIndex);
  $('exampleLabel').textContent='Try '+blueprints[artIndex].name;
  for(const id of ['useExample','paintArt','skinIn','skinOut'])$(id).disabled=artBusy;
@@ -1954,7 +2414,7 @@ async function saveStudio(){
  let nextMod;
  try{
   draftNames.forEach((name,i)=>{if(name)shortText(name,8,weaponNames[i]+' name')});
-  if(activeMod)nextMod=checkedPack(withWeaponNames(activeMod,draftNames))
+  if(activeMod)nextMod=localPack(withWeaponNames(activeMod,draftNames))
  }catch(e){artNote(e.message,true);return}
  const temp=$('applyArt').textContent==='Use once';
  let personal=activeMod?personalNames:draftNames;
@@ -1973,7 +2433,7 @@ async function saveStudio(){
     const latestMod=JSON.parse(localStorage.getItem(modKey));
     if(!latestMod||!same(withWeaponNames(latestMod,defaultNames()),withWeaponNames(baseMod,defaultNames())))throw Error(conflict);
     const names=p=>weaponNames.map((_,i)=>p.weapons?.[i+1]?.name||'');
-    nextMod=checkedPack(withWeaponNames(latestMod,mergedSlots(names(baseMod),draftNames,names(latestMod))))
+    nextMod=localPack(withWeaponNames(latestMod,mergedSlots(names(baseMod),draftNames,names(latestMod))))
    }
    if(!images.some(Boolean)&&!personal.some(Boolean))localStorage.removeItem(artKey);
    else localStorage.setItem(artKey,JSON.stringify({images,names:personal}));
@@ -1993,6 +2453,7 @@ async function saveStudio(){
  }
  if(activeMod){activeMod=nextMod;modStored=modStored&&!temp}
  personalNames=personal.slice();
+ if(draftArt.some((a,i)=>i%2===0&&a?.image.src!==activeArt[i]?.image.src))chooseAmmo(0);
  activeArt=draftArt.slice();refreshIcons();refreshLabels();savingArt=false;closeStudio()
 };
 async function restoreArt(){
@@ -2018,18 +2479,18 @@ async function restoreArt(){
 restoreArt();
 
 const board=[
- {name:'Felix',role:'PR',move:'Press Blitz',hp:620,col:'#ff70b9',tip:'Spread shots shred orange press releases.',quotes:['Hate counts as engagement. Keep it up.','One star? Make it five times bigger.','Leave the mic on. OFF. I meant OFF.']},
- {name:'Vera',role:'Compute',move:'Double Lock',hp:660,col:'#57f6ff',tip:'Use the beam on both locks.',quotes:['Take a number. We sold the fast lane.','Easy! I still owe money on those.','Why am I in my own queue?']},
- {name:'Oscar',role:'Product',move:'Ricochet',hp:800,col:'#c3ff56',tip:'Green shots bounce. Dodge during bans.',quotes:['Your account expired. Your invoice lives on.','To cancel, please sign in.','How did you find that button?']},
- {name:'Viola',role:'Research',move:'Peer Review',hp:840,col:'#cc98ff',tip:'Wait for the purple shots to turn.',quotes:['A blind test. Cover my health bar.','Those last few hits were outliers.','Sorry. I used my score as the ceiling.']},
- {name:'Max',role:'Finance',move:'Double Billing',hp:970,col:'#ffc34e',tip:'The middle coin has a twin.',quotes:['Free trial. Card required to prove you exist.','One bullet. Two receipts.','Sorry, refunds are on cooldown.']},
- {name:'Ivy',role:'People',move:'Staff Survey',hp:1080,col:'#ff827e',tip:'Watch for the aimed shot after the crossfire.',quotes:['Anonymous survey. First, your employee ID.','Who fired that? DM me. In confidence.','Hide the column with the names!']},
- {name:'Nick',role:'Legal',move:'Fine Print',hp:1110,col:'#a4baff',tip:'Big shots split into three.',quotes:['No need to read. Scrolling counts.','By firing, you agree.','Strike that from the record!']},
- {name:'June',role:'Security',move:'Lockout',hp:1140,col:'#ff5575',tip:'You can only dodge during a ban.',quotes:['You can always appeal. Sign in first.','One more shot and I log your ID.','Wait! That was my admin account!']},
- {name:'Leo',role:'Data',move:'Collect All',hp:1310,col:'#63ffc3',tip:'Slip through the gap in the barrage.',quotes:['Just between us. Promise.','Us and the eight hundred bullets.','Delete that last bit, will you?']},
- {name:'Tess',role:'Sales',move:'The Bundle',hp:1460,col:'#ed9cff',tip:'Watch for a three-shot follow-up.',quotes:['That gun you bought? That was the trailer.','Any chance I could put our logo on it?','Sorry. Victory screens cost extra.']},
- {name:'Grant',role:'President',move:'Exclusivity',hp:1540,col:'#ffdb65',tip:'Dodge the red line or use Pulse.',quotes:['Of course you have a choice. I bought both.','That gap in the middle is yours. Enjoy.','Who put those bids side by side?']},
- {name:'Dally O.',role:'Founder',move:'Full Control',hp:1650,col:'#ff9261',tip:'Hit hard between policies.',quotes:['Call me Dally. Who said you could speak?','That gun runs on my API.','Give me the safety switch. Now.']}
+ {name:'Felix',role:'PR',move:'Press Blitz',hp:760,col:'#ff70b9',tip:'Spread shots shred orange press releases.',quotes:['Hate counts as engagement. Keep it up.','One star? Make it five times bigger.','Leave the mic on. OFF. I meant OFF.']},
+ {name:'Vera',role:'Compute',move:'Double Lock',hp:800,col:'#57f6ff',tip:'Use the beam on both locks.',quotes:['Take a number. We sold the fast lane.','Easy! I still owe money on those.','Why am I in my own queue?']},
+ {name:'Oscar',role:'Product',move:'Ricochet',hp:930,col:'#c3ff56',tip:'Green shots bounce. Dodge during bans.',quotes:['Your account expired. Your invoice lives on.','To cancel, please sign in.','How did you find that button?']},
+ {name:'Viola',role:'Research',move:'Peer Review',hp:985,col:'#cc98ff',tip:'Wait for the purple shots to turn.',quotes:['A blind test. Cover my health bar.','Those last few hits were outliers.','Sorry. I used my score as the ceiling.']},
+ {name:'Max',role:'Finance',move:'Double Billing',hp:1140,col:'#ffc34e',tip:'The middle coin has a twin.',quotes:['Free trial. Card required to prove you exist.','One bullet. Two receipts.','Sorry, refunds are on cooldown.']},
+ {name:'Ivy',role:'People',move:'Staff Survey',hp:1250,col:'#ff827e',tip:'Watch for the aimed shot after the crossfire.',quotes:['Anonymous survey. First, your employee ID.','Who fired that? DM me. In confidence.','Hide the column with the names!']},
+ {name:'Nick',role:'Legal',move:'Fine Print',hp:1280,col:'#a4baff',tip:'Big shots split into three.',quotes:['No need to read. Scrolling counts.','By firing, you agree.','Strike that from the record!']},
+ {name:'June',role:'Security',move:'Lockout',hp:1320,col:'#ff5575',tip:'You can only dodge during a ban.',quotes:['You can always appeal. Sign in first.','One more shot and I log your ID.','Wait! That was my admin account!']},
+ {name:'Leo',role:'Data',move:'Collect All',hp:1500,col:'#63ffc3',tip:'Slip through the gap in the barrage.',quotes:['Just between us. Promise.','Us and the eight hundred bullets.','Delete that last bit, will you?']},
+ {name:'Tess',role:'Sales',move:'The Bundle',hp:1750,col:'#ed9cff',tip:'Watch for a three-shot follow-up.',quotes:['That gun you bought? That was the trailer.','Any chance I could put our logo on it?','Sorry. Victory screens cost extra.']},
+ {name:'Grant',role:'President',move:'Exclusivity',hp:1820,col:'#ffdb65',tip:'Dodge the red line or use Pulse.',quotes:['Of course you have a choice. I bought both.','That gap in the middle is yours. Enjoy.','Who put those bids side by side?']},
+ {name:'Dally O.',role:'Founder',move:'Full Control',hp:2050,col:'#ff9261',tip:'Hit hard between policies.',quotes:['Call me Dally. Who said you could speak?','That gun runs on my API.','Give me the safety switch. Now.']}
 ];
 
 const counterHints=[
@@ -2075,7 +2536,7 @@ for(const canvas of document.querySelectorAll('#goldBomb canvas,#goldAward canva
  const old=c;c=canvas.getContext('2d');drawPile(42,53,1.12,true);c=old
 }
 function awardGold(){
- if(goldUnlocked||practice!==-1||phase!==lastBoss||activeMod||visiting)return;
+ if(variant||goldUnlocked||practice!==-1||phase!==lastBoss||activeMod||visiting)return;
  goldUnlocked=true;$('goldHint').hidden=false;
  let saved=true;
  try{localStorage.setItem(goldKey,'1')}catch{saved=false}
@@ -2107,15 +2568,22 @@ $('dunk').onclick=()=>launch();
 $('goldBomb').onclick=()=>launch(true);
 let splashText='';
 function land(){
- const before=boss.hp;goldSplash=goldFlying;goldFlying=false;
+ if(clientAction(1)){
+  variant.solved++;variant.freeze=4;stopPolicy();cancelVolley();nextPolicy=4.5;gap=7;spawn=4.5;counterClock=4.5
+ }
+ const before=boss.hp;if(goldFlying)goldUsed=true;goldSplash=goldFlying;goldFlying=false;
  for(let d of [...drones])damage(d,d.hp,d.x,0,true);
  damage(boss,goldSplash?520:260,boss.x,0,true);
+ if(before>boss.hp){
+  ledger.hits++;
+  if(policy==='cap'&&before>=3)ledger.capped++
+ }else if(policy==='filter')ledger.folded++;
  splashText=before===boss.hp?'Filtered':(goldSplash?'GOLD -':'SPLAT -')+Math.min(before,before-boss.hp);
  if(instant)fuel=500;
  if(goldSplash){
   burst(boss.x,boss.y,gold,56,248);tone(105,990,.45,.07,'triangle')
  }
- splat=2.4;shake=8;pulse=0;hurt=1.3;gap=1.3;spawn=Math.max(spawn,1.55);
+ splat=2.4;shake=8;pulse=0;hurt=1.3;gap=clientAction(1)?7:1.3;spawn=Math.max(spawn,1.55);
  for(let col of ['#ffbc5b','#9e4e29','#fff6b4'])burst(boss.x,boss.y-20,col,32,170);
  tone(270,32,.32,.14,'sawtooth');tone(625,140,.21,.1,'triangle');
  if(interruptForApology())return;
@@ -2213,11 +2681,17 @@ function stopPolicy(notify=false){
 function policyLength(id){
  const seconds=rules[id].seconds;
  if(activeMod?.duration?.[id]||activeMod?.bosses?.[phase+1]?.policies)return seconds;
- if(id==='ban'||id==='lite')return pacing[phase].lock??seconds;
- return seconds
+ return pacing[phase].control?.[id]??seconds
 }
 function beginPolicy(){
+ if(clientAction(0)&&variant.warningHits>=3){
+  variant.solved++;pending='';remaining=0;nextPolicy=pacing[phase].policyBreak;
+  say('Word limit reached. Please use eye contact.');return
+ }
+ if(blockRule(pending))return;
  policy=pending;pending='';remaining=policyLength(policy);
+ if(policy==='ban')ledger.bans++;
+ if(policy==='lite')ledger.nerfs++;
  savedWeapon=wp;folded=chargeTicks=forcedStep=0;banner=0;
  if(restricted()){
   shots=[];cd=0;
@@ -2239,7 +2713,8 @@ function tickPolicy(dt){
  if(!policy&&!pending){
   nextPolicy-=dt;
   if(nextPolicy>0)return;
-  const seq=rotations[phase];
+  const seq=policiesForStage();
+  if(variant)variant.warningHits=0;
   pending=seq[turn++%seq.length];remaining=leadTime;banner=0;
   tone(390,760,.19,.04);return
  }
@@ -2284,7 +2759,7 @@ function broadcast(part){
  $('talk').hidden=$('policyNotice').hidden=true;
  $('apologyCard').classList.toggle('backstage',part===2);
  $('micLabel').textContent=part===1?'CEO STATEMENT · LIVE':'PRIVATE LINE · MIC STILL ON';
- $('apologyLine').textContent=part===1?'I’m sorry. I should have listened to you.':goldUnlocked?'That tear from last time. Can we cut it in?':'Why are they still firing? I read every word.';
+ $('apologyLine').textContent=part===1?'I personally read every single appeal.':goldUnlocked?'Him again? Change “permanent” to “this week.”':'Where are the tickets? All I see is “Mark all as read.”';
  $('micNext').textContent=part===1?'Next ▸':'Resume ▸';
  $('micTime').style.width='100%';
  tone(part===1?760:300,part===1?980:105,.14,.045,'triangle')
@@ -2298,11 +2773,16 @@ function advanceAir(){
  if(onAir===1){broadcast(2);return}
  broadcast(0);$('hud').inert=false;banner=0;
  if(boss.hp<=0){clearDesk();return}
- counterClock=0;gap=Math.min(gap,.15);
+ if(clientAction(2)){
+  stopPolicy();nextPolicy=4.5;variant.reject=4;emp=0;
+  say('Pulse within 4s to reject!',4)
+ }
+ if(!variant?.freeze){counterClock=0;gap=Math.min(gap,.15)}
  hud()
 }
 $('micNext').onclick=advanceAir;
 function respondToHits(){
+ if(variant?.contract)return;
  if(policy||pending||policyGrace>0||splat>0)return;
  const info=board[phase];
  if(chatter<2&&boss.hp<=maxHp*.46&&banner<.45){
@@ -2327,8 +2807,10 @@ function policyHUD(){
  const def=rules[id];
  const line=board[phase].policyQuote||(phase===lastBoss?founderQuotes[id]||def.quote:phase===2&&id==='ban'?'Banned. Your barrel is still billable.':def.quote);
  const quote=board[phase].name+'  “'+line+'”';
- const label=pending?'Next':'Active';
- const hint=pending?'Cannot dodge or clear':def.hint;
+ const globalControl=['ban','lite','quota'].includes(id);
+ notice.dataset.control=globalControl?id:'';
+ const label=globalControl?(pending?'Map-wide soon':'Map-wide'):(pending?'Next':'Active');
+ const hint=pending?'Unavoidable'+(globalControl?' / '+policyLength(id).toFixed(1)+'s':''):def.hint;
  const ms=Math.ceil(remaining*10)/10;
  notice.classList.toggle('warn',!!pending);
  notice.classList.toggle('ban',id==='ban'&&!pending);
@@ -2336,6 +2818,37 @@ function policyHUD(){
  if($('policyQuote').textContent!==quote)$('policyQuote').textContent=quote;
  $('policyHint').textContent=label+' · '+def.name+' · '+hint+' · '+ms.toFixed(1)+'s'
 }
+// The whole arena is affected. The sweep is a timer, never a collision test.
+function drawControlField(){
+ const id=policy||pending;
+ if(id!=='quota'&&id!=='ban'&&id!=='lite')return;
+ const color=pending?'#ffdb58':id==='ban'?'#ff376e':id==='quota'?'#ff9339':'#b784ff';
+ const progress=clamp(1-remaining/(pending?leadTime:policyLength(id)),0,1);
+ c.save();
+ box(0,0,W,H,color+(pending?'0c':'15'));
+ const depth=portrait?16:22;
+ for(const right of [false,true]){
+  c.save();
+  if(right){c.translate(W,0);c.scale(-1,1)}
+  const edge=c.createLinearGradient(0,0,depth*2,0);edge.addColorStop(0,color+'65');edge.addColorStop(1,color+'00');
+  box(0,0,depth*2,H,edge);box(0,0,3,H,color);
+  for(let y=-20;y<H+20;y+=24){
+   const k=y+round((progress*(pending?48:96))%24);
+   line(3,k,8,k+5,color+'b3',2);line(3,k+5,8,k+10,color+'b3',2)
+  }
+  c.restore()
+ }
+ if(pending){
+  const y=progress*H;
+  box(0,y-10,W,10,color+'15');box(0,y,W,1,color+'80')
+ }else{
+  for(let y=0;y<H;y+=9)box(0,y,W,1,color+'0c');
+  const span=round(W*(1-progress)/2);
+  box(0,0,span,3,color);box(W-span,0,span,3,color)
+ }
+ c.restore()
+}
+
 function drawPolicy(){
  if(!policy)return;
  let x=round(player.x),y=round(player.y),col=policy==='ban'?pink:'#e6a5ff';
@@ -2366,6 +2879,9 @@ $('off').style.display='none';$('sound').onclick=()=>{unlock();sound=!sound;$('o
 function burst(x,y,col,n,speed=85){for(let i=0;i<n;i++){let a=rand()*6.283,v=rand()*speed;pieces.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,t:.13+rand()*.37,col:i%4===0?white:col,r:1+rand()*2.6})}}
 function say(t,d=2.2){$('talk').classList.toggle('hot',splat>0||t.includes('Last words'));$('talk').classList.toggle('notice',t.includes('Stage clear'));$('talk').textContent=t;banner=d}
 function show(s){
+ dragFinger=null;
+ $('dispatchLine').hidden=$('reportActions').hidden=s!=='won'&&s!=='lost';
+ $('duelStatus').hidden=true;
  $('pauseRide').hidden=s!=='paused';$('rideToast').hidden=true;
  if(s==='home')broadcast(0);
  $('apology').hidden=!onAir||s!=='live';
@@ -2373,19 +2889,289 @@ function show(s){
  $('goldAward').hidden=true;$('rankBtn').hidden=true;$('shareBtn').hidden=$('watchBtn').hidden=s!=='won'&&s!=='lost';
  $('syncStatus').hidden=true
 }
+// Alternate runs live in memory. The normal record, ticket and mod never travel with them.
+let variant=null;
+const benefits={
+ local:['Local copy','Keep firing through every Ban.','ban'],
+ route:['Failover','Bypass every Nerf.','lite'],
+ refund:['Unsubscribe','Gain 30 splat charge instead of every fee.','fee'],
+ legal:['Legal notice','Ignore damage caps. Heal one heart now.','cap'],
+ veto:['Skip update','Cancel the next two policies after specific exemptions.'],
+ copy:['Fork','Double every fourth regular hit.'],
+ backup:['Backup','Block the first hit in each remaining stage.'],
+ split:['Unbundle','Stop forced gun swaps. Add 40 charge now.','bundle'],
+ audit:['Audit','Each splat deals 90 extra damage.']
+};
+const variantTitle=()=>variant?.kind==='rogue'?'Rogue Rush':variant?.kind==='daily'?'Daily':'Client review';
+function enterVariant(kind,index=-1,options={}){
+ home();
+ duelRestore={pack:activeMod,stored:modStored,mode:difficulty,free:unlimited};
+ if(activeMod)installPack(null,false);
+ unlimited=false;
+ variant={kind,index,options};
+ if(options.mode!==undefined)setLevel(options.mode);
+ init(index)
+}
+function resetVariant(){
+ if(!variant)return;
+ const {kind,index,options}=variant;
+ variant={kind,index,options,perks:[],veto:0,combo:0,solved:0,shield:false,contract:null,used:false,survey:false,freeze:0,reject:0,warningHits:0};
+}
+function clearVariant(){
+ variant=null;
+ if($('draft').open)$('draft').close()
+}
+function owns(id){return variant?.perks.includes(id)}
+function blockRule(id){
+ if(!variant)return false;
+ let perk=variant.perks.find(k=>benefits[k][2]===id);
+ if(!perk&&variant.veto>0){variant.veto--;perk='veto'}
+ if(!perk)return false;
+ if(perk==='refund')fuel=Math.min(500,fuel+150);
+ pending='';remaining=0;nextPolicy=pacing[phase].policyBreak;policyGrace=1.8;
+ say(benefits[perk][0]+' · '+rules[id].name+' void'+(perk==='veto'?' ×'+variant.veto:''),1.8);
+ burst(player.x,player.y,ice,18);return true
+}
+function offerBenefits(){
+ const run=variant,keysLeft=Object.keys(benefits).filter(k=>!owns(k)&&!(phase>=5&&k==='refund')&&!(phase>=8&&k==='legal'));
+ if(!keysLeft.length){continueRush();return}
+ const picks=[];
+ while(keysLeft.length&&picks.length<3)picks.push(...keysLeft.splice(Math.floor(Math.random()*keysLeft.length),1));
+ const sheet=$('draft'),options=$('offers');
+ options.replaceChildren();keys.clear();state='draft';$('hud').inert=true;
+ $('draftStage').textContent=numberOf(phase)+' / 12';
+ $('owned').textContent=run.perks.length?run.perks.map(k=>benefits[k][0]).join(' · '):'Choose one for this run. The next stage starts immediately.';
+ for(const [i,key] of picks.entries()){
+  const btn=document.createElement('button'),head=document.createElement('strong'),detail=document.createElement('small');
+  head.textContent='0'+(i+1)+'   '+benefits[key][0];detail.textContent=benefits[key][1];btn.dataset.perk=key;btn.append(head,detail);
+  btn.onclick=()=>{
+   if(variant!==run||state!=='draft'||!sheet.open)return;
+   run.perks.push(key);
+   if(key==='legal')lives=Math.min(levels[difficulty].hearts,lives+1);
+   if(key==='split')fuel=Math.min(500,fuel+200);
+   if(key==='veto')run.veto=2;
+   continueRush()
+  };
+  options.append(btn)
+ }
+ sheet.showModal();sheet.scrollTop=0;options.firstChild.focus({preventScroll:true})
+}
+function continueRush(){
+ $('draft').close();keys.clear();show('live');stage(phase+1);hud()
+}
+$('draft').oncancel=e=>e.preventDefault();
+$('draftExit').onclick=()=>home();
+$('rogueStart').onclick=()=>{$('levelPick').close();enterVariant('rogue')};
+const clauses=[
+ ['Compaction','Shoot memo or +120 HP','The summary was too long.'],
+ ['Safety review','Swap guns or +90 HP','Refusal returned to sender.'],
+ ['Surge pricing','Swap guns or lose 40 charge','New gun. New customer discount.']
+];
+function tickContract(dt){
+ const run=variant;
+ if(run?.kind!=='rogue'||onAir||flight||transition||state!=='live')return;
+ if(!run.used&&boss.hp>0&&boss.hp<=maxHp*.7&&!drones.length&&!pending&&!policy){
+  run.used=true;
+  const type=phase%3;
+  run.contract={type,left:3.6,gun:wp,hp:60};
+  nextPolicy=Math.max(nextPolicy,5);
+  say(clauses[type][0]+' · '+clauses[type][1],3.6);policyGrace=4.8;
+ }
+ const q=run.contract;
+ if(!q)return;
+ q.left-=dt;
+ if(q.type&&wp!==q.gun)resolveContract(true);
+ else if(q.left<=0)resolveContract(false)
+}
+function resolveContract(ok){
+ const q=variant.contract;
+ variant.contract=null;
+ if(ok){
+  variant.solved++;score+=300;
+  if(q.type===1)boss.hp-=60;
+  if(q.type===2)fuel=Math.min(500,fuel+100);
+  say(clauses[q.type][2]+'  +300',1.65);burst(boss.x,boss.y+27,ice,16)
+ }else{
+  const points=q.type===0?120:90;
+  if(q.type===2)fuel=Math.max(0,fuel-200);else boss.hp=Math.min(maxHp,boss.hp+points);
+  say(q.type===2?'Same price. Smaller units.':'Damage record missing. +'+points+' HP',1.6)
+ }
+}
+function drawContract(){
+ const q=variant?.contract;
+ if(variant?.kind==='review'&&state==='live'&&!onAir){
+  const r=variant,txt=r.freeze>0?'Frozen '+r.freeze.toFixed(1):r.reject>0?'Pulse! '+r.reject.toFixed(1):clientAction(0)&&pending?'Mute '+Math.min(3,r.warningHits)+'/3':verdicts[r.options.action][0]+' ×'+r.solved;
+  const x=clamp(boss.x,64,W-64);box(x-65,boss.y+35,130,16,V);label(txt,x,boss.y+47,10,ice)
+ }
+ if(!q||state!=='live'||onAir)return;
+ const x=clamp(boss.x,57,W-57),y=boss.y+49;
+ box(x-55,y-14,110,24,V);box(x-53,y+6,106*q.left/3.6,3,gold);
+ label((q.type===0?'MEMO '+q.hp:'SWAP')+'  '+q.left.toFixed(1)+'s',x,y+1,11,white)
+}
+function variantHit(v,ultimate){
+ const r=variant;
+ if(!r)return v;
+ if(ultimate&&owns('audit'))v+=90;
+ if(!ultimate&&owns('copy')&&++r.combo%4===0)v*=2;
+ const q=r.contract;
+ if(q?.type===0){
+  const taken=Math.min(q.hp,v);q.hp-=taken;v-=taken;
+  if(q.hp<=0)resolveContract(true)
+ }else if(q?.type===1&&!ultimate)return 0;
+ return v
+}
+function variantFinish(win){
+ const r=variant;
+ if(!r)return;
+ const summary=r.perks.map(k=>benefits[k][0]).join(' / ');
+ const badge=variantTitle();
+ receiptData.kind=badge;
+ receiptData.perks=summary;
+ receiptData.title=badge+' · '+(win?'Cleared':'Denied');
+ receiptData.line='Counters '+r.solved+' · '+levels[difficulty].name;
+ receiptData.tail=summary;
+ $('dispatchTitle').textContent=receiptData.title;
+ $('dispatchText').textContent=receiptData.line+(summary?'\n'+summary:'');
+ $('endText').textContent=badge+' · '+numberOf(phase)+' / 12  ·  '+score+' pts';
+ $('shareBtn').hidden=true;
+ $('handleCase').hidden=r.kind!=='rogue'||r.solved<3;
+ if(!$('handleCase').hidden)$('handleCase').textContent='Rate our service ▸'
+}
+$('surveyVote').onclick=()=>{
+ const r=variant;if(!r||r.survey)return;
+ r.survey=true;const count=Number($('surveyStars').value);
+ const message=count===5?'Five stars! We withdrew your other four reviews.':'You gave '+count+' stars. We adjusted the maximum to '+count+'.';
+ receiptData.line=message;$('dispatchText').textContent=message;$('survey').close();$('handleCase').hidden=true
+};
+
+// Dated presets are local and immutable. Links carry a calendar date, never a player ID.
+const chinaDate=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
+function schedule(date){
+ if(!/^\d{4}-\d\d-\d\d$/.test(date))return null;
+ const stamp=Date.parse(date+'T00:00:00Z');
+ if(!Number.isFinite(stamp)||stamp<0||new Date(stamp).toISOString().slice(0,10)!==date)return null;
+ const day=stamp/86400000,deck=['filter','quota','ban','lite','fee','reverse','cap','delay','bundle','zone'];
+ const first=(day*3+Math.floor(day/11))%10,second=(first+1+Math.floor(day/5)%9)%10;
+ return {date,mode:(day+Math.floor(day/4))%3,index:(day*7+Math.floor(day/12))%12,seq:[deck[first],deck[second]]}
+}
+function policiesForStage(){return variant?.kind==='daily'?variant.options.seq:rotations[phase]}
+function openCalendar(date=chinaDate()){
+ const ticket=schedule(date);if(!ticket)return;
+ const {mode,index,seq}=ticket;
+ $('dayStamp').textContent=date+' · UTC+8';
+ $('dayBoss').textContent=numberOf(index)+' / '+originals.board[index].name+' · '+levels[mode].name;
+ $('dayRules').replaceChildren();
+ for(const id of seq){
+  const rule=originals.rules[id],p=document.createElement('p');
+  p.textContent=rule.name+' · '+(pacing[index].control?.[id]??rule.seconds)+'s — '+rule.hint;
+  $('dayRules').append(p)
+ }
+ $('dayLink').hidden=true;$('dayMessage').textContent=date===chinaDate()?'New at midnight UTC+8. Unlimited retries.':'Challenge for the shared date.';
+ $('runDay').onclick=()=>{$('calendar').close();enterVariant('daily',index,ticket)};
+ $('shareDay').onclick=async()=>{
+  const input=$('dayLink');input.value=deskURL+'#daily='+date;
+  try{await navigator.clipboard.writeText(input.value);$('dayMessage').textContent='Link copied with this date and these rules.'}
+  catch{input.hidden=false;input.focus();input.select();$('dayMessage').textContent='Copy the link below.'}
+ };
+ $('calendar').showModal();$('calendar').scrollTop=0
+}
+$('openDay').onclick=()=>{$('levelPick').close();openCalendar()};
+function inviteDay(){
+ if(state==='home'&&location.hash.startsWith('#daily=')&&!document.querySelector('dialog[open]'))openCalendar(location.hash.slice(7))
+}
+window.addEventListener('hashchange',inviteDay);
+const verdicts=[
+ ['Word limit','Land three hits during a warning to mute the policy.','Out of words. Dally writes “but” on a napkin.'],
+ ['Freeze profits','Each splat freezes new volleys and policies for four seconds. Live shots keep moving.','All revenue frozen. Dally asks for just his share to thaw.'],
+ ['Reject apology','After the apology, hit Pulse within four seconds to cancel a policy and deal 300 damage.','Apology declined. He attached an undated spare.']
+];
+const clientFlag='atheripoc-client-v1';
+function unlockReview(){
+ $('reviewStart').hidden=false;
+ try{localStorage.setItem(clientFlag,'1')}catch{}
+}
+try{if(localStorage.getItem(clientFlag)==='1')$('reviewStart').hidden=false}catch{}
+function reviewMenu(){
+ const choices=$('decisions');choices.replaceChildren();
+ for(const [i,[title,tip]] of verdicts.entries()){
+  const button=document.createElement('button'),b=document.createElement('b'),small=document.createElement('small');
+  b.textContent=title;small.textContent=tip;button.append(b,small);
+  button.onclick=()=>{$('reviewPanel').close();enterVariant('review',11,{action:i})};
+  choices.append(button)
+ }
+ $('reviewPanel').showModal();$('reviewPanel').scrollTop=0
+}
+$('reviewStart').onclick=()=>{$('levelPick').close();reviewMenu()};
+$('reviewNow').onclick=()=>{$('appealDesk').close();reviewMenu()};
+const clientAction=i=>variant?.kind==='review'&&variant.options.action===i;
+function reverseAction(dt){
+ const r=variant;
+ if(r?.kind!=='review')return;
+ if(r.freeze>0){
+  r.freeze=Math.max(0,r.freeze-dt);
+ }
+ if(r.reject>0){
+  r.reject=Math.max(0,r.reject-dt);
+  if(!r.reject)say('Timed out. We selected “satisfied” for you.')
+ }
+}
+function resolveSpecial(win){
+ const r=variant;
+ if(r?.kind==='daily'){
+  receiptData.line=r.options.date+' · '+r.options.seq.map(id=>rules[id].name).join(' → ');
+  $('dispatchText').textContent=receiptData.line;
+  $('handleCase').textContent='Share this daily ▸';$('handleCase').hidden=false
+ }else if(r?.kind==='review'){
+  const pick=verdicts[r.options.action];
+  const line=win&&r.solved?pick[2]:win?'He left before your ruling took effect.':pick[1];
+  receiptData.line=line;receiptData.title=pick[0];
+  $('dispatchTitle').textContent=pick[0]+' ×'+r.solved;$('dispatchText').textContent=line;
+  $('handleCase').textContent='Change ruling ▸';$('handleCase').hidden=false
+ }
+}
+function openCase(){
+ if(variant?.kind==='daily')return openCalendar(variant.options.date);
+ if(variant?.kind==='review')return reviewMenu();
+ $(variant?.kind==='rogue'?'survey':'appealDesk').showModal()
+}
+// The spotlight endpoint always checks live approval state; it never uses stale list previews.
+async function spotlight(){
+ shelfAction++;
+ const id=++requestNo,el=$('entries');
+ el.replaceChildren();$('refreshHall').disabled=false;
+ note('A daily rotation of approved work.');
+ let picks={};
+ if(network&&Date.now()>=blockedUntil)try{picks=await api('featured')}catch{}
+ if(!arena.open||id!==requestNo)return;
+ $('hall').scrollTop=0;
+ const day=Math.floor((Date.now()+28800000)/86400000);
+ const heading=document.createElement('h3');heading.textContent=picks.card?'Featured challenge':'Starter challenge';
+ el.append(heading,entryCard(picks.card||seeds[day%seeds.length]));
+ const weapons=document.createElement('div');weapons.id='spotGun';el.append(weapons);
+ shelfGroup('spotGun',picks.weapon?'Featured weapon':'Starter weapon',[picks.weapon||foodKits[day%foodKits.length]],picks.weapon?'public':'stock');
+ if(!picks.card&&!picks.weapon)note('No live picks available. Try the built-in collection.')
+}
+$('featured').onclick=spotlight;
+
+let ledger;
 function init(which=-1){
+ resetVariant();
+ ledger={bans:0,nerfs:0,hits:0,capped:0,folded:0};
+ receiptData=null;
+ $('playHint').hidden=!(which<0&&matchMedia('(pointer:coarse)').matches);
+ chooseAmmo(0);
  stopPolicy();
- goldLeft=goldUnlocked&&which===-1&&!activeMod&&!visiting;
+ goldLeft=!variant&&goldUnlocked&&which===-1&&!activeMod&&!visiting;
  practice=which;transition=0;grazes=grazeGlow=grazeStreak=grace=0;resetFilm();
  unlock();show('live');time=0;player={x:W/2,y:H*(portrait?.815:.835)};goal=player.x;boss={x:W/2,y:portrait?H*.337:128,hp:maxHp,hit:0};
  instant=which>=0&&unlimited&&!visiting;fuel=instant?500:0;dunks=0;chatter=0;score=0;lives=levels[difficulty].hearts;hurt=1;emp=0;shake=flash=killClock=0;pulse=1;
- drones=[];shots=[];foes=[];pieces=[];arm(visiting?.startGun??0);stage(practice<0?0:practice);hud()
+ drones=[];shots=[];foes=[];pieces=[];arm(visiting?.startGun??0);stage(practice<0?0:practice);hud();beginTicket()
 }
 // One ramp across all three modes. Only ordinary projectiles use the speed multiplier.
 const pacing=board.map((_,i)=>({
  // The slow opening fans and dense finale need different travel times.
  patternSpeed:[.85,.85,.93,1,1,1.07,1,1,.94,1.04,1.09,.90][i],
- lock:({3:1.7,4:1.8,8:1.9,12:1.2})[i+1],
+ control:({2:{quota:3.6},3:{ban:2.1},4:{lite:3.6},8:{ban:2.3},12:{ban:3,lite:5,quota:5,zone:3.6,reverse:3.1}})[i+1],
  opening:1.45-.04*i,
  interval:1.55-.048*i,
  speed:1+.008*i,
@@ -2395,6 +3181,7 @@ const pacing=board.map((_,i)=>({
  warning:1.08-.02*i
 }));
 function stage(i){
+ if(variant){variant.used=false;variant.contract=null;variant.shield=owns('backup')}
  shotAt=-1;
  aired=false;broadcast(0);volley=null;counterIndex=counterClock=0;
  stopPolicy();grazeGlow=grazeStreak=grace=0;nextPolicy=pacing[i].firstPolicy;turn=0;policyGrace=0;hitReply=false;
@@ -2415,24 +3202,22 @@ function clearDesk(){
  tone(155,30,.48,.09,'sawtooth');score+=500;
  if(practice<0&&phase<lastBoss){
   transition=1.85;
-  if(splat>0||activeMod?.bosses?.[phase+1]?.defeat)say('Last words · '+lastWords[phase],transition);
+  const ticketUpdates={2:'Ticket forwarded to the person you reported.',5:'Anonymous appeal copied to your manager.',8:'Used for training. Still unread.'};
+  if(!activeMod&&ticketUpdates[phase])say(ticketUpdates[phase],transition);
+  else if(splat>0||activeMod?.bosses?.[phase+1]?.defeat)say('Last words · '+lastWords[phase],transition);
   else say('Stage clear · '+headlines[phase],transition)
  }else{show('dying');score+=lives*500;say('Last words · '+lastWords[phase],1.8)}
  hud();modEvent('clear');
 }
 
 function finish(win){
- if(practice<0&&!activeMod){best=Math.max(best,score);saveRecord(bestKey(),best)}
+ if(!variant&&practice<0&&!activeMod){best=Math.max(best,score);saveRecord(bestKey(),best)}
  captureFrame(true);show(win?'won':'lost');modEvent('finish');
  $('result').textContent=win?(practice<0?'Board wiped!':'Boss down!'):'Signal lost';
  let status=visiting?'Remix · '+board[phase].name+' · Score '+score:activeMod?'Mod · '+activeMod.title+' · Score '+score:practice<0?'Score '+score+' · Best '+best:'Duel · '+board[phase].name+' · Score '+score;
  $('endText').textContent=(win?(practice<0?'All twelve are offline. '+board[lastBoss].name+' files an appeal.\n“Please sign in first.”':board[phase].name+'  “'+lastWords[phase]+'”'):'Stage '+numberOf(phase)+' · '+board[phase].move+'\n'+board[phase].tip)+'\n'+status+'\n'+levels[difficulty].name+' · Grazes '+grazes+' · 💩 '+dunks+'';
- if(win&&aired){
-  const text=$('endText').textContent.split('\n').slice(-2);
-  $('endText').textContent=['He knew he was dying.','What he’d done wrong was still under review.',...text].join('\n')
- }
  if(win)awardGold();
- settle(win);
+ settle(win);closeTicket(win);variantFinish(win);resolveSpecial(win);
  $('again').textContent=practice<0?'Play again':'Retry';tone(win?220:330,win?1320:45,.65,.08)
 }
 function pause(){
@@ -2440,7 +3225,8 @@ function pause(){
   show('paused');$('result').textContent='Paused';
   const id=policy||pending;
   const status=id?rules[id].name+'  ·  '+rules[id].hint:'Dodge the bullets. Wait out the policies.';
-  $('endText').textContent=status+'\n'+(instant?'Infinite splats · Press E or tap 💩.':'Move to aim. Tap a gun or press 1–4.\nSpread breaks orange shots. Beam melts locks.\nSpace clears bullets. E splats at 100.')+'\nBanned? Dodge. Nerfed? Peashooter only.\nPulse cannot clear a policy.';
+  $('endText').textContent=status+'\n'+(instant?'Infinite splats · Press E or tap 💩.':'Move to aim. 1–4 guns. Q cycles ammo.\nSpread breaks orange shots. Beam melts locks.\nSpace clears bullets. E splats at 100.')+'\nBanned? Dodge. Nerfed? Peashooter only.\nPulse cannot clear a policy.';
+  if(variant)$('endText').textContent+='\n'+variantTitle()+' · '+variant.perks.map(k=>benefits[k][0]+(k==='veto'?' ×'+variant.veto:'')).join(' / ');
   $('again').textContent='Resume'
  }
  else if(state==='paused'){show('live')}
@@ -2449,6 +3235,10 @@ function useEMP(){
  if(onAir)return;
  if(state!=='live'||transition>0||flight>0)return;
  if(restricted()||emp>0)return;
+ if(clientAction(2)&&variant.reject>0){
+  variant.solved++;variant.reject=0;boss.hp=Math.max(0,boss.hp-300);stopPolicy();nextPolicy=5;
+  say('Expired apology. −300 HP.')
+ }
  for(const p of foes)burst(p.x,p.y,ice,4);foes=[];laser=0;cancelVolley();spawn=Math.max(spawn,1.2);gap=Math.max(gap,.85);emp=8;pulse=0;shake=3;hurt=Math.max(hurt,.8);tone(930,46,.55,.1,'sawtooth');for(let d of [...drones])damage(d,55,d.x,0);hud()
 }
 function target(x){return drones.length?drones.reduce((a,b)=>Math.abs(a.x-x)<Math.abs(b.x-x)?a:b):boss}
@@ -2460,7 +3250,7 @@ function fire(){
   tone(185,120,.08,.015);return
  }
  let w=weapons[wp];cd+=policy==='quota' ? .7 : w.rate;
- function bullet(x,vx,vy){shots.push({x:player.x+x,y:player.y-10,dx:vx,dy:vy,i:wp})}
+ function bullet(x,vx,vy){shots.push({x:player.x+x,y:player.y-10,dx:vx,dy:vy,i:wp,skin:roundArt(wp)})}
  if(wp===0){bullet(-8,0,-440);bullet(8,0,-440);tone(780,230,.08,.018)}
  if(wp===1){for(let i=-3;i<=3;i++)bullet(i*1.8,i*30,-360);tone(135,33,.23,.08,'sawtooth');shake=1.5}
  if(wp===3){bullet(-11,-52,-204);bullet(11,52,-204);tone(235,83,.24,.04,'sawtooth')}
@@ -2469,8 +3259,10 @@ function fire(){
 function rayHit(){
  return drones.find(d=>Math.abs(d.x-player.x)<18)||(!drones.length&&Math.abs(boss.x-player.x)<49?boss:null)
 }
-function damage(t,v,x,i=wp,ultimate=false){
+function damage(t,v,x,i=wp,ultimate=false,skin=roundArt(i)){
  if(t.hp<=0||policy==='ban')return;
+ if(clientAction(0)&&pending)variant.warningHits++;
+ if(t===boss&&variant){v=variantHit(v,ultimate);if(!v)return}
  if(i===2&&t!==boss)v*=2;
  if(policy==='filter'&&++folded%2===0){burst(x,t.y+28,'#c77fc2',4);return}
  if(policy==='cap')v=Math.min(v,3);
@@ -2481,11 +3273,14 @@ function damage(t,v,x,i=wp,ultimate=false){
   const prev=fuel;if(policy!=='fee')fuel=Math.min(500,fuel+Math.min(t.hp,v));
   if(prev<500&&fuel===500){tone(530,1320,.28,.06);burst(player.x,player.y,gold,12)}
  }
+ if(!ultimate)foodImpact(x,t.y+(t===boss?39:10),skin);
  score+=Math.min(t.hp,v)*2;t.hp-=v;t.hit=.044;burst(x,t.y+(t===boss?39:10),weapons[i].color,3,59);
  if(t!==boss&&t.hp<=0){burst(t.x,t.y,ice,28);score+=400;tone(170,33,.18,.08);drones=drones.filter(e=>e.hp>0);if(!drones.length)say('Shields down. Fire!',1.6)}
 }
 function hurtMe(){
- if(hurt>0||state!=='live')return;grazeStreak=grazeGlow=0;hurt=1.55;lives--;shake=6;flash=.18;tone(155,25,.33,.12,'sawtooth');burst(player.x,player.y,pink,27)
+ if(hurt>0||state!=='live')return;
+ if(variant?.shield){variant.shield=false;hurt=1.5;say('Backup blocked a hit',1.15);return}
+ grazeStreak=grazeGlow=0;hurt=1.95;lives--;shake=6;flash=.18;tone(155,25,.33,.12,'sawtooth');burst(player.x,player.y,pink,27)
  if(lives<=0)finish(false)
 }
 function attack(x,y,a,v,r=4){foes.push({x,y,dx:Math.sin(a)*v,dy:Math.cos(a)*v,r})}
@@ -2511,7 +3306,7 @@ function tickCounter(dt){
   if(spawn<=0&&laserEnabled())return;
   const wall=phase>=4&&(phase+counterIndex)%2===0;
   const x=player.x,side=x<W/2?1:-1;
-  const seq=rotations[phase];
+  const seq=policiesForStage();
   const upcoming=policy||pending||(nextPolicy<.8?seq[turn%seq.length]:'');
   const edge=upcoming==='zone'?W*.25:19;
   const half=wall?34-4*difficulty-(phase>=10?4:0):31;
@@ -2565,6 +3360,7 @@ function drawCounter(){
  }
 }
 function hud(){
+ teachControls();
  powerHUD();
  $('fill').classList.toggle('rage',furious());
  let p=Math.max(0,boss.hp/maxHp*100);$('fill').style.width=p+'%';$('percent').textContent=Math.ceil(p)+'%';const heading=(practice<0?numberOf(phase)+'/'+board.length:visiting?'Remix':'Duel');
@@ -2578,7 +3374,7 @@ function hud(){
 
 function update(dt){
  clockT+=dt;
- if(state==='home')return;
+ if(state==='home'||state==='draft')return;
  if(onAir){
   airTime-=dt;
   $('micTime').style.width=Math.max(0,airTime/(onAir===1?2.6:3)*100)+'%';
@@ -2586,12 +3382,15 @@ function update(dt){
   return
  }
  for(let p of pieces){p.t-=dt;p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy+=100*dt}pieces=pieces.filter(p=>p.t>0);
- if(!transition&&state==='live')tickPolicy(dt);
+ if(!transition&&state==='live'){reverseAction(dt);tickContract(dt);tickPolicy(dt)}
  if(flight>0){flight=Math.max(0,flight-dt);if(!flight)land();else hud();return}
  splat=Math.max(0,splat-dt);
  if(transition>0){
   transition=Math.max(0,transition-dt);shake=Math.max(0,shake-16*dt);
-  if(transition===0){stage(phase+1);hud()}
+  if(transition===0){
+   if(variant?.kind==='rogue'&&[2,5,8].includes(phase))offerBenefits();
+   else{stage(phase+1);hud()}
+  }
   return
  }
  if(state==='dying'){
@@ -2614,8 +3413,8 @@ function update(dt){
   }
   p.x+=p.dx*dt;p.y+=p.dy*dt;
   let d=drones.find(d=>(d.x-p.x)**2+(d.y-p.y)**2<18**2);
-  if(d){damage(d,p.lite?1:weapons[p.i].d,p.x,p.i);p.dead=1}
-  else if(!drones.length&&Math.abs(p.x-boss.x)<48&&Math.abs(p.y-boss.y)<49){damage(boss,p.lite?1:weapons[p.i].d,p.x,p.i);p.dead=1}
+  if(d){damage(d,p.lite?1:weapons[p.i].d,p.x,p.i,false,p.skin);p.dead=1}
+  else if(!drones.length&&Math.abs(p.x-boss.x)<48&&Math.abs(p.y-boss.y)<49){damage(boss,p.lite?1:weapons[p.i].d,p.x,p.i,false,p.skin);p.dead=1}
   else if(drones.length&&Math.hypot(p.x-boss.x,p.y-boss.y)<54&&p.i!==3){burst(p.x,p.y,ice,2,42);p.dead=1}
  }
  shots=shots.filter(p=>!p.dead&&p.y>0&&p.y<H&&p.x>-10&&p.x<W+10);
@@ -2623,7 +3422,9 @@ function update(dt){
  if(boss.hp<=0){clearDesk();return}
  respondToHits();
  tickCounter(dt);
- gap-=dt*(lastStand()?1.55:furious()?1.16+phase*.012:1);spawn-=dt;
+ // Only postpone new attacks. Never stretch a telegraph or change bullets already in flight.
+ const attackTime=dt*((restricted()||policy==='quota') ? 0.42 : 1);
+ gap-=attackTime*(lastStand()?1.55:furious()?1.16+phase*.012:1);spawn-=attackTime;
  if(gap<=0){
   let v=portrait?93:82,ang=Math.atan2(player.x-boss.x,player.y-boss.y);
   if(drones.length){
@@ -2729,6 +3530,7 @@ function draw(){
  let title=state==='home',t=clockT;
  c=ctx;c.save();if(state==='dying')shake=Math.max(0,5*(1-killClock));if(!title&&shake>0&&state!=='paused')c.translate(round((rand()-.5)*shake),round((rand()-.5)*shake));
  c.drawImage(bg,0,0);
+ if(!title)drawControlField();
  for(let i=0;i<68;i++){
   let x=(i*i*93.7+.5*W)%W,y=(i*53-t*(6+i%20)+H*2000)%H;
   box(x,y,i%3?1:2,2,i%4?'#dd92e1aa':'#ffe564')
@@ -2768,7 +3570,7 @@ function draw(){
  }
  if(wp===2&&!flight&&!restricted()&&(policy!=='quota'||lastRay>0)&&state!=='dying'&&!transition){
   let x=player.x,q=rayHit(),y=q?q.y+(q===boss?39:12):drones.length&&Math.abs(x-boss.x)<54?boss.y+36:0;
-  paintBeam(x,y,player.y,activeArt[4],time)
+  paintBeam(x,y,player.y,roundArt(2),time)
  }
  for(let p of shots)paintShot(p,activeArt);
  for(let p of pieces){c.globalAlpha=Math.min(1,p.t*5);box(p.x,p.y,p.r,p.r,p.col)}c.globalAlpha=1;
@@ -2790,10 +3592,10 @@ function draw(){
   box(x-43,y-11,86,15,'#10132be0');label('Near ×'+Math.min(5,grazeStreak)+' +'+50*Math.min(5,grazeStreak),x,y,10,ice)
  }
  if(pulse<.8){ring(player.x,player.y,pulse*680,ice,3);ring(player.x,player.y,pulse*620,white)}
- drawPower();
+ drawPower();drawContract();
  if(flash>0)box(0,0,W,H,'#ff264f30');c.restore()
 }
-function home(){volley=null;stopPolicy();show('home');restoreVisit();clockT=0;transition=0;practice=-1}
+function home(){clearVariant();volley=null;stopPolicy();show('home');restoreVisit();restoreDuel();clockT=0;transition=0;practice=-1}
 function guide(open){
  $('guide').hidden=!open;$('controls').inert=open;$('home').inert=open;
  if(open){$('guide').scrollTop=0;$('board').firstElementChild.focus({preventScroll:true})}else $('file').focus({preventScroll:true})
@@ -2913,7 +3715,7 @@ function materialize(pack){
 }
 function installPack(pack,persist=true){
  if(state!=='home'||!$('guide').hidden||studio.open)throw Error('Return to the main menu first.');
- const checked=pack===null?null:checkedPack(pack),data=materialize(checked);
+ const checked=pack===null?null:localPack(pack),data=materialize(checked);
  if(persist){
   try{
    if(!same(JSON.parse(localStorage.getItem(modKey)),baseMod))throw Error(conflict);
@@ -2922,7 +3724,7 @@ function installPack(pack,persist=true){
   }
   catch(err){if(err.message===conflict)throw err;throw Error('Cannot save. Export first or use once.')}
  }
- activeMod=checked;modStored=!!checked&&persist;refreshLabels();
+ activeMod=checked;trimPortraitCache();modStored=!!checked&&persist;refreshLabels();
  board.splice(0,board.length,...data.board);
  rotations.splice(0,rotations.length,...data.rotations);
  lastWords.splice(0,lastWords.length,...data.lastWords);
@@ -2934,7 +3736,7 @@ function installPack(pack,persist=true){
  $('recordLabel').textContent=checked?'Mod · Unranked':'High score';
  $('record').textContent=checked?checked.title:String(best).padStart(6,'0');
  $('record').title=checked?.title||'';if(!checked)bestUI();
- modEvent('mod');return checked?copyData(checked):null
+ modEvent('mod');return checked?copyData(publicPack(checked)):null
 }
 function modState(){
  const inGame=state!=='home';
@@ -2951,7 +3753,7 @@ function modEvent(type){
 function outsideEditor(){if(workshop.open)throw Error('Close Mod Lab first.')}
 window.Atheripoc=Object.freeze({
  version:1, snapshot:modState, defaults:()=>copyData(originals),
- current:()=>activeMod?copyData(activeMod):null,example:()=>copyData(demoPack),weaponExample,
+ current:()=>activeMod?copyData(publicPack(activeMod)):null,example:()=>copyData(demoPack),weaponExample,
  validate:checkedPack,
  apply(pack,{persist=true}={}){outsideEditor();return installPack(checkedPack(pack),persist)},
  reset({persist=true}={}){outsideEditor();installPack(null,persist)},
@@ -2962,11 +3764,203 @@ window.Atheripoc=Object.freeze({
  }
 });
 
+const faceText={"choose": "Add portrait", "replace": "Replace", "local": "Local only. Apply to save.", "bad": "Choose a readable, visible, still PNG, JPG or WebP.", "dim": "Max 8192 px per side and 24 megapixels.", "size": "Max file size is 8 MB.", "loading": "Processing locally…", "empty": "Nothing visible. Reposition the image."};
+// Portraits only travel between this browser's saved mod and its local draft.
+const portraitCache=new Map(),faceEditor=$('faceEditor'),faceCanvas=$('faceCanvas');
+const faceHelp=$('faceHelp').textContent;
+let crop=null;
+function publicPack(pack){
+ if(!pack?.portraits)return pack;
+ const {portraits,...config}=pack;
+ return config
+}
+function localPack(pack){
+ const result=checkedPack(publicPack(pack));
+ if(!pack?.portraits)return result;
+ record(pack.portraits,oneBased(12),'portraits');
+ for(const src of Object.values(pack.portraits)){
+  if(typeof src!=='string'||src.length>82000||!/^data:image\/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(src))throw Error(faceHelp);
+  const bytes=Uint8Array.from(atob(src.slice(src.indexOf(',')+1)),x=>x.charCodeAt(0));
+  const [w,h]=portraitSize(bytes);
+  if(w!==h||w<64||w>256)throw Error(faceHelp)
+ }
+ result.portraits={...pack.portraits};return result
+}
+function trimPortraitCache(){
+ const keep=new Set([activeMod,draftMod].flatMap(m=>Object.values(m?.portraits||{})));
+ for(const key of portraitCache.keys())if(!keep.has(key))portraitCache.delete(key)
+}
+function portraitImage(pack,id){
+ const src=pack?.portraits?.[id+1];if(!src)return null;
+ let im=portraitCache.get(src);
+ if(!im){
+  im=new Image();portraitCache.set(src,im);
+  im.onload=()=>{
+   if(activeMod?.portraits?.[id+1]===src)renderGuide();
+   if(workshop.open&&editIndex===id&&draftMod?.portraits?.[id+1]===src)drawDraftPortrait()
+  };
+  im.onerror=()=>{if(workshop.open&&draftMod?.portraits?.[editIndex+1]===src)faceNote(faceText.bad,true)};
+  im.src=src
+ }
+ return im.complete&&im.naturalWidth?im:null
+}
+function framedPortrait(g,image,color,dead=false){
+ g.save();
+ g.beginPath();
+ for(const [x,y] of [[-44,-65],[44,-65],[63,-46],[63,40],[38,65],[-38,65],[-63,40],[-63,-46]])g.lineTo(x,y);
+ g.closePath();g.lineJoin='round';g.lineWidth=12;g.strokeStyle='#100c30';g.stroke();
+ g.lineWidth=6;g.strokeStyle=color;g.stroke();g.clip();g.fillStyle='#1a143a';g.fillRect(-64,-66,128,132);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ if(dead)g.globalAlpha*=.68;
+ g.drawImage(image,-63,-63,126,126);
+ g.restore()
+}
+// Inspect dimensions before decoding the original file. Reject animated formats.
+function portraitSize(a){
+ const v=new DataView(a.buffer,a.byteOffset,a.byteLength);
+ const text=(pos,len=4)=>String.fromCharCode(...a.subarray(pos,pos+len));
+ const word=i=>v.getUint16(i,true),le3=i=>word(i)+a[i+2]*65536;
+ if(text(0,8)==='\x89PNG\r\n\x1a\n'&&text(12)==='IHDR'){
+  for(let p=8;p+12<=a.length;p+=12+v.getUint32(p)){
+   if(text(p+4)==='acTL')return [];
+   if(text(p+4)==='IDAT')break
+  }
+  return [v.getUint32(16),v.getUint32(20),'image/png']
+ }
+ if(text(0)==='RIFF'&&text(8)==='WEBP'){
+  let w,h;
+  switch(text(12)){
+   case 'VP8 ':w=word(26)&16383;h=word(28)&16383;break;
+   case 'VP8L':w=(word(21)&16383)+1;h=((word(22)>>6)+(a[24]&15)*1024)+1;break;
+   case 'VP8X':if(a[20]&2)return [];w=1+le3(24);h=1+le3(27);break
+  }
+  return [w,h,'image/webp']
+ }
+ if(a[0]===255&&a[1]===216){
+  for(let p=2;p+8<a.length;){
+   if(a[p++]!==255)break;
+   while(a[p]===255)p++;
+   const marker=a[p++],size=v.getUint16(p);
+   if(size<2||marker===218||marker===217)break;
+   if([192,193,194].includes(marker))return [v.getUint16(p+5),v.getUint16(p+3),'image/jpeg'];
+   p+=size
+  }
+ }
+ return []
+}
+function faceNote(text,error=false){
+ $('faceHelp').textContent=text;$('faceHelp').classList.toggle('error',error)
+}
+function drawDraftPortrait(){
+ const cv=$('modPortrait'),old=c,id=editIndex,col=draftMod.bosses?.[id+1]?.color||originals.board[id].col;
+ c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.save();c.translate(100,90);
+ try{portraitArt(id,.3,false,false,col,portraitImage(draftMod,id))}finally{c.restore();c=old}
+ const src=draftMod.portraits?.[id+1];
+ $('faceReset').disabled=!src;
+ $('facePick').textContent=src?faceText.replace:faceText.choose;
+ faceNote(src?fileSize(bytesOf(src))+' · '+faceText.local:faceHelp)
+}
+function setPortrait(src){
+ const id=editIndex+1;
+ if(src)(draftMod.portraits??={})[id]=src;
+ else if(draftMod.portraits){
+  delete draftMod.portraits[id];
+  if(!Object.keys(draftMod.portraits).length)delete draftMod.portraits
+ }
+ trimPortraitCache();drawDraftPortrait();
+ $('modLevel').options[editIndex].textContent=stageLabel(editIndex,$('modName').value)
+}
+function stageLabel(i,name){return numberOf(i)+'  '+name+(draftMod.portraits?.[i+1]?'  ◆':'')}
+function drawCrop(){
+ if(!crop)return;
+ const {image,work}=crop,zoom=+$('faceZoom').value/100;
+ const scale=256/Math.min(image.width,image.height)*zoom;
+ const w=image.width*scale,h=image.height*scale;
+ crop.x=clamp(crop.x,-Math.abs(w-256)/2,Math.abs(w-256)/2);
+ crop.y=clamp(crop.y,-Math.abs(h-256)/2,Math.abs(h-256)/2);
+ const out=work.getContext('2d');out.clearRect(0,0,256,256);
+ out.imageSmoothingQuality='high';out.drawImage(image,(256-w)/2+crop.x,(256-h)/2+crop.y,w,h);
+ const g=faceCanvas.getContext('2d');
+ g.clearRect(0,0,320,320);g.save();g.translate(160,160);g.scale(2.15,2.15);
+ framedPortrait(g,work,crop.col);g.restore();
+ $('facePercent').textContent=$('faceZoom').value+'%'
+}
+async function selectPortrait(file){
+ if(!file||!workshop.open||faceEditor.open)return;
+ if(file.size>8388608)return faceNote(faceText.size,true);
+ const ticket=++fileGeneration,id=editIndex,live=()=>ticket===fileGeneration&&workshop.open&&id===editIndex;
+ importing(true);faceNote(faceText.loading);
+ let url;
+ try{
+  const [w,h,type]=portraitSize(new Uint8Array(await file.arrayBuffer()));
+  if(!live())return;
+  if(!type||!w||!h||file.type&&file.type!==type)throw Error();
+  if(w*h>24000000||Math.max(w,h)>8192)return faceNote(faceText.dim,true);
+  url=URL.createObjectURL(file);
+  const original=await decodeArt(url);
+  if(!live())return;
+  const [x,y,sw,sh]=subjectBox(original);
+  const scale=Math.min(1,1600/Math.max(sw,sh)),image=layer(Math.max(1,round(sw*scale)),Math.max(1,round(sh*scale)));
+  const g=image.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(original,x,y,sw,sh,0,0,image.width,image.height);
+  crop={image,work:layer(256,256),x:0,y:0,id,ticket,col:draftMod.bosses?.[id+1]?.color||originals.board[id].col};
+  $('faceName').textContent=numberOf(id)+'  '+$('modName').value;
+  $('faceError').textContent='';$('faceZoom').value=100;
+  drawDraftPortrait();drawCrop();faceEditor.showModal();faceEditor.scrollTop=0
+ }catch(e){if(live())faceNote(faceText.bad,true)}
+ finally{if(url)URL.revokeObjectURL(url);if(live())importing(false)}
+}
+$('facePick').onclick=()=>$('faceFile').click();
+$('faceFile').onchange=e=>{const file=e.target.files[0];e.target.value='';selectPortrait(file)};
+$('faceReset').onclick=()=>setPortrait(null);
+$('faceZoom').oninput=drawCrop;
+$('faceCenter').onclick=()=>{crop.x=crop.y=0;$('faceZoom').value=100;drawCrop()};
+faceCanvas.onpointerdown=e=>{
+ if(!crop||!e.isPrimary)return;
+ faceCanvas.setPointerCapture(e.pointerId);crop.drag={x:e.clientX,y:e.clientY}
+};
+faceCanvas.onpointermove=e=>{
+ if(!crop?.drag||!faceCanvas.hasPointerCapture(e.pointerId))return;
+ const scale=256*320/(126*2.15*faceCanvas.clientWidth);
+ crop.x+=(e.clientX-crop.drag.x)*scale;crop.y+=(e.clientY-crop.drag.y)*scale;
+ crop.drag={x:e.clientX,y:e.clientY};drawCrop()
+};
+faceCanvas.onlostpointercapture=()=>{if(crop)crop.drag=null};
+faceCanvas.onkeydown=e=>{
+ const step={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];
+ if(!crop||!step)return;
+ e.preventDefault();crop.x+=step[0];crop.y+=step[1];drawCrop()
+};
+function dismissPortrait(){
+ crop=null;faceEditor.close();faceCanvas.getContext('2d').clearRect(0,0,320,320)
+}
+faceEditor.oncancel=e=>{e.preventDefault();dismissPortrait()};
+$('faceCancel').onclick=dismissPortrait;
+$('faceUse').onclick=async()=>{
+ const item=crop;if(!item)return;
+ $('faceUse').disabled=true;faceEditor.querySelector('section').inert=true;
+ try{
+  subjectBox(item.work);
+  let src;
+  for(const edge of [256,192,128,96]){
+   const small=layer(edge,edge),g=small.getContext('2d');
+   g.imageSmoothingQuality='high';g.drawImage(item.work,0,0,edge,edge);
+   const png=small.toDataURL('image/png');
+   src=bytesOf(png)<24000?png:small.toDataURL('image/webp',.91);
+   if(bytesOf(src)<=60000)break
+  }
+  if(bytesOf(src)>60000)throw Error();
+  const im=await decodeArt(src);
+  if(crop!==item||editIndex!==item.id||item.ticket!==fileGeneration||!workshop.open)return;
+  portraitCache.set(src,im);setPortrait(src);dismissPortrait()
+ }catch(e){if(item===crop)$('faceError').textContent=faceText.empty}
+ finally{$('faceUse').disabled=false;faceEditor.querySelector('section').inert=false}
+};
+
 const fieldKeys={modName:'name',modHP:'hp',modIntro:'intro',modHit:'hit',modOutro:'defeat'};
 function message(text,error=false){
  $('modMessage').textContent=text;$('modMessage').classList.toggle('error',error)
 }
-const introHelp='Exports include weapon names, but no images. Mod runs do not set records.';
+const introHelp='Pick a stage to change its portrait. Portraits stay out of exports, posts and scorecards. Mods do not set records.';
 weaponNames.forEach((name,i)=>$('gunSlot').add(new Option(name,i+1)));
 function showGun(){
  const id=$('gunSlot').value,w=originals.weapons[id-1],patch=draftMod.weapons?.[id];
@@ -3011,15 +4005,13 @@ for(const [field,key] of [['gunName','name'],['gunDamage','damage'],['gunRate','
 function renderDraft(){
  showGun();
  const data=materialize(draftMod),b=data.board[editIndex];
- $('modLevel').replaceChildren(...data.board.map((item,i)=>new Option(numberOf(i)+'  '+item.name,i)));
- $('modLevel').value=String(editIndex);
+ $('modLevel').replaceChildren(...data.board.map((item,i)=>new Option(stageLabel(i,item.name),i)));
+ $('modLevel').value=String(editIndex);$('faceStage').textContent=numberOf(editIndex)+' / 12';
  $('modTitle').value=draftMod.title;$('modAuthor').value=draftMod.author||'';
  $('modName').value=b.name;$('modHP').value=b.hp;
  $('modIntro').value=b.quotes[0];$('modHit').value=b.quotes[1];$('modOutro').value=data.lastWords[editIndex];
  $('modPolicy').value=data.rotations[editIndex][0];
- const cv=$('modPortrait'),old=c;c=cv.getContext('2d');
- c.clearRect(0,0,cv.width,cv.height);c.save();c.translate(100,96);
- portraitArt(editIndex,.3,false,false,b.col);c.restore();c=old;
+ drawDraftPortrait();
  $('modFields').style.setProperty('--tint',b.col);
  previewText()
 }
@@ -3032,7 +4024,7 @@ for(const [el,key] of Object.entries(fieldKeys)){
  $(el).oninput=()=>{
   const patch=(draftMod.bosses??={})[editIndex+1]??={};
   patch[key]=key==='hp'?Number($(el).value):$(el).value;
-  if(key==='name')$('modLevel').options[editIndex].textContent=numberOf(editIndex)+'  '+$(el).value;
+  if(key==='name')$('modLevel').options[editIndex].textContent=stageLabel(editIndex,$(el).value);
   if(['intro','hit','defeat'].includes(key))$('modPreview').textContent='“'+$(el).value+'”';
   else previewText()
  }
@@ -3050,7 +4042,7 @@ $('modPolicy').onchange=()=>{
 };
 $('modLevel').onchange=()=>{editIndex=Number($('modLevel').value);renderDraft();message(introHelp)};
 function loadDraft(pack,info){
- ++fileGeneration;draftMod=copyData(pack);editIndex=Number(Object.keys(pack.bosses||{})[0]||1)-1;
+ ++fileGeneration;draftMod=copyData(pack);trimPortraitCache();editIndex=Number(Object.keys(pack.portraits||{})[0]||Object.keys(pack.bosses||{})[0]||1)-1;
  $('gunSlot').value=Object.keys(pack.weapons||{})[0]||'1';
  renderDraft();message(info)
 }
@@ -3058,7 +4050,7 @@ function importing(busy){
  workshop.querySelector('.editBody').inert=busy;
  $('modApply').disabled=$('modReset').disabled=busy
 }
-function closeWorkshop(){fileGeneration++;importing(false);workshop.close();draftMod=null;keys.clear()}
+function closeWorkshop(){fileGeneration++;importing(false);workshop.close();draftMod=null;trimPortraitCache();keys.clear()}
 $('mods').onclick=()=>{
  if(state!=='home')return;
  sessionOnly=false;$('modReset').textContent='Restore defaults';$('modApply').textContent='Apply mod';$('terms').open=false;
@@ -3089,9 +4081,9 @@ function downloadPack(pack,title){
 }
 $('modExport').onclick=()=>{
  try{
-  const pack=checkedPack(draftMod);
+  const pack=checkedPack(publicPack(draftMod));
   downloadPack(pack,pack.title);
-  message('Mod exported with its license. Your images stay local.')
+  message('Mod exported with its license. Portraits and weapon images stay local.')
  }catch(e){message(e.message,true)}
 };
 function commitMod(reset){
@@ -3107,9 +4099,9 @@ function commitMod(reset){
 $('modApply').onclick=()=>commitMod(false);
 $('modReset').onclick=()=>commitMod(true);
 let restored=null;
-try{const raw=localStorage.getItem(modKey);if(raw)restored=checkedPack(JSON.parse(raw))}catch{}
+try{const raw=localStorage.getItem(modKey);if(raw)restored=localPack(JSON.parse(raw))}catch{}
 // A replay is a short sequence of game coordinates. Never record the screen or microphone.
-let film=[],frameClock=0,movie=[],filmIndex=0,movieTimer,lastFilm=[];
+let film=[],frameClock=0,movie=[],filmIndex=0,movieTimer,lastFilm=[],movieMod=null;
 function resetFilm(){film=[];frameClock=0}
 function captureFrame(force,dt=0){
  frameClock+=dt;if(!force&&frameClock<.125)return;
@@ -3130,7 +4122,7 @@ function readFrame(s){
  const raw=atob(s),f=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)f[i]=raw.charCodeAt(i);
  let n=14;
  for(let i=0;i<3;i++){if(!(f[n]<=64))throw Error('Invalid replay frame');n+=1+2*f[n]}
- if(n!==f.length||f[0]>=12||f[1]>6||f[3]>3||f[4]<1||f[4]>211||f[5]>10)throw Error('Incomplete replay');
+ if(n!==f.length||f[0]>=12||f[1]>8||f[3]>3||f[4]<1||f[4]>211||f[5]>10)throw Error('Incomplete replay');
  return f
 }
 function showFrame(){
@@ -3142,7 +4134,7 @@ function showFrame(){
   for(let y=0;y<320;y+=18)box(0,y,w,1,'#29254f');
   for(let x=0;x<w;x+=18)box(x,0,1,320,'#29254f');
   if(f[6])box(X(12)-7,0,14,320,f[6]===1?'#ff995733':pink);
-  c.save();c.translate(X(10),Y(11));c.scale(.45,.45);portraitArt(f[0],filmIndex/8,false,false,originals.board[f[0]].col);c.restore();
+  c.save();c.translate(X(10),Y(11));c.scale(.45,.45);portraitArt(f[0],filmIndex/8,false,false,originals.board[f[0]].col,portraitImage(movieMod,f[0]));c.restore();
   let n=14;
   for(const [col,r] of [[ice,9],[pink,3],[gold,2]]){
    const count=f[n++];for(let j=0;j<count;j++,n+=2)disc(X(n),Y(n+1),r,col)
@@ -3163,9 +4155,9 @@ $('roll').onclick=()=>{
  movieTimer=setInterval(()=>{if(filmIndex>=movie.length-1)return stopMovie();filmIndex++;showFrame()},125)
 };
 $('scrub').oninput=e=>{stopMovie();filmIndex=+e.target.value;showFrame()};
-$('cinema').onclose=()=>{stopMovie();movie=[]};
+$('cinema').onclose=()=>{stopMovie();movie=[];movieMod=null};
 function watch(frames,points=lastRun?.score){
- movie=frames.map(readFrame);filmIndex=0;$('scrub').max=movie.length-1;
+ movieMod=frames===lastFilm?activeMod:null;movie=frames.map(readFrame);filmIndex=0;$('scrub').max=movie.length-1;
  $('filmTitle').textContent='Replay · '+(frames.length===1600?'Last 200s':'Highlights')+' · '+points+' pts';
  $('cinema').showModal();$('roll').click()
 }
@@ -3183,16 +4175,41 @@ $('levelBtn').onclick=()=>{
 };
 const arena=$('arena'),network=/^https?:$/.test(location.protocol)&&!!document.querySelector('meta[name="arcade-service"]');
 let visiting=null,lastRun=null,scoreSent=false,requestNo=0,runSeq=0,source=null;
-let autoShare=false,accepting=false;
+let accepting=false,infoUntil=0,infoPending=null,blockedUntil=0;
+const ranked=$('rankSwitch'),leaderboard=$('leaderboard');
+if(location.protocol==='file:')$('language').href='../向大力奥开炮·高管连战.html';
+ranked.hidden=!network;
+function setRanked(on){ranked.setAttribute('aria-checked',String(on))}
+ranked.onclick=()=>{
+ refreshSubmit();
+ if(!remainingScores()){openRanking();note(errText.daily);return}
+ setRanked(ranked.getAttribute('aria-checked')!=='true')
+};
+const offlineNotice='Online features are unavailable. Local play still works.';
+const casualNotice='Local run. Enable Ranked on the home screen before starting a run to submit a score.';
+function serviceState(level){
+ const el=$('online');el.dataset.level=level;
+ el.textContent=level==='closed'?'Read only':level==='warn'?'Low quota':'Online'
+}
+function readOnly(){
+ accepting=false;infoUntil=0;serviceState('closed');$('postCard').disabled=true;
+ refreshSubmit();if(sharedDraft)shareControls()
+}
+function checkService(res){
+ const budget=res.headers.get('X-Arcade-Budget');
+ if(budget==='low'&&Date.now()>=blockedUntil)serviceState('warn');
+ if(budget==='closed'||res.status>=500||res.status===429&&res.headers.get('Content-Type')?.includes('text/html')){
+  blockedUntil=Date.now()+60000;readOnly();
+  throw Error(offlineNotice)
+ }
+}
 try{
  $('alias').value=localStorage.getItem('arc-name')||'';
- autoShare=network&&localStorage.getItem('arc-share')==='yes'
 }catch{}
-$('autoScores').checked=autoShare;
-for(const id of ['autoScores','postCard','postScore'])$(id).disabled=true;
+for(const id of ['postCard','postScore'])$(id).disabled=true;
 for(const id of ['refreshHall','refreshRank'])$(id).disabled=!network;
 $('online').textContent=network?'Online':'Offline';
-const consent='Submit for review? Approved work, nickname and selected attachments become public for download, use and remix. Credits are unverified. Each category keeps up to 100 approved and 100 pending items. Withdrawal keys stay in this browser. Downloaded copies cannot be recalled. Confirm you have permission and included no personal data.';
+const consent='Submit for review? Approved work, nickname and selected attachments become public for download, use and remix. Remix sources are self-reported. Each category keeps up to 100 approved and 100 pending items. Withdrawal keys stay in this browser. Downloaded copies cannot be recalled. Confirm you have permission and included no personal data.';
 const queued='Awaiting review. Withdraw under My submissions.';
 const receiptPrefix='arc-receipt-';
 function receiptRow(key){
@@ -3215,14 +4232,23 @@ function showMine(){
 }
 if(network){
  $('receipts').hidden=false;$('receipts').ontoggle=showMine;
- api('info').then(info=>{
+}
+function ensureService(){
+ if(!network||Date.now()<infoUntil||Date.now()<blockedUntil)return;
+ if(infoPending)return infoPending;
+ infoPending=api('info').then(info=>{
   $('contact').textContent=(info.open?'Review contact ':'Submissions closed ')+(info.contact||'');
-  accepting=info.open===true;
-  $('postCard').disabled=!accepting;$('autoScores').disabled=!accepting&&!autoShare;
-  $('postScore').disabled=!accepting||!lastRun||scoreSent||sending===runSeq;
+  if(info.contact==='https://github.com/tyxben/Atheripoc/issues'){
+   const a=document.createElement('a');a.href=info.contact;a.textContent='Report an issue · public, never share withdrawal keys';a.target='_blank';a.rel='noopener noreferrer';a.style.color='#8dfff2';
+   $('contact').replaceChildren(a)
+  }
+  if(Date.now()<blockedUntil)return;
+  accepting=info.open===true;infoUntil=Date.now()+60000;
+  serviceState(!accepting?'closed':info.low?'warn':'ok');
+  $('postCard').disabled=!accepting;refreshSubmit();
   if(sharedDraft)shareControls();
-  if(!accepting)$('online').textContent='Read only'
- }).catch(()=>{})
+ }).catch(()=>{readOnly();note(offlineNotice)}).finally(()=>{infoPending=null});
+ return infoPending
 }
 async function submitCreation(kind,x,title){
  // Store the withdrawal key before sending. A lost response can be resolved by token.
@@ -3242,50 +4268,263 @@ function addReport(parent,path){
   await api(path+'/report',{});note('Reported for review.')
  })
 }
-function note(s){$('arenaStatus').textContent=s}
+function note(s){$(leaderboard.open?'rankStatus':'arenaStatus').textContent=s}
 function nickname(){
- const n=$('alias').value.trim()||'Guest';
+ const n=me.nick||$('alias').value.trim()||'Guest';
  if(!/^[\p{L}\p{N}_-]{1,12}$/u.test(n))throw Error('Up to 12 letters, digits, underscores or hyphens.');
  return n
 }
 $('alias').onchange=()=>{try{localStorage.setItem('arc-name',nickname())}catch(e){note(e.message)}};
-$('autoScores').onchange=e=>{
+const previews=new Map();
+async function previewList(path,load){
+ const previous=previews.get(path),now=Date.now();
  try{
-  if(e.target.checked)nickname();
-  localStorage.setItem('arc-share',e.target.checked?'yes':'no');
-  autoShare=e.target.checked;note(autoShare?'Auto-posting starts next run.':'Auto-posting is off.')
- }catch(err){e.target.checked=autoShare;note(err.message)}
-};
+  if(now<blockedUntil)throw Error(offlineNotice);
+  const value=await load();
+  if(Array.isArray(value)||value.mine===null&&Array.isArray(value.rows)&&value.rows.every(row=>!row.mine))
+   previews.set(path,{value,until:Math.min(now+300000,value.reset||Infinity)});
+  else previews.delete(path);
+  return value
+ }catch(error){
+  if(previous&&previous.until>now){
+   $('online').textContent='Cached';
+   return previous.value
+  }
+  throw error
+ }
+}
 async function api(path,data){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),10000);
  try{
-  const res=await fetch('/api/'+path,{signal:ac.signal,cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
+  const res=await fetch('/api/'+path,{signal:ac.signal,cache:!data&&['cards','weapons'].includes(path)?'default':'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
+  checkService(res);
   if(!res.ok)throw Object.assign(Error(res.status===503?'Submissions are closed.':res.status===429?'Too many requests. Try again later.':res.status===413?'Challenge too large. Remove an attachment.':'Service unavailable or invalid data. Export locally instead.'),{responseStatus:res.status});
   if(!res.headers.get('Content-Type')?.includes('application/json'))throw Error('Hub unavailable. Export locally instead.');
   return await res.json()
  }finally{clearTimeout(timer)}
 }
-let sending=0,runId;
-async function submitScore(){
- const seq=runSeq;
- if(!lastRun||scoreSent||!accepting||sending===seq)return;
- sending=seq;$('postScore').disabled=true;
- const status=msg=>{if(runSeq!==seq)return;$('syncStatus').textContent=msg;$('syncStatus').hidden=false;if(arena.open)note(msg)};
+const labels=['Rush','Solo','Infinite','Mod','Remix'];
+const categories=['rush','solo','infinite','mod','remix'];
+const titles={first:'New Victim',win:'Refund Granted',hell:'Permanently Banned',daily:'Public Enemy No. 1',week:'Suspiciously Active',champion:'Last Hope',gold:'Chief Dump Officer'};
+const titleText=key=>titles[key]?' · '+titles[key]:'';
+const identity=$('identity');
+let me={},authSeq=0,period='day',flightTicket=null,runTicket=null,goldUsed=false,runGold=false,runTime=0,sending=0;
+const errText={
+ name:'Invalid or reserved name.',taken:'Name taken. Pick another.',
+ code:'Check the recovery code.',signed:'Already signed in. Refresh this page.',
+ daily:'Both entries used. Try again tomorrow.',login:'Choose or restore a name first.',
+ rate:'Too many attempts. Try again later.',ticket:'Missing or expired run ticket. Start another game.',
+ closed:'Submissions are closed.',format:'Result failed validation.',film:'Incomplete replay.'
+};
+async function onlineApi(path,data){
+ const res=await fetch('/api/'+path,{cache:!data&&path.startsWith('scores?')?'default':'no-store',signal:AbortSignal.timeout(18000),...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
+ checkService(res);
+ if(!res.headers.get('Content-Type')?.includes('json'))throw Error(res.status===429?errText.rate:offlineNotice);
+ const body=await res.json();
+ if(!res.ok)throw Object.assign(Error(errText[body.error]||'Service busy. Try again.'),body);
+ return body
+}
+function remainingScores(){
+ return me.reset>Date.now()?Math.max(0,2-(me.used??(me.today?1:0))):2
+}
+function refreshSubmit(){
+ const left=remainingScores();
+ const limit='2 entries/day';
+ const count=left+' left today';
+ $('rankHint').textContent=me.nick?count:limit;
+ $('allowance').textContent=me.nick?count+(me.today==='review'&&me.reset>Date.now()?' · In review':''):limit;
+ if(!left)setRanked(false);
+ $('identityBtn').textContent=me.nick?me.nick+titleText(me.title):'Pick a name / Restore';
+ $('identityBtn').disabled=!network;
+ $('postScore').disabled=!accepting||!lastRun||!runTicket||scoreSent||!!sending||!left;
+ $('runBox').hidden=!lastRun||!runTicket;
+ if(lastRun)$('pendingScore').textContent=lastRun.kind+' · '+levels[lastRun.mode].name+' · '+lastRun.score.toLocaleString()
+}
+let scoreResetTimer;
+function fillProfile(info){
+ me=info;
+ clearTimeout(scoreResetTimer);
+ if(me.nick&&me.reset>Date.now())scoreResetTimer=setTimeout(refreshSubmit,me.reset-Date.now()+100);
+ for(const el of [$('alias'),$('gunNick')]){
+  el.readOnly=network;
+  if(me.nick)el.value=me.nick
+ }
+ $('idGuest').hidden=!!me.nick||!$('secretBox').hidden;$('idMember').hidden=!$('idGuest').hidden;
+ $('meName').textContent=me.nick||'';
+ $('badges').replaceChildren(new Option('No title',''),...(me.badges||[]).map(b=>new Option(titles[b],b)));
+ $('badges').value=me.title||'';
+ refreshSubmit()
+}
+let profilePending=null,profileUntil=0;
+function checkProfile(){
+ if(Date.now()<profileUntil&&(!me.reset||me.reset>Date.now())||Date.now()<blockedUntil)return;
+ if(!profilePending)profilePending=who().catch(()=>{if(arena.open||leaderboard.open)note(offlineNotice)}).finally(()=>{profilePending=null});
+ return profilePending
+}
+async function who(){
+ const seq=++authSeq,info=await onlineApi('me');
+ if(authSeq===seq){fillProfile(info);profileUntil=Date.now()+30000}
+ return info
+}
+function openIdentity(){
+ $('idError').textContent='';$('newNick').value=$('alias').value;
+ $('nameCheck').textContent='';$('recoverCode').value='';
+ if(!identity.open)identity.showModal();
+ who().catch(e=>$('idError').textContent=e.message)
+}
+function needIdentity(){
+ if(me.nick)return false;
+ openIdentity();return true
+}
+$('identityBtn').onclick=openIdentity;
+$('alias').onclick=()=>{if(network)openIdentity()};
+$('gunNick').onclick=()=>{if(network)openIdentity()};
+let nameTimer;
+$('newNick').oninput=()=>{
+ clearTimeout(nameTimer);$('nameCheck').textContent='';
+ const name=$('newNick').value.trim();
+ if(name)nameTimer=setTimeout(async()=>{
+  try{
+   const result=await onlineApi('availability?nick='+encodeURIComponent(name));
+   if(name===$('newNick').value.trim())$('nameCheck').textContent=!result.valid?errText.name:result.available?'✓ Available':errText.taken
+  }catch{}
+ },350)
+};
+let widgetId,proof='',identityBusy=false;
+async function challenge(key){
+ if(!window.turnstile)await new Promise((ok,no)=>{
+  const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  s.onload=ok;s.onerror=()=>no(Error('Verification unavailable. Try again later.'));document.head.append(s)
+ });
+ if(widgetId!==undefined)turnstile.remove(widgetId);
+ widgetId=turnstile.render('#humanCheck',{sitekey:key,action:'player',size:'flexible',callback:value=>{
+  proof=value;$('idError').textContent='Verified. Press the button again.'
+ }})
+}
+function dismissIdentity(){
+ if(identityBusy||!$('secretBox').hidden)return;
+ identity.close()
+}
+$('idClose').onclick=$('idDone').onclick=dismissIdentity;
+identity.oncancel=e=>{e.preventDefault();dismissIdentity()};
+identity.onclose=()=>{
+ $('recoverCode').value='';proof='';
+ if(widgetId!==undefined){turnstile.remove(widgetId);widgetId=undefined}
+ if(leaderboard.open)loadBoard('rank')
+};
+async function account(action){
+ if(identityBusy)return;
+ if(action==='logout'&&!confirm('Saved your code? You need it to sign back in.'))return;
+ identityBusy=true;$('idError').textContent='';
  try{
-  status('Posting score…');
-  await api('scores',{...lastRun,nick:nickname(),runId:runId??=crypto.randomUUID()});
-  if(runSeq===seq){scoreSent=true;status('Score posted');if(arena.open&&!$('rank').hidden)loadBoard('rank')}
- }catch(e){status('Could not post. Retry under Scores.')}
- finally{if(sending===seq)sending=0;if(seq===runSeq)$('postScore').disabled=scoreSent}
+  const data=await onlineApi('me',{action,nick:$('newNick').value.trim(),code:$('recoverCode').value.trim(),title:$('badges').value,proof});
+  $('recoverCode').value='';
+  if(action==='logout'){try{localStorage.removeItem('arc-name')}catch{}$('alias').value=$('gunNick').value='';fillProfile({})}
+  if(data.code){
+   $('secretCode').textContent=data.code;$('secretBox').hidden=false;$('memberTools').hidden=true;
+   $('idClose').disabled=true;fillProfile({nick:data.nick})
+  }
+  if(data.nick)try{localStorage.setItem('arc-name',data.nick)}catch{}
+  const info=await who();
+  if(data.nick&&!info.nick)throw Error('Allow cookies and save your code.');
+  if(action==='recover'||action==='title')identity.close()
+ }catch(e){
+  if(e.error==='challenge'){
+   $('idError').textContent='Please complete the human check.';
+   try{await challenge(e.key)}catch(error){$('idError').textContent=error.message}
+  }else $('idError').textContent=e.message
+ }finally{proof='';identityBusy=false}
+}
+$('claimName').onclick=()=>account('claim');$('recoverName').onclick=()=>account('recover');
+$('forget').onclick=()=>account('logout');$('badges').onchange=()=>account('title');
+$('copySecret').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('secretCode').textContent);$('idError').textContent='Copied. Keep it private.'}
+ catch{$('idError').textContent='Select and copy the code manually.'}
+};
+$('savedSecret').onclick=()=>{
+ if(identityBusy)return;
+ $('secretCode').textContent='';$('secretBox').hidden=true;$('memberTools').hidden=false;$('idClose').disabled=false;identity.close()
+};
+function beginTicket(){
+ goldUsed=false;
+ const kind=visiting?'remix':instant?'infinite':activeMod?'mod':practice<0?'rush':'solo';
+ flightTicket=null;
+ if(variant||!network||ranked.getAttribute('aria-checked')!=='true')return;
+ if(Date.now()<blockedUntil||!remainingScores()){
+  setRanked(false);say(!remainingScores()?errText.daily:offlineNotice,2.5);return
+ }
+ const ticket=onlineApi('start',{kind,mode:difficulty}).catch(()=>{
+  if(flightTicket===ticket){
+   flightTicket=null;setRanked(false);
+   if(state==='live')say(offlineNotice,2.5)
+  }
+  if(runTicket===ticket){runTicket=null;setRunLinks();if(arena.open||leaderboard.open)note(offlineNotice)}
+  return null
+ });
+ flightTicket=ticket
+}
+async function submitScore(){
+ if(!lastRun||!runTicket||scoreSent||!accepting||sending||!remainingScores()||needIdentity())return;
+ const seq=runSeq,run=lastRun,data={...run,nick:me.nick,kind:categories[labels.indexOf(run.kind)],film:lastFilm,gold:runGold,seconds:runTime};
+ if(!confirm(me.nick+' · '+run.kind+' · '+levels[run.mode].name+' · '+run.score+'\nYou have '+remainingScores()+' of 2 entries left. This uses one, even if held for review. Only your best score per board counts. Publish?'))return;
+ sending=seq;refreshSubmit();
+ try{
+  const ticket=await runTicket;
+  if(!ticket)throw Error(errText.ticket);
+  const r=await onlineApi('scores',{...data,ticket:ticket.ticket});
+  if(seq===runSeq){
+   if(me.nick===data.nick&&me.reset>Date.now()){
+    me.used=r.used??Math.min(2,(me.used||0)+1);me.today=r.status
+   }
+   scoreSent=true;setRanked(false);period='day';$('rankKind').value=data.kind;$('rankMode').value=run.mode;
+   note(r.status==='review'?'Submitted for replay review.':'Posted! Your best score on this board counts.');
+   if(leaderboard.open)loadBoard('rank')
+  }
+ }catch(e){if(seq===runSeq)note(e.message)}
+ finally{sending=0;refreshSubmit();who().catch(()=>{})}
 }
 function settle(win){
- lastFilm=film;runSeq++;scoreSent=false;runId=null;
- lastRun={stage:phase+1,win,score,mode:difficulty,grazes,dunks,kind:visiting?'Remix':instant?'Infinite':activeMod?'Mod':practice<0?'Rush':'Solo'};
- $('postScore').disabled=!accepting;
- $('rankKind').value=lastRun.kind;$('rankMode').value=lastRun.mode;
- $('rankBtn').hidden=!network;if(autoShare)submitScore()
+ lastFilm=film;runSeq++;scoreSent=false;runTicket=flightTicket;runGold=goldUsed;runTime=Math.ceil(time);
+ lastRun={stage:phase+1,win,score:Math.round(score),mode:difficulty,grazes,dunks,kind:labels[visiting?4:instant?2:activeMod?3:practice<0?0:1]};
+ $('rankKind').value=categories[labels.indexOf(lastRun.kind)];$('rankMode').value=lastRun.mode;period='day';
+ setRunLinks()
+}
+function setRunLinks(){
+ $('rankBtn').hidden=!network||!!variant;
+ $('rankBtn').textContent=runTicket?'Score':'Ranks';refreshSubmit()
 }
 $('postScore').onclick=submitScore;
+async function standings(el,id){
+ const mode=$('rankMode').value,kind=$('rankKind').value;
+ for(const b of $('periods').children)b.setAttribute('aria-pressed',String(b.dataset.period===period));
+ $('myPlace').textContent='';refreshSubmit();
+ if(!network)return;
+ const path='scores?period='+period+'&mode='+mode+'&kind='+kind;
+ const {rows,mine}=await previewList(path,()=>onlineApi(path));
+ if(id!==requestNo||!leaderboard.open)return;
+ if(mine)$('myPlace').textContent='My rank #'+mine.place+' · '+mine.score.toLocaleString()+(mine.place>1?' · To overtake the next player, earn '+(mine.ahead-mine.score+1).toLocaleString():'');
+ if(lastRun&&runTicket&&!scoreSent&&remainingScores()&&(!mine||lastRun.score>mine.score)&&period==='day'&&mode===String(lastRun.mode)&&kind===categories[labels.indexOf(lastRun.kind)]){
+  const estimate=1+rows.filter(r=>!r.mine&&r.score>=lastRun.score).length;
+  $('myPlace').textContent=estimate>100?'Estimated outside the top 100':'Estimated daily rank #'+estimate
+ }
+ if(!rows.length){
+  const empty=document.createElement('p');empty.className='empty';empty.textContent='No scores yet. Take the first spot.';el.append(empty)
+ }
+ for(const row of rows){
+  const badge=['🥇','🥈','🥉'][row.place-1]||'#'+row.place;
+  const item=entryRow(badge+'  '+row.nick+titleText(row.title),(row.win?'Clear':'Stage '+row.stage+'')+(row.mine?' · You':''));
+  if(row.mine)item.classList.add('mine');
+  const points=document.createElement('strong');points.textContent=row.score.toLocaleString();item.append(points);el.append(item)
+ }
+}
+for(const b of $('periods').children)b.onclick=()=>{period=b.dataset.period;loadBoard('rank')};
+$('topBtn').hidden=!network;
+$('topBtn').onclick=()=>{if(!lastRun)$('rankMode').value=difficulty;openRanking()};
+if(network){
+ $('alias').readOnly=$('gunNick').readOnly=true;
+ // No network requests while the player is on the home screen or in local play.
+
+}
 const seeds=[
  {nick:'Staff-Pick',boss:3,mode:1,a:'ban',b:'reverse'},
  {nick:'Staff-Pick',boss:12,mode:2,a:'zone',b:'lite'},
@@ -3295,6 +4534,11 @@ for(const [i,b] of originals.board.entries())$('rivalId').add(new Option(numberO
 for(const id of ['firstRule','otherRule'])for(const key of policyIds)$(id).add(new Option(originals.rules[key].name,key));
 function checkCard(x){
  if(!x||x.v!==1||!Number.isInteger(x.boss)||x.boss<1||x.boss>12||![0,1,2].includes(x.mode)||!policyIds.includes(x.a)||!policyIds.includes(x.b)||typeof x.nick!=='string'||!/^([\p{L}\p{N}_-]){1,12}$/u.test(x.nick))throw Error('Invalid challenge file');
+ if(x.base!=null){
+  const {nick,boss}=x.base;
+  if(typeof nick!=='string'||!/^[\p{L}\p{N}_-]{1,12}$/u.test(nick)||!Number.isInteger(boss)||boss<1||boss>12)throw Error('Invalid source');
+  x.base={nick,boss}
+ }
  if(x.pack)x.pack=checkedPack(x.pack);
  if(x.film&&(!x.result||!Number.isInteger(x.result.score)||x.result.score<0||x.result.score>99999999))throw Error('Invalid replay score');
  if(x.film){
@@ -3359,7 +4603,7 @@ for(const id of ['rivalId','tier','firstRule','otherRule'])$(id).onchange=sketch
 let attachments;
 const originalLabel='Original',localLabel='Local';
 function resetAttachments(from){
- const local=visiting?visiting.pack:activeMod;
+ const local=publicPack(visiting?visiting.pack:activeMod);
  attachments={
   local:{pack:local||(personalNames.some(Boolean)?withWeaponNames({version:1,title:'My loadout'},personalNames):null),
    pics:(visiting?visiting.art:activeArt).map(picture)},
@@ -3401,6 +4645,7 @@ function reviewCard(x){
 }
 function makeCard(){
  const x={...baseCard(),nick:nickname()};
+ if(source?.nick&&source.boss)x.base={nick:source.nick,boss:source.boss};
  const mod=$('packSource').value,pics=$('picSource').value,indices=selectedImages();
  if(mod){
   if(!attachments[mod]?.pack)throw Error('No mod from this source.');
@@ -3452,10 +4697,11 @@ function saveCard(x){
 }
 $('exportCard').onclick=guard(()=>{const x=makeCard();if((x.pack||x.pics||x.film)&&!confirm('Export challenge?\n'+reviewCard(x)))return;saveCard(x);note('Exported. Friends can import it under Challenges.')});
 $('postCard').onclick=guard(async()=>{
+ if(needIdentity())return;
  const x=makeCard(),btn=$('postCard');
  if(!confirm(reviewCard(x)+'\n'+consent))return;
  btn.disabled=true;
- try{await submitCreation('cards',x,describe(x));note(queued)}finally{btn.disabled=false}
+ try{await submitCreation('cards',x,describe(x));note(queued)}finally{btn.disabled=!accepting}
 });
 function addButton(parent,txt,fn){
  const b=document.createElement('button');b.textContent=txt;b.onclick=guard(fn);parent.append(b)
@@ -3465,9 +4711,9 @@ function entryRow(title,desc){
  t.textContent=title;s.textContent=desc;box.append(t,s);row.append(box);return row
 }
 function entryCard(x){
- const row=entryRow(describe(x),x.nick+(x.pack?' · Mod':'')+(x.pics?' · Art':'')+(x.film?' · Film':''));
- let full=x.id?null:x;
- async function get(){return full??=checkCard(await api('cards/'+x.id))}
+ const row=entryRow(describe(x),x.nick+titleText(x.title)+(x.pack?' · Mod':'')+(x.pics?' · Art':'')+(x.film?' · Film':''));
+ if(x.base){const by=document.createElement('small');by.textContent='Based on '+x.base.nick+' · '+numberOf(x.base.boss);row.firstChild.append(by)}
+ async function get(){return x.id?checkCard(await api('cards/'+x.id)):x}
  addButton(row,'Play',async()=>playCard(await get()));
  addButton(row,'Remix',async()=>{const card=await get();fillCard(card,card);page('make');note('Loaded. Check the boxes to include the original settings or art.')});
  if(x.id)addReport(row,'cards/'+x.id);
@@ -3507,6 +4753,11 @@ function stockKit(i){
   ammo:{src,size:[125,140,100,125,115][i],angle:0},icon:{src,size:115,angle:0}}
 }
 const stockKits=weaponNames.map((_,i)=>stockKit(i));
+const foodKits=foodTypes.map(({name,src,slot})=>{
+ const w=originals.weapons[slot-1];
+ return {kind:'arcade-weapon',v:1,slot,nick:'Atheripoc',name,damage:w.d,interval:w.rate,
+  ammo:{src,size:slot===1?135:slot===2?120:110,angle:0},icon:{src,size:120,angle:0}}
+});
 function myKit(i){
  const w=weapons[i];
  return {kind:'arcade-weapon',v:1,slot:i+1,name:displayName(i),nick:nickname(),
@@ -3531,7 +4782,7 @@ function editKit(x,images,origin){
  sharedDraft={slot:x.slot,base:origin==='own'?x.base:{nick:x.nick,name:x.name}};
  studio.classList.add('sharing');$('shareFields').hidden=$('shareActions').hidden=false;
  $('studioTitle').textContent=weaponNames[i]+' · Weapon studio';
- $('gunNick').value=origin==='own'?x.nick:$('alias').value.trim();
+ $('gunNick').value=me.nick?me.nick:origin==='own'?x.nick:$('alias').value.trim();
  $('shareDamage').value=x.damage??'';$('shareRate').value=x.interval??'';
  for(const id of ['shareDamage','shareRate'])$(id).disabled=i===4;
  const sourceLine=sharedDraft.base?byline(sharedDraft.base)+'  ·  ':'';
@@ -3575,14 +4826,14 @@ function keepKit(x){
  return updateRack(items=>[x,...items.filter(y=>JSON.stringify(y)!==data)])
 }
 function shelfOpen(turn){
- return turn===shelfAction&&arena.open&&!$('armory').hidden&&!studio.open
+ return turn===shelfAction&&arena.open&&(!$('armory').hidden||!$('hall').hidden&&!!$('spotGun'))&&!studio.open
 }
 async function resolveKit(get,action){
  const turn=++shelfAction;
  try{
   const x=checkWeapon(await get()),images=await kitPictures(x);
   if(shelfOpen(turn))action(x,images)
- }catch(e){if(shelfOpen(turn))hints(e.message)}
+ }catch(e){if(shelfOpen(turn))$('armory').hidden?note(e.message):hints(e.message)}
 }
 // A preview is 12 x 12 raw RGBA pixels, never a remote URL or a second full-size image.
 function weaponPreview(){
@@ -3605,7 +4856,7 @@ function shelfGroup(id,title,items,kind){
  const h=document.createElement('h3');h.textContent=title;el.append(h);
  for(const x of items){
   const i=x.slot-1,stat=i===4?'Special':x.damage+' DMG / '+x.interval+'s';
-  const row=entryRow(x.name+'  ·  '+x.nick,weaponNames[i]+' · '+stat);
+  const row=entryRow(x.name+'  ·  '+x.nick+titleText(x.title),weaponNames[i]+' · '+stat);
   row.style.setProperty('--gun',originals.weapons[i]?.color||'#ffda6a');
   if(x.base){const s=document.createElement('small');s.textContent=byline(x.base);row.firstChild.append(s)}
   const icon=layer(128,76);row.prepend(icon);
@@ -3615,8 +4866,7 @@ function shelfGroup(id,title,items,kind){
    const a=x.icon||x.ammo;
    skinPicture(a,!!x.icon).then(pic=>{const art=emptyArt();art[i*2+1]=pic;renderIcon(icon,i,art)}).catch(()=>{})
   }
-  let full=kind==='public'?null:x;
-  const get=async()=>full??=await api('weapons/'+x.id);
+  const get=async()=>kind==='public'?api('weapons/'+x.id):x;
   const actions=document.createElement('div');actions.className='gunActions';row.append(actions);
   if(kind==='local'){
    addButton(actions,'Remove',()=>{
@@ -3642,18 +4892,19 @@ async function loadShelf(){
  $('shelfList').scrollTop=0;
  try{rack=readRack()}catch{}
  drawPrivate();$('publicGuns').replaceChildren();
+ shelfGroup('foodGuns','Food fight · equip or remix',foodKits,'stock');
  shelfGroup('presetGuns','Starter weapons',stockKits,'stock');
  note('Equip starts a separate rush on your difficulty. Return to the menu to restore your gear. No ranked records.');
  hints(network?'Loading player weapons…':'Offline. Import a kit or create one from your loadout.');
  if(!network)return;
  try{
-  const list=await api('weapons');
+  const list=await previewList('weapons',()=>api('weapons'));
   if(id!==requestNo||!arena.open)return;
   shelfGroup('publicGuns','New releases',list,'public');
   hints(list.length?'Remix to preview, edit or save a copy.':'Be the first to publish a weapon!')
  }catch(e){if(id===requestNo)hints(e.message)}
 }
-$('reloadShelf').onclick=()=>page('armory');
+$('reloadShelf').onclick=()=>reloadPage('armory');
 $('makeWeapon').onclick=()=>resolveKit(()=>{
  if($('gear').disabled)throw Error('Your weapons are still loading.');
  return myKit(Number($('shareSlot').value))
@@ -3691,6 +4942,8 @@ $('kitSave').onclick=kitAction(async x=>{
  hints('Saved on this device. Nothing uploaded.')
 });
 $('kitPost').onclick=kitAction(async x=>{
+ if(needIdentity())return;
+ x.nick=me.nick;
  if(!network)return;
  const credit=x.base?'\n'+byline(x.base):'';
  if(!confirm('Submit '+x.name+' · '+x.nick+'?'+credit+'\nIncludes this weapon’s name, stats, ammo, icon and preview.'+'\n'+consent))return;
@@ -3704,7 +4957,7 @@ $('kitPost').onclick=kitAction(async x=>{
   }
  }finally{studio.querySelector('main').inert=false;postingGun=false;if(sharedDraft)shareControls()}
 });
-for(const kind of ['Rush','Solo','Infinite','Mod','Remix'])$('rankKind').add(new Option(kind,kind));
+labels.forEach((label,i)=>$('rankKind').add(new Option(label,categories[i])));
 levels.forEach((l,i)=>$('rankMode').add(new Option(l.name,i)));
 $('rankKind').onchange=$('rankMode').onchange=()=>loadBoard('rank');
 async function loadBoard(which){
@@ -3712,58 +4965,339 @@ async function loadBoard(which){
  el.replaceChildren();if(hall)for(const x of [...importedCards,...seeds])el.append(entryCard(x));
  if(!network)return;
  try{
-  const all=await api(hall?'cards':'scores');
-  const list=hall?all:all.filter(x=>x.kind===$('rankKind').value&&x.mode===+$('rankMode').value);
+  if(!hall)return await standings(el,id);
+  const all=await previewList('cards',()=>api('cards'));
   if(id!==requestNo||!arena.open)return;
-  for(const x of list.reverse())el.prepend(hall?entryCard(x):entryRow(x.nick+' '+x.score+' pts',x.kind+' · '+levels[x.mode].name+' · Stage '+x.stage+' · '+(x.win?'Win':'Loss')+' · Grazes '+x.grazes+''));
-  if(!hall&&!list.length)note('No scores yet. Take the first spot.')
- }catch(e){if(id===requestNo&&arena.open)note(e.message)}
+  for(const x of [...all].reverse())el.prepend(entryCard(x));
+ }catch(e){if(id===requestNo&&(arena.open||leaderboard.open))note(e.message)}
 }
 function page(which){
+ if(network&&arena.open){ensureService();checkProfile()}
  requestNo++;
  shelfAction++;
- for(const key of ['make','hall','rank','armory'])$(key).hidden=key!==which;
+ for(const key of ['make','hall','armory'])$(key).hidden=key!==which;
  for(const b of arena.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.page===which));
- $('postScore').disabled=!lastRun||scoreSent||!accepting||sending===runSeq;
- note(!network?'Offline. Share files here. Public posting needs the online edition.':which==='make'?'Only your name, settings and selected extras will be shared.':which==='rank'?'Latest 100 runs by score. Player-reported.':'Choose a boss or remix a challenge.');
+ refreshSubmit();
+ note(!network?'Offline. Share files here. Public posting needs the online edition.':which==='make'?'Only your name, settings and selected extras will be shared.':'Choose a boss or remix a challenge.');
+ if(network&&Date.now()<blockedUntil)note(offlineNotice);
  if(which==='armory')loadShelf();else if(which!=='make')loadBoard(which)
 }
 for(const b of arena.querySelectorAll('nav button'))b.onclick=()=>page(b.dataset.page);
-$('refreshHall').onclick=()=>page('hall');$('refreshRank').onclick=()=>page('rank');
+function reloadPage(which){
+ ensureService();
+ page(which)
+}
+$('refreshHall').onclick=()=>reloadPage('hall');$('refreshRank').onclick=()=>{profileUntil=0;ensureService();checkProfile();refreshSubmit();loadBoard('rank')};
 arena.addEventListener('close',()=>{shelfAction++;requestNo++});
-function openArena(after){
+function openRanking(){
+ if(!network||leaderboard.open)return;
+ $('rankLanguage').after($('online'));
+ if(!location.hash)history.replaceState(null,'','#rank');
+ leaderboard.showModal();$('rank').scrollTop=0;
+ note(lastRun&&!runTicket?casualNotice:runTicket&&!scoreSent?'Only confirmed submissions count, including runs in review.':'Enable Ranked before playing. Choose whether to submit after a run.');
+ if(Date.now()<blockedUntil)note(offlineNotice);
+ ensureService();checkProfile();loadBoard('rank')
+}
+leaderboard.addEventListener('close',()=>{
+ $('arenaTitle').after($('online'));
+ if(!arena.open)requestNo++;
+ if(location.hash==='#rank')history.replaceState(null,'',location.pathname+location.search)
+});
+function openArena(after,first=after?'make':'hall'){
+ if(network){
+  ensureService();
+  checkProfile()
+ }
  const i=after?phase:0,seq=rotations[i];
  fillCard({mode:difficulty,boss:i+1,a:seq[0],b:seq[1]||((i===0&&!after)?'quota':seq[0])});
- page(after?'make':'hall');arena.showModal()
+ page(first);arena.showModal()
 }
-$('rankBtn').onclick=()=>{openArena(true);page('rank')};
+$('rankBtn').onclick=()=>{$('rankKind').value=categories[labels.indexOf(lastRun.kind)];$('rankMode').value=lastRun.mode;openRanking()};
 $('arenaBtn').onclick=()=>openArena(false);
 $('shareBtn').onclick=()=>openArena(true);
+
+// The ticket is an in-game prop. Never put profile data or a user pack in a duel URL.
+const deskURL='https://atheripoc-arcade-en.wty229027377.workers.dev/',mailKey='atheripoc-mail-v1';
+let readMail=false,duelRestore=null,receiptData=null,dragFinger=null;
+try{readMail=localStorage.getItem(mailKey)==='1'}catch{}
+function openLetter(){
+ keys.clear();$('reply').hidden=true;$('dispatch').showModal();$('dispatch').scrollTop=0
+}
+function startRush(){
+ if(!readMail&&!activeMod)openLetter();else init()
+}
+$('appeal').onclick=()=>{
+ $('reply').hidden=false;$('fireAppeal').scrollIntoView({block:'nearest'})
+};
+$('fireAppeal').onclick=()=>{
+ $('dispatch').close();readMail=true;
+ try{localStorage.setItem(mailKey,'1')}catch{}
+ init()
+};
+$('readMail').onclick=()=>{$('instructions').close();openLetter()};
+
+// Thumb slides are relative, so lifting a thumb and touching down again never teleports the ship.
+function aim(e){
+ if(state!=='live'||onAir)return;
+ const r=screenEl.getBoundingClientRect(),scale=W/r.width,sign=policy==='reverse'?-1:1;
+ if(e.pointerType==='touch'){
+  if(dragFinger?.id!==e.pointerId)return;
+  const dx=e.clientX-dragFinger.x;dragFinger.x=e.clientX;
+  goal=clamp(goal+dx*scale*sign*1.26,0,W);
+  if(Math.abs(e.clientX-dragFinger.start)>6)$('playHint').hidden=true
+ }else if(!dragFinger){
+  const x=(e.clientX-r.left)*scale;goal=sign<0?W-x:x
+ }
+}
+screenEl.onpointermove=aim;
+screenEl.onpointerdown=e=>{
+ if(state!=='live'||onAir)return;
+ if(e.pointerType==='touch'){
+  if(dragFinger)return;
+  dragFinger={id:e.pointerId,start:e.clientX,x:e.clientX}
+ }
+ screenEl.setPointerCapture(e.pointerId);aim(e)
+};
+screenEl.onlostpointercapture=e=>{if(dragFinger?.id===e.pointerId)dragFinger=null};
+function teachControls(){
+ if(age>2.5||transition||onAir)$('playHint').hidden=true;
+ const next=phase===0?1:phase===1&&drones.length?2:-1;
+ if(next!==suggested){
+  suggested=next;
+  weaponBtns.forEach((b,i)=>b.classList.toggle('recommend',i===next))
+ }
+}
+let suggested=-1;
+function inviteFromHash(){
+ const match=/^#duel=([0-2])\.([1-9]|1[0-2])$/.exec(location.hash);
+ if(!match||state!=='home'||!$('guide').hidden||document.querySelector('dialog[open]'))return;
+ const mode=Number(match[1]),index=Number(match[2])-1,b=originals.board[index];
+ $('duelName').textContent=numberOf(index)+' / '+b.role+' · '+b.name;
+ $('duelTip').textContent=levels[mode].name+' · '+b.move+'\n'+b.tip;
+ $('acceptDuel').onclick=()=>{
+  $('duel').close();
+  duelRestore={pack:activeMod,stored:modStored,mode:difficulty,free:unlimited};
+  if(activeMod)installPack(null,false);
+  unlimited=false;setLevel(mode);init(index)
+ };
+ $('duel').showModal()
+}
+function restoreDuel(){
+ if(!duelRestore)return;
+ const prev=duelRestore;duelRestore=null;
+ if(prev.pack)installPack(prev.pack,false);
+ modStored=prev.stored;unlimited=prev.free;setLevel(prev.mode)
+}
+window.addEventListener('hashchange',inviteFromHash);
+
+// Each department writes its own incident summary. Use the boss index, never user-generated copy.
+const excuses=[
+ 'Your one-star review is now five glowing quotes.',
+ 'Nobody is ahead of you. Please wait for nobody to finish.',
+ 'Account recovered! We’ll keep it so you can’t lose it again.',
+ 'Double-blind test: we saw neither you nor the problem.',
+ 'Both charges check out. The first was annual. So was the second.',
+ 'Thanks for the anonymous tip. Your manager wants a word.',
+ 'Your objection confirms you read and accepted our terms.',
+ 'Wrongful ban lifted. New ban issued for appealing.',
+ 'Your data is gone forever. Full backup attached.',
+ 'Auto-renewal off. Manual renewal runs automatically tomorrow.',
+ 'Try a competitor. Which of our subsidiaries would you like?',
+ 'The board accepts your resignation. Wait, you’re a customer?'
+];
+function caseNotes(win){
+ if(win&&practice<0&&!activeMod)return ['Last paying human','All twelve are out. Who will bill you tomorrow?','Relax. We automated that part years ago.'];
+ if(win&&ledger.hits>=2)return ['Executive skin care','Thank you for the face-to-face feedback.','The janitor is scraping it off.'];
+ if(win)return ['Ballistic support','You got through to management.','Several times, according to the exit holes.'];
+ if(ledger.capped&&phase===6)return ['Fine-print victim','Your special paid out 3 damage as agreed.','For the balance, contact the sender.'];
+ if(ledger.folded&&phase===0)return ['Hidden review','We saw the entire incident.','For your privacy, we wiped the evidence off our face.'];
+ if(ledger.bans&&policy==='ban')return ['Suspiciously normal','You kept moving after suspension.','This violates our standstill agreement.'];
+ if(ledger.hits>=4&&phase%3===2)return ['Executive skin care','Your feedback reached the board.','The janitor is scraping it off.'];
+ if(grazes>=20&&phase%3===0)return ['Serial near miss','Repeated close calls. No violations found.','We moved the boundary two inches closer.'];
+ return [['Press material','Priority waiter','High-risk payer','Outlier removed','Double subscriber','Named informant','Agreed by default','Repeat appellant','Training data','Bundled by choice','Choice tester','Disposable asset'][phase],excuses[phase],'']
+}
+function closeTicket(win){
+ const [title,line,tail]=caseNotes(win);
+ receiptData={...lastRun,index:phase,cleared:practice<0?phase+Number(win):Number(win),solo:practice>=0,
+  ...ledger,title,line,tail,url:deskURL+'#duel='+difficulty+'.'+(phase+1)};
+ const story=win&&practice<0&&!activeMod&&!variant;
+ $('dispatchTitle').textContent=story?'TICKET #000001　·　FINALLY READ':title;
+ $('dispatchText').textContent=line+(tail?'\n'+tail:'');
+ $('handleCase').hidden=!story;
+ if(story){
+  $('appealChoices').hidden=false;$('appealAnswer').hidden=$('appealDone').hidden=true;
+  $('handleCase').textContent='Review the CEO’s appeal ▸';
+  $('result').textContent='APPEAL WON!';
+  $('endText').textContent='Logged as self-service. Agent time: 0 seconds.\n'+$('endText').textContent.split('\n').slice(-2).join('\n')
+ }
+}
+function showReport(){
+ const run=receiptData;
+ if(!run)return;
+ const png=printReport(run);
+ $('receiptImg').src=png.toDataURL('image/png');
+ $('receiptImg').alt=run.title+' · '+run.line+' '+run.tail+' · '+run.score;
+ $('receiptLink').hidden=true;$('receiptLink').value=run.url;
+ $('receiptHint').textContent='Hold to save. Scan for the original boss on this difficulty.';
+ $('receipt').showModal();$('receipt').scrollTop=0
+}
+$('openReport').onclick=showReport;
+async function copyDuel(){
+ const run=receiptData;if(!run)return;
+ const hint=$('receipt').open?$('receiptHint'):$('duelStatus');
+ try{
+  await navigator.clipboard.writeText(run.url);
+  if(receiptData!==run)return;
+  hint.textContent='Copied! Original duel at this difficulty. No profile data.';hint.hidden=false
+ }catch{
+  if(receiptData!==run||!['won','lost'].includes(state))return;
+  if(!$('receipt').open)showReport();
+  $('receiptHint').textContent='Select the link below to copy';
+  const input=$('receiptLink');input.hidden=false;input.focus();input.select()
+ }
+}
+$('copyReceipt').onclick=$('inviteFriend').onclick=copyDuel;
+$('saveReceipt').onclick=()=>{
+ const a=document.createElement('a');a.download='Atheripoc-'+(receiptData.index+1)+'-'+receiptData.score+'.png';
+ a.href=$('receiptImg').src;document.body.append(a);a.click();a.remove();
+ $('receiptHint').textContent='No download? Press and hold the report to save it.'
+};
+
+// The CEO is the second customer to discover the appeal process.
+$('handleCase').onclick=openCase;
+function resolveCase(signIn){
+ unlockReview();
+ const verdict=signIn?'Login failed. The board counted him as an active user anyway.':'Account restored. Suspended user signed in successfully. Account suspended for your safety.';
+ $('appealChoices').hidden=true;$('appealAnswer').hidden=false;
+ $('appealAnswer').textContent=verdict;$('appealDone').hidden=false;
+ $('appealDone').firstElementChild.focus();
+ $('handleCase').textContent='Ticket #000002 · View decision';
+ receiptData.title=signIn?'The last human agent':'Full circle';
+ receiptData.line=verdict;receiptData.tail=''
+}
+$('askLogin').onclick=()=>resolveCase(true);
+$('reinstate').onclick=()=>resolveCase(false);
+// Pre-rendered QR matrices, 37 × 37, mode-major, 4-module quiet zone drawn below.
+// Generated offline by tests/duel-qr.py. No requests to a QR service, even in the standalone build.
+const duelCodes=[
+ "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"
+];
+function printReport(run){
+ const paper=document.createElement('canvas');paper.width=900;paper.height=1220;
+ const pen=paper.getContext('2d'),ink='#191434',cream='#fff2d3',red='#c62d4e',mint='#73ffdf',violet='#473172';
+ function boxAt(x,y,w,h,color){pen.fillStyle=color;pen.fillRect(x,y,w,h)}
+ function type(value,x,y,size,color=ink,weight=800,align='left',width=746){
+  pen.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
+  pen.fillStyle=color;pen.textAlign=align;pen.fillText(String(value),x,y,width)
+ }
+ function rule(y){for(let i=76;i<816;i+=26)boxAt(i,y,14,3,'#bd9a81')}
+ function wrap(input,y,size){
+  pen.font='700 '+size+'px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
+  let line='';
+  for(const token of input.match(/[a-zA-Z0-9’']+|./gu)||[]){
+   if(pen.measureText(line+token).width>724){type(line,88,y,size,ink,700);line='';y+=size+11}
+   line+=token
+  }
+  type(line,88,y,size,ink,700);return y+size+11
+ }
+ boxAt(0,0,900,1220,ink);
+ for(let i=0;i<900;i+=36)boxAt(i,0,18,9,i%72?mint:'#ff5983');
+ type('INCIDENT REPORT',55,81,43,cream,900,'left',548);
+ type('FIRE THE BOSS!',844,81,31,mint,950,'right',210);
+ boxAt(42,121,816,1010,cream);
+ for(let i=42;i<856;i+=24)boxAt(i,1129,12,9,cream);
+ type(run.perks?run.kind:'TICKET   #000001    /    YOUR COPY',84,184,27,violet,800,'left',510);
+ type(run.title,80,276,62,ink,1000,'left',506);
+ type('CASE OFFICER   '+originals.board[run.index].name,85,343,32,violet,700,'left',510);
+ pen.save();pen.translate(712,247);pen.scale(1.35,1.35);
+ const prev=c;try{c=pen;portraitArt(run.index,.7,run.win,false,originals.board[run.index].col,null)}finally{c=prev;pen.restore()}
+ rule(389);
+ type('SCORE',85,447,31,violet);
+ type(run.score.toLocaleString('en-US'),81,531,82,ink,950,'left',427);
+ pen.save();pen.translate(663,479);pen.rotate(-.115);
+ pen.strokeStyle=red;pen.lineWidth=6;pen.strokeRect(-142,-55,284,110);pen.lineWidth=2;pen.strokeRect(-132,-45,264,90);
+ type(run.win?'RESOLVED?':'USER ERROR',0,20,55,red,950,'center',244);pen.restore();
+ const labels=['DEFEATED','BANS','NERFS','SPLATS'];
+ [run.cleared+'/'+(run.solo?1:12),run.bans,run.nerfs,run.hits].forEach((v,i)=>{
+  const x=175+183*i;
+  boxAt(x-86,579,172,122,'#f3dfb8');
+  type(labels[i],x,622,24,violet,800,'center',158);type(v,x,679,46,ink,900,'center',158)
+ });
+ const size=30;
+ let y=wrap(run.line,773,run.perks?26:size);if(run.tail)wrap(run.tail,y,run.perks?25:size);
+ rule(878);
+ type('YOUR TURN',84,957,43,ink,950,'left',470);
+ type('ORIGINAL DUEL    /    '+levels[run.mode].name+'    /    '+numberOf(run.index),86,1015,27,violet,750,'left',480);
+ type('SCAN TO TAKE THE CASE  →',86,1076,32,red,900,'left',474);
+ const qr=atob(duelCodes[run.mode*12+run.index]);
+ boxAt(597,884,225,225,'white');
+ for(let i=0;i<1369;i++)if(qr.charCodeAt(i>>3)&(128>>(i%8)))boxAt(617+i%37*5,904+Math.floor(i/37)*5,5,5,'#07051a');
+ type(run.kind+'   /   GRAZES '+run.grazes,54,1188,24,mint,800,'left',395);
+ type('FICTIONAL GAME REPORT',844,1188,22,'#e3d8fb',700,'right',405);
+ return paper
+}
 
 installPack(restored,false);baseMod=restored;modStored=!!restored;setLevel(0);
 
 $('howTo').onclick=()=>{keys.clear();$('instructions').showModal()};
 $('howClose').onclick=()=>$('instructions').close();
-$('play').onclick=()=>init();$('pause').onclick=pause;$('exit').onclick=home;$('again').onclick=()=>state==='paused'?pause():init(practice);
+$('play').onclick=startRush;$('pause').onclick=pause;$('exit').onclick=home;$('again').onclick=()=>state==='paused'?pause():init(practice);
 window.addEventListener('keydown',e=>{
  let k=e.key.length===1?e.key.toLowerCase():e.key;
  if(document.querySelector('dialog[open]'))return;
  if(!$('guide').hidden){if(k==='Escape')guide(false);return}
  if(onAir&&state==='live'&&['Enter',' '].includes(k)){e.preventDefault();if(!e.repeat)advanceAir();return}
- if(k==='Tab'||e.metaKey||e.altKey||e.ctrlKey)return;
+ if(k==='Tab'||e.metaKey||e.altKey||e.ctrlKey||e.target===ranked&&k===' ')return;
+ if(state==='live'&&(k==='q'||ammoKeys.includes(k))){
+  if(!e.repeat)switchAmmo(k==='q'?(ammoChoice+1)%ammoKeys.length:ammoKeys.indexOf(k));
+  return
+ }
  if(k==='v'&&!e.repeat&&!onAir&&['home','paused','live'].includes(state)){
   equipRide(rideList[(rideList.indexOf(ride)+1)%rideList.length]);return
  }
- if(k==='Enter'&&e.target.tagName==='BUTTON'&&e.target.getClientRects().length)return;
+ if(k==='Enter'&&(e.target.tagName==='BUTTON'||e.target.tagName==='A')&&e.target.getClientRects().length)return;
  if([' ','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();
  keys.add(k);if(e.repeat)return;
  if(k==='Escape'||k==='p')pause();
  else if(state==='live'){if(k===' ')useEMP();else if(k==='e')launch();else if(k==='f')launch(true);else if('1234'.includes(k))arm(+k-1)}
- else if(k==='Enter'||k===' '){if(state==='paused')pause();else if(state!=='dying')init(practice)}
+ else if(k==='Enter'||k===' '){if(state==='paused')pause();else if(state==='home')startRush();else if(state!=='dying')init(practice)}
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
-function aim(e){if(state!=='live')return;let r=screenEl.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*W;goal=policy==='reverse'?W-x:x}
-screenEl.onpointermove=aim;screenEl.onpointerdown=e=>{screenEl.setPointerCapture(e.pointerId);aim(e)};
 let lastWheel=0;screenEl.onwheel=e=>{e.preventDefault();if(state==='live'&&performance.now()-lastWheel>190){arm((wp+(e.deltaY>0?1:3))%4);lastWheel=performance.now()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='live')pause()});
 window.onblur=()=>{if(state==='live')pause()};
@@ -3781,4 +5315,13 @@ function loop(now){
  if(garage.open)paintGarage(now/1000);else if(studio.open)previewArt(now/1000);else draw();requestAnimationFrame(loop)
 }
 requestAnimationFrame(loop)
+inviteFromHash();inviteDay();
+if(location.hash==='#rank'&&network)$('topBtn').click();
+window.addEventListener('focus',refreshSubmit);
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#rank'&&state==='home'&&!document.querySelector('dialog[open]'))openRanking()
+});
+if(location.hash==='#arena'||location.hash==='#armory'){
+ openArena(false,location.hash==='#armory'?'armory':'hall')
+}
 </script></body></html>

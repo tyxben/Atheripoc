@@ -8,7 +8,7 @@ assert.ok(snapshot.includes('| 测试玩家 | 2 | 单挑 | 地狱 | 4 | 胜 | 20
 assert.ok(snapshot.includes('abc\\_123'));
 assert.throws(()=>markdown([{...score,nick:'a|b'}]));
 const DB={prepare(){return {bind(){return {all:async()=>({results:rows.map(r=>({body:JSON.stringify(r)}))})}}}},batch:async()=>[{meta:{last_row_id:3}}]};
-const env={DB,SUBMISSIONS:'review',REVIEW_CONTACT:'local test',POST_LIMIT:{limit:async()=>({success:true})},GITHUB_REPO:'example/game',GH_TOKEN:'test-only'};
+const env={WRITE_BUDGET:'60000',READ_BUDGET:'40000',PLAYERS:DB,DB,SUBMISSIONS:'review',REVIEW_CONTACT:'local test',POST_LIMIT:{limit:async()=>({success:true})},GITHUB_REPO:'example/game',GH_TOKEN:'test-only'};
 let writes=0,file=null;
 async function mock(url,opts){
  assert.equal(url,'https://api.github.com/repos/example/game/contents/PLAYERS.md');
@@ -26,11 +26,11 @@ const test=async (route,value,origin='https://test.invalid')=>{
  const body=JSON.stringify({...value,[route==='scores'?'runId':'withdrawToken']:crypto.randomUUID()});
  return (await worker.fetch(new Request('https://test.invalid/api/'+route,{method:'POST',body,headers:{Origin:origin,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body))}}),env)).status
 };
-assert.equal(await test('scores',score),201);
+assert.equal(await test('scores',score),401);
 assert.equal(await test('scores',score,'https://other.invalid'),403);
-assert.equal(await test('scores',{...score,nick:'<a>'}),400);
+assert.equal(await test('scores',{...score,nick:'<a>'}),401);
 const card={v:1,nick,mode:1,boss:2,a:'lite',b:'fee'};
-assert.equal(await test('cards',card),201);
+assert.equal(await test('cards',card),401);
 assert.equal(await test('cards',{...card,boss:20}),400);
 assert.equal(await test('cards',{...card,pack:{version:1,title:'test',weapons:{1:{damage:-1}}}}),400);
 assert.equal(await test('cards',{...card,film:['bad']}),400);
