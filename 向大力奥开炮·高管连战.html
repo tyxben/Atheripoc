@@ -773,7 +773,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 <div id="g"><canvas id="screen"></canvas><div id="scan"></div>
 <div class="edge" id="brand"><canvas id="mark" width="19" height="18"></canvas><div>恐怖公司<small>ARCADE</small></div></div>
 <div id="home">
-<div id="stamp"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 1h22v27l-5-3-6 4-6-4-5 3z"/><path fill="#160c37" d="M8 6h14v3H8zM8 12h8v3H8zm0 6h12v3H8z"/></svg>ATHERIPOC<a id="language" class="langLink" lang="en" href="https://atheripoc-arcade-en.wty229027377.workers.dev/">English</a></div>
+<div id="stamp"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 1h22v27l-5-3-6 4-6-4-5 3z"/><path fill="#160c37" d="M8 6h14v3H8zM8 12h8v3H8zm0 6h12v3H8z"/></svg>ATHERIPOC<a id="language" class="langLink" lang="en" href="https://play.coordbound.com/en/">English</a></div>
 <div id="homeLinks"><button id="howTo" aria-haspopup="dialog">游戏说明</button><button id="file">高管图鉴 <b>12</b></button>
 <a id="sourceLink" href="https://github.com/tyxben/Atheripoc" target="_blank" rel="noopener noreferrer" title="在 GitHub 查看源码（新标签页打开）" aria-label="在 GitHub 查看源码（新标签页打开）">GitHub<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0h10v10h-2V3.4l-8.4 8.4L.2 10.4 8.6 2H2Z"/></svg></a></div>
 <canvas id="logo" width="371" height="76" aria-label="A 畜"></canvas>
@@ -848,14 +848,14 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
   <p id="nameCheck" aria-live="polite"></p>
   <div class="row"><button class="yellow" id="claimName">确认使用这个名字</button></div>
   <hr>
-  <label>换设备或切换语言站点？输入私人恢复码<input type="password" id="recoverCode" autocomplete="off" maxlength="48"></label>
+  <label>换设备或浏览器？输入私人恢复码<input type="password" id="recoverCode" autocomplete="off" maxlength="48"></label>
   <div class="row"><button id="recoverName">恢复原身份</button></div>
   <div id="humanCheck"></div>
  </section>
  <section id="idMember" hidden>
   <h3 id="meName"></h3>
   <div id="secretBox" hidden><strong>私人恢复码 · 仅显示这一次</strong>
-   <p>请妥善保存。持有码的人可以使用你的身份。切换设备或语言站点时用它恢复。请勿公开或发给客服。</p>
+   <p>请妥善保存。持有码的人可以使用你的身份。换设备或浏览器时用它恢复。请勿公开或发给客服。</p>
    <code id="secretCode"></code><div class="row"><button id="copySecret">复制恢复码</button><button class="yellow" id="savedSecret">已保存</button></div>
   </div>
   <div id="memberTools">
@@ -911,13 +911,13 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
  <footer><label>昵称<input id="alias" maxlength="12" placeholder="匿名玩家" autocomplete="off"></label><span id="arenaStatus" role="status"></span></footer>
 </dialog>
 <dialog id="leaderboard" class="panel" aria-labelledby="boardTitle">
- <header><h2 id="boardTitle">🏆 排行榜</h2><a id="rankLanguage" class="langLink" lang="en" href="https://atheripoc-arcade-en.wty229027377.workers.dev/#rank">English</a><button data-back aria-label="关闭">×</button></header>
+ <header><h2 id="boardTitle">🏆 排行榜</h2><a id="rankLanguage" class="langLink" lang="en" href="https://play.coordbound.com/en/#rank">English</a><button data-back aria-label="关闭">×</button></header>
  <section id="rank">
   <div class="row identityLine"><button id="identityBtn">设置昵称 / 恢复</button><b id="allowance"></b></div>
   <div id="runBox" hidden><strong id="pendingScore"></strong><button id="postScore">用本局冲榜</button></div>
   <div class="row" id="periods"><button data-period="day">今日</button><button data-period="week">本周</button><button data-period="all">历史</button></div>
   <div class="row filters"><select id="rankKind" aria-label="模式"></select><select id="rankMode" aria-label="难度"></select><button id="refreshRank" aria-label="刷新榜单">↻</button></div>
-  <p id="rankInfo">每天可提交 2 次，开局不扣次数。中英文站、所有模式和难度共用，北京时间 0 点重置。</p>
+  <p id="rankInfo">每天可提交 2 次，开局不扣次数。中英文、所有模式和难度共用，北京时间 0 点重置。</p>
   <div id="myPlace"></div>
   <div id="ranks" aria-live="polite"></div>
   <p>每人取最高分，同分先到优先。周一换周。连战只收原版成绩，异常成绩需复核。</p>
@@ -4136,6 +4136,10 @@ const arena=$('arena'),network=/^https?:$/.test(location.protocol)&&!!document.q
 let visiting=null,lastRun=null,scoreSent=false,requestNo=0,runSeq=0,source=null;
 let accepting=false,infoUntil=0,infoPending=null,blockedUntil=0;
 const ranked=$('rankSwitch'),leaderboard=$('leaderboard');
+if(network){
+ $('language').href='/en/';
+ $('rankLanguage').href='/en/#rank'
+}
 if(location.protocol==='file:')$('language').href='en/index.html';
 ranked.hidden=!network;
 function setRanked(on){ranked.setAttribute('aria-checked',String(on))}
@@ -5275,12 +5279,12 @@ function loop(now){
 }
 requestAnimationFrame(loop)
 inviteFromHash();inviteDay();
-if(location.hash==='#rank'&&network)$('topBtn').click();
-window.addEventListener('focus',refreshSubmit);
-window.addEventListener('hashchange',()=>{
- if(location.hash==='#rank'&&state==='home'&&!document.querySelector('dialog[open]'))openRanking()
-});
-if(location.hash==='#arena'||location.hash==='#armory'){
- openArena(false,location.hash==='#armory'?'armory':'hall')
+function openSectionLink(){
+ if(state!=='home'||!$('guide').hidden||document.querySelector('dialog[open]'))return;
+ if(location.hash==='#rank'&&network)$('topBtn').click();
+ if(location.hash==='#arena'||location.hash==='#armory')openArena(false,location.hash==='#armory'?'armory':'hall')
 }
+window.addEventListener('focus',refreshSubmit);
+window.addEventListener('hashchange',openSectionLink);
+openSectionLink();
 </script></body></html>

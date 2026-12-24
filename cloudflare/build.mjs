@@ -1,4 +1,5 @@
 // Use the exact same data validators in the standalone game and on the Worker.
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
@@ -19,3 +20,8 @@ writeFileSync('.build/validation.mjs',[
  slice('function checkCard(', 'function describe('),
  'export {checkCard,checkWeapon,readFrame};'
 ].join('\n'));
+
+// Generate both language bundles before Wrangler resolves the shared site entry.
+execFileSync(process.execPath,['../en/cloudflare/build.mjs'],{stdio:'inherit'});
+mkdirSync('.build/public/en',{recursive:true});
+writeFileSync('.build/public/en/index.html',readFileSync('../en/cloudflare/.build/public/index.html'));

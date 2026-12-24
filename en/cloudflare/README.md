@@ -1,5 +1,7 @@
 # Optional arcade service · v0.1.0
 
+The main release serves both languages from one origin. Use the top-level cloudflare directory and its build script for / and /en/. It shares one PLAYERS database and keeps gallery content in DB and DB_EN. The setup below is for a standalone English deployment.
+
 The standalone file stays offline. The generated HTML talks to its own Worker. Each site uses a separate DB for its gallery. Both Workers must bind PLAYERS to the same D1 database. Apply players.sql to that database once. Keep login and recovery data private.
 
 ## Local rehearsal

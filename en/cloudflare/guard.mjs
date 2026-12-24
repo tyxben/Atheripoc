@@ -62,10 +62,10 @@ export async function status(env){
 const unavailable=()=>Response.json({error:'closed'},{status:503,headers:{
  'Cache-Control':'no-store','X-Arcade-Budget':'closed','Retry-After':'60'
 }});
-function snapshotKey(req){
+function snapshotKey(req,scope){
  const u=new URL(req.url);
  if(req.method!=='GET')return;
- if(u.pathname==='/api/cards'||u.pathname==='/api/weapons')return u.origin+'/__arcade_v2'+u.pathname;
+ if(u.pathname==='/api/cards'||u.pathname==='/api/weapons')return u.origin+'/__arcade_v2'+(scope==='en'?'/en':'')+u.pathname;
  // Never put personalized rankings, receipts, uploads or profiles in the public cache.
  if(u.pathname!=='/api/scores'||/(?:^|;\s*)__Host-arc=/.test(req.headers.get('cookie')||''))return;
  const q=u.searchParams,kind=q.get('kind')??'rush',period=q.get('period')||'day',mode=q.get('mode')||'0';
@@ -92,7 +92,7 @@ export function protect(route){
     const {success}=await env.READ_LIMIT.limit({key:req.headers.get('CF-Connecting-IP')||'local'});
     if(!success)return Response.json({error:'rate'},{status:429,headers:{'Cache-Control':'no-store','Retry-After':'60'}})
    }
-   const cache=globalThis.caches?.default,key=cache&&snapshotKey(req);
+   const cache=globalThis.caches?.default,key=cache&&snapshotKey(req,env.GALLERY_SCOPE);
    if(key){
     const hit=await cache.match(key).catch(()=>null);
     if(hit&&Number(hit.headers.get('X-Arcade-Until'))>Date.now())return visible(hit)

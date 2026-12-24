@@ -1,6 +1,6 @@
 # Fire the Boss! · v0.1.0
 
-[Play online](https://atheripoc-arcade-en.wty229027377.workers.dev/) · [Leaderboard](https://atheripoc-arcade-en.wty229027377.workers.dev/#rank)
+[Play online](https://play.coordbound.com/en/) · [Leaderboard](https://play.coordbound.com/en/#rank)
 
 ## Custom boss portraits
 
@@ -31,9 +31,9 @@ Ban, Rate Limit and Nerf give a 1.15-second full-screen warning. Moving past the
 
 Change ammo mid-fight. Tap the icons or press 5 for Banana, 6 for Bad Egg or 7 for Poo Shot. Q cycles through all four choices. Press 0 for the original loadout. This affects new shots across weapons and stages for the current run. Damage, fire rate, charge and saved skins stay the same. Use Weapon Art to save a permanent look.
 
-Choose a permanent public name to submit a score or publish a creation. Save the recovery code privately when it appears. It restores your player identity on another device or language site. Local saves, weapons and withdrawal receipts remain in the original browser.
+Choose a permanent public name to submit a score or publish a creation. Save the recovery code privately when it appears. Switching languages on the same site keeps your identity. Use the code to restore it on another device. Local saves, weapons and withdrawal receipts remain in the original browser.
 
-Both sites share two manual submissions per player per day across all modes and difficulties. The limit resets at midnight UTC+8. Daily, weekly and all-time boards show the best result per player. Weeks start on Monday. Ties favor the earlier entry. Stock Rush is separate from Solo, Infinite, Mod and Remix. Replays are checked on submission. Flagged runs wait for manual review. Scores still rely on the game client.
+Both languages share two manual submissions per player per day across all modes and difficulties. The limit resets at midnight UTC+8. Daily, weekly and all-time boards show the best result per player. Weeks start on Monday. Ties favor the earlier entry. Stock Rush is separate from Solo, Infinite, Mod and Remix. Replays are checked on submission. Flagged runs wait for manual review. Scores still rely on the game client.
 
 [Offline game](index.html) · [Controls](README.md)
 

@@ -1,6 +1,6 @@
 # 可选共创服务 · v0.1.0
 
-直接打开游戏文件可离线玩。构建出的网页使用同源联机接口。各站点的 DB 独立存放共创作品。两个 Worker 的 PLAYERS 必须绑定同一个玩家库，在该库执行一次 players.sql。请单独保护玩家库与凭证。
+直接打开游戏文件可离线玩。构建出的网页使用同源联机接口。运行 node build.mjs 会同时构建中文首页和 /en/ 英文页。site.mjs 用同一个 Worker 提供两个版本。DB 和 DB_EN 分别存放中文和英文共创作品，两库各执行一次 schema.sql。PLAYERS 绑定共享玩家库，在该库执行一次 players.sql。请单独保护玩家库与凭证。
 
 ## 本机演练
 
@@ -9,9 +9,11 @@
 ~~~sh
 node build.mjs
 node test.mjs
+node site.test.mjs
 node ../tests/sharing.cjs
 npx wrangler@4.176.2 d1 execute atheripoc-players --local --file=players.sql
 npx wrangler@4.176.2 d1 execute atheripoc-arcade --local --file=schema.sql
+npx wrangler@4.176.2 d1 execute atheripoc-arcade-en --local --file=schema.sql
 npx wrangler@4.176.2 dev --local --ip 127.0.0.1 --port 8787 --var SUBMISSIONS:review --var REVIEW_CONTACT:test-only
 ~~~
 
@@ -56,18 +58,22 @@ npx wrangler@4.176.2 d1 execute atheripoc-arcade --local --persist-to ../../../r
 
 ## 共享排行榜
 
-在两个站点的配置中设置 Turnstile 公钥 TURN_KEY，并在 Wrangler 中分别保存密钥 TURN_SECRET。允许两个站点域名。每个网络每小时认领或恢复身份超过三次，需要通过验证。未配置验证时，后续尝试会被限流。每天两次提交的限制覆盖所有榜单。仅待复核成绩会保留回放。用 PLAYERS 中的 scores.status 和 replays.score_id 复核。将 review 改成 ok 或 hidden 会清掉回放。旧 runs 表和 GitHub 镜像不接收 beta.7 战绩。构建两个语言版本后，在双语项目根目录执行 node cloudflare/ranking.test.mjs。
+在站点配置中设置 Turnstile 公钥 TURN_KEY，在 Wrangler 中保存密钥 TURN_SECRET。允许主站域名。每个网络每小时认领或恢复身份超过三次，需要通过验证。未配置验证时，后续尝试会被限流。每天两次提交的限制覆盖所有榜单。仅待复核成绩会保留回放。用 PLAYERS 中的 scores.status 和 replays.score_id 复核。将 review 改成 ok 或 hidden 会清掉回放。旧 runs 表和 GitHub 镜像不接收 beta.7 战绩。构建两个语言版本后，在双语项目根目录执行 node cloudflare/ranking.test.mjs。
 
 ## 免费版保护
 
-普通局不请求 API。冲榜须在开局前打开开关。旧站升级前在共享 PLAYERS 库执行一次 guard.sql，新站 players.sql 已包含。双站保留 WRITE_BUDGET，设为 "0" 停止新写入，保留撤回、举报、退出。开局、成绩、作品和身份操作分别预留 8、18、20、24 单位，每个 UTC 日中英文共享 60000 单位，75% 提醒。单位是保守估算，实际额度以 Cloudflare 为准。匿名榜和公开摘要最多缓存 60 秒，个人资料和完整作品绕过缓存。构建后执行 node guard.test.mjs 和 node ../tests/free.cjs。
+普通局不请求 API。冲榜须在开局前打开开关。旧站升级前在共享 PLAYERS 库执行一次 guard.sql，新站 players.sql 已包含。保留 WRITE_BUDGET，设为 "0" 停止新写入，保留撤回、举报、退出。开局、成绩、作品和身份操作分别预留 8、18、20、24 单位，每个 UTC 日中英文共享 60000 单位，75% 提醒。单位是保守估算，实际额度以 Cloudflare 为准。匿名榜和公开摘要最多缓存 60 秒，个人资料和完整作品绕过缓存。构建后执行 node guard.test.mjs 和 node ../tests/free.cjs。
 
-旧版每日一次的 PLAYERS 库先保存恢复点，再将 two-scores.sql 作为完整文件执行一次，随后更新两站。已有 slot 字段时跳过此迁移。新安装直接使用 players.sql。中英文站每天共用两次提交机会。
+旧版每日一次的 PLAYERS 库先保存恢复点，再将 two-scores.sql 作为完整文件执行一次，随后更新站点。已有 slot 字段时跳过此迁移。新安装直接使用 players.sql。中英文每天共用两次提交机会。
 
 ### 双语共享的读取保护
 
-两个 Worker 须绑定同一个 PLAYERS 库，沿用每分钟限流。在启动新版前对该库执行最新的 guard.sql，可重复执行。两个站点保持相同的 READ_BUDGET（默认 40000）和 WRITE_BUDGET（默认 60000）。缺失、值非法或设为 0 时会停用对应的受保护操作。两项额度均在北京时间 08:00 重置。玩家提交次数仍在北京时间 00:00 重置。
+中英文共用 PLAYERS 库并沿用每分钟限流。在启动新版前对该库执行最新的 guard.sql，可重复执行。设置 READ_BUDGET（默认 40000）和 WRITE_BUDGET（默认 60000）。缺失、值非法或设为 0 时会停用对应的受保护操作。两项额度均在北京时间 08:00 重置。玩家提交次数仍在北京时间 00:00 重置。
 
 - GET 未命中公开缓存时才消耗读取名额。每个 Worker 实例一次最多预留 8 个，避免每次访问都写一次计数。实例回收时未用余额作废，额度可能提前用完。读取额度耗尽后仍可返回有效的公开缓存。个性化数据不走共享缓存。
 - 写入独立计量，按操作预留估算单位。举报、撤回、投稿状态查询、退出仍受限流，保留处理通道。读保护不会关停这些操作。
 - 两项数字都是应用预算。命中缓存、被拒绝和超出限额的 API 调用仍可能计入 Worker 请求。每次读取预留会使用 D1，查询的行数各不相同。该机制不能限制付费账户总账单。保持 Free 套餐，不启用按量计费服务。普通单机游戏由静态资源直接提供。
+
+### 同域切换
+
+中文首页 / 和英文首页 /en/ 共用登录 Cookie、排行榜、冲榜次数和通关进度。文字校验规则不同，二创配置和头像按语言分别保存。武器外观与装备库在同一浏览器内共用。中文广场使用 /api/cards 和 /api/weapons，英文广场使用 /en/api/cards 和 /en/api/weapons。两种语言的公开缓存和撤回凭证分别存放，审核时请选对应的作品库。
