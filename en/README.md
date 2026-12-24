@@ -93,6 +93,17 @@ The unlock lives in this browser. Practice, mods and community duels do not gran
 
 </details>
 
+## Be the Boss
+
+[Try a ready-made fight](https://play.coordbound.com/en/#forge-demo) or open [Mod Lab](https://play.coordbound.com/en/#forge). Pick a stage, then choose **Be the Boss**. The demo gives your boss a spending problem. Catch **Free Trial** for double fire rate and lose Pulse for five seconds.
+
+1. Give the opening policy a name, a duration and a taunt. Pick an extra effect, a second policy and a barrage. Click **Test fight** and exit to return to your draft.
+2. In **Random drops**, choose an item, set **Drop pool** to **Included**, and choose its cost. Repeat for other items. Move under a falling item to catch it. Watch for the warning sign.
+3. Choose a weapon effect in **Weapons** or the gallery weapon editor. Beam supports Pierce, Blast and Burn. Projectile weapons can also split or rebound. Splat stays unchanged.
+4. **Get link** shares this boss, the difficulty, text, weapon settings and items. Anyone with the link can play or remix it. Portraits, skill icons, weapon images, player accounts and replays stay out of the link. The PNG report QR still opens the matching original duel.
+
+Challenge stats belong to this browser. The last 12 designs keep a win count, best score and average fight duration. Link play and new mechanics do not spend ranked attempts. **Gallery** opens a separate review form. Only approved submissions appear publicly. You can still edit, test and export [a JSON mod](mods/forge.json) offline.
+
 ## Share a single weapon
 
 Open **Arcade Hub → Weapons**, select a saved weapon and choose **Create & share**. Give it a name, draw its ammo and icon, and tune the firing interval and damage. Splat keeps its fixed stats. Save a local copy before playing. On hosts accepting submissions, choose **Submit**. Other players can see it after approval. Use **My submissions and withdrawal** to check its status or withdraw.

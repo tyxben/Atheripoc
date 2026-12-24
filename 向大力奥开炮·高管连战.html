@@ -788,6 +788,42 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
  #faceCanvas{grid-row:1/4;width:min(100%,45dvh)}
  #faceEditor header,#faceEditor footer{padding:.5em .9em}
 }
+#skillBadge,#badgePreview{width:2.5em;height:2.5em;object-fit:contain;vertical-align:middle;image-rendering:auto}
+#skillBadge{width:1.65em;height:1.65em;margin-right:.42em}
+#badgeRow{display:flex;align-items:center;gap:.45em;flex-wrap:wrap;margin:.4em 0}
+#director,#bossInvite section{padding:.85em;background:linear-gradient(135deg,#1c1940,#11102d);border:1px solid #5e5795;margin-top:.8em}
+#director small,#bossInvite small,#traitHelp,#shareTraitHelp{display:block;color:#b9b4dc;font-size:.9em;line-height:1.45;margin-top:.4em;overflow-wrap:anywhere}
+.forgeHeader,.forgeActions,#poolTags{display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+.forgeHeader{justify-content:space-between}
+.forgeHeader strong,#linkBossName{color:#ffe66b;font-size:1.17em}
+.forgeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em;margin:.65em 0}
+#director details{border-top:1px solid #484078;padding:.25em 0}
+#director summary{color:#83ffea;font-size:1em;padding:.6em .15em}
+#director button,#bossInvite .row button{min-height:38px;padding:.55em .78em;color:#e1e2ff;background:#312957;border:1px solid #8072bd;font-weight:800}
+#director #testBoss,#bossInvite #acceptBoss{background:#ffe568;color:#261333;border-color:#ffeb91}
+#director #sendBoss,#bossInvite #copyBoss,#poolTags button{background:#153747;color:#91fff3;border-color:#459aab}
+#poolTags button{margin-top:.3em;font-size:.93em}
+#director #buildInfo,#linkSummary{display:block;font-weight:700;color:#f6eeb9;line-height:1.55;margin:.4em 0 .7em;overflow-wrap:anywhere;white-space:pre-line}
+#director #bossMode{width:auto;flex:1;margin:0}
+.forgeActions button{flex:auto}
+#forgeMessage,#bossNote{margin:0;color:#ffb798;line-height:1.5;overflow-wrap:anywhere}
+#forgeMessage:not(:empty),#bossNote:not(:empty){margin:.55em 0}
+#shareTraitLabel,#shareTraitHelp{grid-column:1/-1}
+#shareEffect,#bossURL{color:white;background:#0d0a26;border:1px solid #7165a0;padding:.5em;width:100%;margin-top:.3em;user-select:text;font:inherit}
+#bossInvite{width:min(94vw,458px);max-height:91dvh;overflow:auto;text-align:left}
+#bossInvite section{margin:0;padding:1.15em}
+#bossInvite header{display:flex;justify-content:space-between;padding:.75em 1em;align-items:center}
+#bossInvite h2{margin:0;font-size:1.1em;color:#adffef}
+#leaveBoss{font-size:1.5em;width:36px;height:36px}
+#bossInvite .row{padding:.8em 0 0;gap:.55em;display:flex;flex-wrap:wrap}
+#bossInvite .row button{flex:auto}
+#privateLink{margin-top:.75em}
+#lootLine{position:absolute;left:50%;transform:translateX(-50%);top:23%;max-width:92%;width:max-content;background:#121027e6;color:#88ffdb;border:1px solid #53aeab;padding:.25em .55em;font-size:clamp(11px,1.65vh,16px);text-align:center;pointer-events:none}
+@media(max-aspect-ratio:9/10){#lootLine{top:27%}}
+@media(max-width:500px){#director{padding:.65em}#director button{padding:.42em .55em}.forgeActions>*{flex:1 1 42%}#director #bossMode{flex:1 1 42%}}
+.forgeNav{display:flex;flex-wrap:wrap;gap:.45em;margin:.65em 0}
+.forgeNav button{color:#94ffec;border:1px solid #367982;background:#11334c;padding:.6em;flex:auto;font-size:.94em}
+#poolTags{font-size:.9em;color:#b3adcf}
 </style></head><body>
 <div id="g"><canvas id="screen"></canvas><div id="scan"></div>
 <div class="edge" id="brand"><canvas id="mark" width="19" height="18"></canvas><div>恐怖公司<small>ARCADE</small></div></div>
@@ -807,11 +843,11 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 <div id="board"></div><button id="return">返回标题</button>
 <small>v0.1.0 · 虚构讽刺游戏 · 人物、招式和台词均为原创</small></div>
 <div id="hud" hidden>
-<div id="playHint" hidden>左右滑动 · 自动开火</div><div id="self"><div id="hearts"></div><div id="points"></div></div>
+<div id="lootLine" hidden role="status"></div><div id="playHint" hidden>左右滑动 · 自动开火</div><div id="self"><div id="hearts"></div><div id="points"></div></div>
 <button id="dunk" aria-keyshortcuts="E" title="造成 5 点伤害攒 1 点，满 100 点按 E 或点击糊脸"><span id="powerDefault">💩</span><canvas id="powerCustom" width="80" height="80" hidden></canvas><div id="powerLabel"><small id="powerName" hidden></small><strong id="charge"></strong></div><kbd>E</kbd></button>
 <button id="goldBomb" aria-keyshortcuts="F" hidden aria-label="黄金炸弹，每局一枚，按 F 发射" title="黄金炸弹 · 每局一枚 · 520 伤害 · 不消耗💩值"><canvas width="84" height="84"></canvas><b>王炸 ×1</b><kbd>F</kbd></button>
 <div id="hp"><div id="readout"><span id="name"></span><span id="percent"></span></div><div id="bar"><div id="fill"></div></div></div>
-<div id="talk" hidden></div><div id="policyNotice" hidden><b id="policyQuote"></b><small id="policyHint"></small></div><div id="combatDock"><div id="load"></div><div id="ammoQuick" role="group" aria-label="切换弹药 · Q 循环"></div></div></div>
+<div id="talk" hidden></div><div id="policyNotice" hidden><img id="skillBadge" alt="" hidden><b id="policyQuote"></b><small id="policyHint"></small></div><div id="combatDock"><div id="load"></div><div id="ammoQuick" role="group" aria-label="切换弹药 · Q 循环"></div></div></div>
 <div id="apology" hidden>
  <div id="apologyCard" role="group" aria-label="创始人的道歉">
   <header><span id="micLabel"></span><i id="micMeter"></i></header>
@@ -961,6 +997,17 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
  <div class="row"><button class="yellow" id="fireAppeal" autofocus>换个渠道申诉　▶ 开炮</button></div>
  <small>左右移动，自动开火。遇到公关稿就换霰弹炮。</small>
 </dialog>
+<dialog id="bossInvite" class="panel" aria-labelledby="bossHeading">
+ <header><h2 id="bossHeading">我来当 Boss</h2><button id="leaveBoss" aria-label="关闭">×</button></header>
+ <section>
+  <strong id="linkBossName"></strong>
+  <p id="linkSummary"></p><small id="bossRecord"></small>
+  <div id="privateLink"><label>挑战链接<input id="bossURL" readonly></label>
+   <small>链接包含关卡文字和玩法，拿到链接的人都能查看、改编。不会发布到广场。</small></div>
+  <p id="bossNote" role="status"></p>
+  <div class="row"><button id="copyBoss">复制链接</button><button id="forkBoss">继续二创</button><button id="acceptBoss">挑战</button></div>
+ </section>
+</dialog>
 <dialog class="panel" id="duel" aria-labelledby="duelTitle">
  <header><h2 id="duelTitle">好友转来了一张工单</h2><button data-back aria-label="关闭">×</button></header>
  <section><h3 id="duelName"></h3><p id="duelTip"></p></section>
@@ -1012,6 +1059,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
    <label>发布昵称<input id="gunNick" maxlength="12" placeholder="匿名玩家" autocomplete="off"></label>
    <label>伤害<input id="shareDamage" type="number" min="1" max="100"></label>
    <label>间隔（秒）<input id="shareRate" type="number" min=".04" max="2" step="any"></label>
+   <label id="shareTraitLabel">武器机制<select id="shareEffect"></select></label><small id="shareTraitHelp"></small>
    <small id="gunCredit"></small>
   </div>
   <div id="skinTabs" role="group" aria-label="选择武器"></div>
@@ -1068,6 +1116,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
  <header><h2 id="modHeading">二创工坊</h2><small id="faceStage">01 / 12</small><button id="modClose" aria-label="取消并关闭">×</button></header>
  <div class="editBody">
   <div class="modRow"><label>作品名<input id="modTitle" maxlength="24"></label><label>作者（选填）<input id="modAuthor" maxlength="24" autocomplete="off"></label></div>
+  <div class="forgeNav"><button id="bossJump">我来当 Boss · 技能和掉落 ↓</button><button id="gunJump">武器制作 ↓</button></div>
   <div id="modFields">
    <aside>
     <select id="modLevel" aria-label="选择关卡"></select>
@@ -1086,6 +1135,49 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
     <label>落败时<input id="modOutro" maxlength="22"></label>
    </div>
   </div>
+  <section id="director">
+   <div class="forgeHeader"><strong>我来当 Boss</strong><button id="forgeDemo">套用整活示例</button></div>
+   <div class="forgeGrid">
+    <label>弹幕<select id="waveEdit"></select></label>
+    <label>第二招<select id="ruleTwo"></select></label>
+   </div>
+   <output id="buildInfo"></output>
+   <div class="forgeActions">
+    <select id="bossMode" aria-label="挑战难度"></select>
+    <button id="testBoss">试打本关</button><button id="sendBoss">生成链接</button><button id="submitBoss">去投稿</button>
+   </div>
+   <small>分享本关、武器参数和掉落。图片留在本机。试打不冲榜，退出可接着改。</small>
+   <p id="forgeMessage" role="status"></p>
+   <details id="skillEdit">
+    <summary>技能编辑器 · 自定义第一招</summary>
+    <div class="forgeGrid">
+     <label>技能名称<input id="skillName" maxlength="16" placeholder="填入名称启用"></label>
+     <label>持续秒数<input id="skillTime" type="number" min=".5" max="8" step=".1"></label>
+     <label>发动时追加<select id="skillExtra"></select></label>
+     <label>技能台词<input id="skillQuote" maxlength="22" placeholder="选填"></label>
+    </div>
+    <small>以「首个政策」为基础，每次发动它都追加效果。清空技能名可关闭。</small>
+    <div id="badgeRow"><img id="badgePreview" alt="" hidden>
+     <input type="file" id="badgeFile" accept="image/png,image/jpeg,image/webp" hidden>
+     <button id="badgePick">上传技能图标</button>
+     <button id="badgeRemove" disabled>清除图标</button>
+    </div>
+    <small>PNG / JPG / WebP · 8 MB · 压缩至 64 × 64，仅本机。</small>
+   </details>
+   <details id="dropEdit">
+    <summary>随机掉落 · 道具制作</summary>
+    <div class="forgeGrid">
+     <label>掉落间隔（秒）<input id="dropGap" type="number" min="4" max="20" step="1" value="7"></label>
+     <label>选择道具<select id="dropPick"></select><small id="dropHint"></small></label>
+     <label>自定义名称<input id="dropName" maxlength="14"></label>
+     <label>副作用<select id="dropPrice"></select></label>
+     <label id="durationLabel">持续秒数<input id="dropTime" type="number" min="1" max="8" step=".5"></label>
+     <label>随机池<select id="dropEnable"><option value="">不掉落</option><option value="1">加入随机池</option></select></label>
+    </div>
+    <small>只掉落已加入的道具。移动接住，带 ⚠ 的有代价。</small>
+    <div id="poolTags"></div>
+   </details>
+  </section>
   <section id="gunEditor">
    <div class="gunTop"><strong>武器制作</strong><button id="gunExample">套用示例</button><button id="gunReset">还原</button><button id="gunOut">单独导出</button></div>
    <div id="gunValues">
@@ -1094,6 +1186,7 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
     <label>单发伤害<input type="number" id="gunDamage" min="1" max="100" step="1"></label>
     <label>间隔（秒）<input type="number" id="gunRate" min=".04" max="2" step="any"></label>
    </div>
+   <label>武器机制<select id="gunEffect"></select></label><small id="traitHelp"></small>
   </section>
   <div class="modTools"><button id="modDemo">载入示例</button><button id="modImport">导入 JSON</button><button id="modExport">导出 JSON</button><input type="file" id="modFile" accept=".json,application/json" hidden></div>
   <p id="modMessage" role="status"></p>
@@ -2666,7 +2759,150 @@ function stopPolicy(notify=false){
   say(msg,1.05);policyGrace=.85;tone(470,1080,.16,.045,'triangle')
  }
 }
+// Remix combat state belongs to one stage. Ordinary runs never roll for drops.
+const gunLabels={split:'分裂',bounce:'回弹',pierce:'穿透',blast:'爆破',burn:'灼烧'};
+const gunTips={
+ split:'飞行 0.13 秒后分为两发，各造成 70% 伤害。',
+ bounce:'击中后反弹，再追击一次，造成 60% 伤害。',
+ pierce:'打中护盾机还能穿透，对 Boss 造成原伤害的 60%。',
+ blast:'直接命中额外造成 30% 伤害，波及附近的护盾机。',
+ burn:'点燃目标 2 秒，每半秒追加 35% 伤害。重复命中刷新时间。'
+};
+const itemDefs={
+ heart:['♥','退款成功','回 1 心','#ff87a2'],
+ shield:['◇','离线部署','挡 1 次伤害','#95faff'],
+ rapid:['»','无限额度','双倍射速','#ffdc56'],
+ charge:['★','民意收集器','糊脸充满','#ffc499'],
+ appeal:['§','申诉通过','取消政策','#aaff92'],
+ power:['↑','竞品发布','主炮双倍伤害','#eaabff']
+};
+const priceLabels={free:'无代价',fuel:'扣 20 能量',pulse:'脉冲冷却 5 秒'};
+const patternNames={fan:'扇形齐射',spiral:'旋转弹幕',cross:'交叉火力',rain:'缺口弹雨'};
+const extraNames={none:'无附加效果',drain:'抽走 30% 能量',heal:'回血 6%',pulse:'脉冲锁 6 秒',salvo:'追加五连射'};
+const traitFor=i=>activeMod?.weapons?.[i+1]?.effect;
+const stagePatch=()=>activeMod?.bosses?.[phase+1];
+function customSkill(id){return id&&id===rotations[phase][0]?stagePatch()?.skill:null}
+function skillTrigger(skill){
+ if(!skill)return;
+ if(skill.extra==='drain')fuel=Math.floor(fuel*.7);
+ if(skill.extra==='heal'&&boss.hp>0)boss.hp=Math.min(maxHp,boss.hp+Math.ceil(maxHp*.06));
+ if(skill.extra==='pulse')emp=Math.max(emp,6);
+ if(skill.extra==='salvo')for(let j=-2;j<=2;j++)attack(boss.x,boss.y+44,j*.25,114)
+}
+function patternWave(pattern,v,ang){
+ const x=boss.x,y=boss.y+43;
+ if(pattern==='fan')for(let j=-3;j<=3;j++)attack(x,y,ang+j*.21,v+9);
+ if(pattern==='spiral'){
+  for(let j=0;j<8;j++){
+   const a=age*1.7+j*Math.PI/4;
+   foes.push({x,y,dx:Math.sin(a)*v,dy:Math.cos(a)*v,r:4,spiral:true})
+  }
+ }
+ if(pattern==='cross')for(let j=-3;j<=3;j++)foes.push({x:clamp(x+j*28,6,W-6),y,dx:(player.x-j*34-x)*115/(player.y-y),dy:115,r:4});
+ if(pattern==='rain'){
+  const gapX=clamp(player.x+Math.sin(age)*60,28,W-28);
+  for(let col=12;col<W;col+=24)if(Math.abs(col-gapX)>26)attack(col,y,0,v+16)
+ }
+}
+let supply=null;
+function resetSupply(){
+ supply=activeMod?.drops?{next:1.25,loot:null,shield:false,rapid:0,power:0,notice:'',left:0}:null;
+ $('lootLine').hidden=true
+}
+function pickup(item){
+ const k=item.kind;
+ if(k==='heart')lives=Math.min(levels[difficulty].hearts,lives+1);
+ if(k==='shield')supply.shield=true;
+ if(k==='charge')fuel=500;
+ if(k==='rapid'||k==='power')supply[k]=item.seconds;
+ if(k==='appeal'){
+  stopPolicy(true);nextPolicy=Math.max(nextPolicy,4)
+ }
+ if(item.price==='fuel')fuel=Math.max(0,fuel-100);
+ if(item.price==='pulse')emp=Math.max(emp,5);
+ const def=itemDefs[k];
+ supply.notice=(item.name||def[1])+' · '+def[2]+(item.price==='free'?'':' · '+priceLabels[item.price]);
+ supply.left=1.65;burst(player.x,player.y,def[3],13);tone(620,1250,.14,.04)
+}
+function tickSupply(dt){
+ const s=supply;if(!s)return;
+ for(const key of ['rapid','power','left'])s[key]=Math.max(0,s[key]-dt);
+ if((s.next-=dt)<=0&&!s.loot){
+  const pool=activeMod.drops;
+  s.next=pool.every;
+  s.loot={item:pool.items[Math.floor(rand()*pool.items.length)],x:W*(.26+rand()*.48),y:boss.y+54}
+ }
+ const drop=s.loot;
+ if(drop){
+  drop.y+=dt*106;
+  if(Math.abs(player.y-drop.y)<=18&&Math.abs(player.x-drop.x)<=23){pickup(drop.item);s.loot=null}
+  else if(drop.y>player.y+22)s.loot=null
+ }
+ const chips=[];
+ if(s.loot){
+  const item=s.loot.item;
+  chips.push(itemDefs[item.kind][2]+(item.price==='free'?'':'  ⚠ '+priceLabels[item.price]))
+ }
+ if(s.left)chips.push(s.notice);
+ else{
+  if(s.shield)chips.push('◇ '+itemDefs.shield[1]);
+  for(const k of ['rapid','power'])if(s[k])chips.push(itemDefs[k][2]+' '+Math.ceil(s[k])+'s')
+ }
+ const el=$('lootLine'),text=chips.join(' · ');
+ if(el.textContent!==text)el.textContent=text;
+ el.hidden=!text
+}
+function drawLoot(){
+ const drop=supply?.loot;if(!drop||transition||state==='dying')return;
+ const {item,x,y}=drop,[icon,name,,col]=itemDefs[item.kind];
+ const tag=(item.name||name)+(item.price==='free'?'':' ⚠');
+ const w=Math.min(158,Math.max(42,tag.length*9+10)),tx=clamp(x,w/2+1,W-w/2-1);
+ box(x-10,y-10,21,21,V);ring(x,y,12+Math.sin(time*6),col,2);label(icon,x,y+5,15,col);
+ box(tx-w/2,y-31,w,13,V);label(tag,tx,y-21,9,col);
+
+}
+function gunImpact(t,p){
+ const i=p.i,kind=p.lite||p.echo?null:traitFor(i),raw=weapons[i].d;
+ const v=p.lite?1:Math.max(1,round(raw*(p.mult||1)*(supply?.power?2:1)));
+ damage(t,kind==='blast'?round(v*1.3):v,p.x,i,false,p.skin);
+ if(!kind||policy==='ban'||policy==='lite')return;
+ if(kind==='pierce'&&t!==boss)damage(boss,Math.ceil(v*.6),p.x,i,false,p.skin);
+ if(kind==='blast'){
+  for(const d of [...drones])if(d!==t&&Math.abs(d.x-t.x)<190)damage(d,Math.ceil(v*.5),d.x,i,false,p.skin);
+  burst(t.x,t.y,gold,6)
+ }
+ if(kind==='burn'&&t.hp>0){
+  t.burn={ticks:4,next:t.burn?.next??.5,value:Math.ceil(v*.35),i,skin:p.skin}
+ }
+ if(kind==='bounce'&&shots.length<240){
+  shots.push({...p,echo:.15,life:2,mult:.6,x:p.x,y:t.y+(t===boss?55:22),dy:175,dx:p.x<t.x?-140:140})
+ }
+}
+function tickBurn(t,dt){
+ const b=t.burn;if(!b)return;
+ if((b.next-=dt)>0)return;
+ b.next+=.5;
+ if(!(--b.ticks))delete t.burn;
+ damage(t,b.value,t.x,b.i,false,b.skin);burst(t.x,t.y+14,'#ff802b',5)
+}
+function specialShot(p,dt){
+ if(p.echo){
+  if((p.life-=dt)<=0){p.dead=true;return}
+  p.echo-=dt;
+  if(p.echo<=0){
+   p.echo=-1;
+   const t=target(p.x),a=Math.atan2(t.y-p.y,t.x-p.x);
+   p.dx=Math.cos(a)*380;p.dy=Math.sin(a)*380
+  }
+  return
+ }
+ if(p.split>0&&(p.split-=dt)<=0){
+  p.mult=.7;p.dx-=42;
+  if(shots.length<240)shots.push({...p,dx:p.dx+84})
+ }
+}
 function policyLength(id){
+ const custom=customSkill(id);if(custom)return custom.seconds;
  const seconds=rules[id].seconds;
  if(activeMod?.duration?.[id]||activeMod?.bosses?.[phase+1]?.policies)return seconds;
  return pacing[phase].control?.[id]??seconds
@@ -2694,6 +2930,7 @@ function beginPolicy(){
  if(policy==='delay'||policy==='reverse'){goal=queuedX=player.x;delayed=[]}
  if(policy==='zone')player.x=clamp(player.x,W*.25,W*.75);
  shake=3;burst(player.x,player.y,policy==='ban'?pink:'#dc83ff',14,46);
+ skillTrigger(customSkill(policy));
  modEvent('policy');tone(420,49,.32,.06,'sawtooth')
 }
 function tickPolicy(dt){
@@ -2792,8 +3029,11 @@ function policyHUD(){
  eb.title=lock?'政策生效中，无法使用':'脉冲清屏 (空格)';
  pulseText.textContent=lock?'已锁定':emp>0?'脉冲 '+Math.ceil(emp)+'s':'⚡ 脉冲';
  if(!id)return;
- const def=rules[id];
- const line=board[phase].policyQuote||(phase===lastBoss?founderQuotes[id]||def.quote:phase===2&&id==='ban'?'封号！炮口停用，炮管照常计费！':def.quote);
+ const custom=customSkill(id),def=rules[id];
+ const badge=custom&&activeMod.badges?.[phase+1],image=$('skillBadge');
+ image.hidden=!badge;
+ if(badge&&image.getAttribute('src')!==badge)image.src=badge;
+ const line=custom?.quote||board[phase].policyQuote||(phase===lastBoss?founderQuotes[id]||def.quote:phase===2&&id==='ban'?'封号！炮口停用，炮管照常计费！':def.quote);
  const quote=board[phase].name+'  「'+line+'」';
  const globalControl=['ban','lite','quota'].includes(id);
  notice.dataset.control=globalControl?id:'';
@@ -2804,7 +3044,8 @@ function policyHUD(){
  notice.classList.toggle('ban',id==='ban'&&!pending);
  notice.style.setProperty('--remaining',remaining/(pending?leadTime:policyLength(policy))*100+'%');
  if($('policyQuote').textContent!==quote)$('policyQuote').textContent=quote;
- $('policyHint').textContent=label+' · '+def.name+' · '+hint+' · '+ms.toFixed(1)+'s'
+ const caption=custom?custom.name+' · '+def.name+(custom.extra==='none'?'':' + '+extraNames[custom.extra]):label+' · '+def.name+' · '+hint;
+ $('policyHint').textContent=caption+' · '+ms.toFixed(1)+'s'
 }
 // The whole arena is affected. The sweep is a timer, never a collision test.
 function drawControlField(){
@@ -2864,14 +3105,16 @@ function tone(a,b,d,v=.04,type='square'){
  s.type=type;s.frequency.setValueAtTime(a,t);s.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(audio.destination);s.start();s.stop(t+d)
 }
 $('off').style.display='none';$('sound').onclick=()=>{unlock();sound=!sound;$('off').style.display=sound?'none':'';tone(500,900,.15)};
-function burst(x,y,col,n,speed=85){for(let i=0;i<n;i++){let a=rand()*6.283,v=rand()*speed;pieces.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,t:.13+rand()*.37,col:i%4===0?white:col,r:1+rand()*2.6})}}
+function burst(x,y,col,n,speed=85){for(let i=0;i<n&&(!activeMod||pieces.length<850);i++){let a=rand()*6.283,v=rand()*speed;pieces.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,t:.13+rand()*.37,col:i%4===0?white:col,r:1+rand()*2.6})}}
 function say(t,d=2.2){$('talk').classList.toggle('hot',splat>0||t.includes('败北语音'));$('talk').classList.toggle('notice',t.includes('本局战报'));$('talk').textContent=t;banner=d}
 function show(s){
+ $('exit').textContent=visiting?.resume?'返回编辑':plainExit;
  dragFinger=null;
  $('dispatchLine').hidden=$('reportActions').hidden=s!=='won'&&s!=='lost';
  $('duelStatus').hidden=true;
  $('pauseRide').hidden=s!=='paused';$('rideToast').hidden=true;
  if(s==='home')broadcast(0);
+ if(s!=='live')$('lootLine').hidden=true;
  $('apology').hidden=!onAir||s!=='live';
  state=s;let h=s==='home',live=s==='live';$('hud').inert=!live||!!onAir;$('home').hidden=!h;$('mods').hidden=!h;$('gear').hidden=!h&&(s!=='paused'||!!visiting);$('brand').hidden=!h;$('hud').hidden=h;$('end').hidden=h||live||s==='dying';$('pause').hidden=!live;$('screen').style.cursor=live?'crosshair':'default';keys.clear();
  $('goldAward').hidden=true;$('rankBtn').hidden=true;$('shareBtn').hidden=$('watchBtn').hidden=s!=='won'&&s!=='lost';
@@ -3171,10 +3414,11 @@ const pacing=board.map((_,i)=>({
  warning:1.08-.02*i
 }));
 function stage(i){
+ resetSupply();delete boss.burn;
  if(variant){variant.used=false;variant.contract=null;variant.shield=owns('backup')}
  shotAt=-1;
  aired=false;broadcast(0);volley=null;counterIndex=counterClock=0;
- stopPolicy();grazeGlow=grazeStreak=grace=0;nextPolicy=pacing[i].firstPolicy;turn=0;policyGrace=0;hitReply=false;
+ stopPolicy();grazeGlow=grazeStreak=grace=0;nextPolicy=activeMod?.bosses?.[i+1]?.skill?1.3:pacing[i].firstPolicy;turn=0;policyGrace=0;hitReply=false;
  hitCount=0;flight=splat=0;goldFlying=goldSplash=false;phase=i;age=0;tipped=false;chatter=0;gap=pacing[i].opening;spawn=2.6;laser=0;foes=[];shots=[];drones=[];
  maxHp=board[i].hp;boss.hp=maxHp;boss.hit=0;
  $('hud').style.setProperty('--accent',board[i].col);
@@ -3187,7 +3431,7 @@ function stage(i){
  say(instant?'无限糊脸　按 E 或点 💩 连续砸！':board[i].name+'  「'+board[i].quotes[0]+'」',2.2)
 }
 function clearDesk(){
- stopPolicy();
+ $('lootLine').hidden=true;stopPolicy();
  foes=[];shots=[];laser=0;volley=null;shake=5;burst(boss.x,boss.y,board[phase].col,100,170);
  tone(155,30,.48,.09,'sawtooth');score+=500;
  if(practice<0&&phase<lastBoss){
@@ -3201,6 +3445,7 @@ function clearDesk(){
 }
 
 function finish(win){
+ const summary=visiting?.design?bossStats(visiting.design,win):'';
  if(!variant&&practice<0&&!activeMod){best=Math.max(best,score);saveRecord(bestKey(),best)}
  captureFrame(true);show(win?'won':'lost');modEvent('finish');
  $('result').textContent=win?(practice<0?'全网熄灯！':'单挑成功！'):'信号中断';
@@ -3208,13 +3453,14 @@ function finish(win){
  $('endText').textContent=(win?(practice<0?'十二人全员下线。'+board[lastBoss].name+'申请申诉。\n系统回复「请先登录。」':board[phase].name+'  「'+lastWords[phase]+'」'):'第 '+numberOf(phase)+' 关　'+board[phase].move+'\n'+board[phase].tip)+'\n'+status+'\n'+levels[difficulty].name+'　·　擦弹 '+grazes+' 次　·　💩 '+dunks+' 次';
  if(win)awardGold();
  settle(win);closeTicket(win);variantFinish(win);resolveSpecial(win);
+ if(summary){$('duelStatus').textContent=summary;$('duelStatus').hidden=false}
  $('again').textContent=practice<0?'再来一局':'再次挑战';tone(win?220:330,win?1320:45,.65,.08)
 }
 function pause(){
  if(state==='live'){
   show('paused');$('result').textContent='暂停中';
   const id=policy||pending;
-  const status=id?rules[id].name+'  ·  '+rules[id].hint:'弹幕可以躲，政策必中，只能等倒计时结束。';
+  const status=id?(customSkill(id)?.name||rules[id].name)+'  ·  '+rules[id].hint:'弹幕可以躲，政策必中，只能等倒计时结束。';
   $('endText').textContent=status+'\n'+(instant?'无限糊脸练习  ·  按 E 或点 💩 连续砸。':'左右移动，1–4 换炮，5–7 换弹，0 原配，Q 循环。\n霰弹打橙弹，激光破盾，追踪弹自动寻敌。\n空格放脉冲，💩值满 100 后按 E 糊脸。')+'\n封号只能躲。降智只能用体验枪。\n倒计时结束自动恢复，脉冲不能解除政策。';
   if(variant)$('endText').textContent+='\n'+variantTitle()+' · '+variant.perks.map(k=>benefits[k][0]+(k==='veto'?' ×'+variant.veto:'')).join(' / ');
   $('again').textContent='继续战斗'
@@ -3239,13 +3485,13 @@ function fire(){
   cd+=.26;shots.push({x:player.x,y:player.y-10,dx:0,dy:-335,i:0,lite:true});
   tone(185,120,.08,.015);return
  }
- let w=weapons[wp];cd+=policy==='quota' ? .7 : w.rate;
+ let w=weapons[wp];cd+=policy==='quota' ? .7 : w.rate/(supply?.rapid?2:1);
  if(policy!=='quota')readyAt[wp]=time+cd;
- function bullet(x,vx,vy){shots.push({x:player.x+x,y:player.y-10,dx:vx,dy:vy,i:wp,skin:roundArt(wp)})}
+ function bullet(x,vx,vy){shots.push({x:player.x+x,y:player.y-10,dx:vx,dy:vy,i:wp,skin:roundArt(wp),split:traitFor(wp)==='split' ? .13 : 0})}
  if(wp===0){bullet(-8,0,-440);bullet(8,0,-440);tone(780,230,.08,.018)}
  if(wp===1){for(let i=-3;i<=3;i++)bullet(i*1.8,i*30,-360);tone(135,33,.23,.08,'sawtooth');shake=1.5}
  if(wp===3){bullet(-11,-52,-204);bullet(11,52,-204);tone(235,83,.24,.04,'sawtooth')}
- if(wp===2){lastRay=.1;let hit=rayHit();if(hit)damage(hit,w.d,player.x);if(rand()<.3)tone(450,530,.055,.014,'triangle')}
+ if(wp===2){lastRay=.1;let hit=rayHit();if(hit)gunImpact(hit,{x:player.x,i:wp,skin:roundArt(wp)});if(rand()<.3)tone(450,530,.055,.014,'triangle')}
 }
 function rayHit(){
  return drones.find(d=>Math.abs(d.x-player.x)<18)||(!drones.length&&Math.abs(boss.x-player.x)<49?boss:null)
@@ -3272,6 +3518,7 @@ function damage(t,v,x,i=wp,ultimate=false,skin=roundArt(i)){
 const counterReach=11,beamHalf=14,beamDuration=.52;
 function hurtMe(){
  if(hurt>0||state!=='live')return;
+ if(supply?.shield){supply.shield=false;hurt=1.5;supply.notice='护盾已挡下伤害';supply.left=1.2;return}
  if(variant?.shield){variant.shield=false;hurt=1.5;say('离线备份 · 挡下 1 次',1.15);return}
  grazeStreak=grazeGlow=0;hurt=1.95;lives--;shake=6;flash=.18;tone(155,25,.33,.12,'sawtooth');burst(player.x,player.y,pink,27)
  if(lives<=0)finish(false)
@@ -3398,16 +3645,21 @@ function update(dt){
  boss.y=(portrait?H*.331:130)+Math.cos(time*1.8)*9;boss.hit-=dt;
  for(let d of drones){d.hit=(d.hit||0)-dt;d.x=clamp(boss.x+d.k*(83+8*Math.sin(time*2)),15,W-15);d.y=boss.y+44+d.k*16*Math.cos(time*2)}
 
+ if(supply)tickSupply(dt);
+ if(boss.burn)tickBurn(boss,dt);
+ if(activeMod)for(const d of drones)if(d.burn)tickBurn(d,dt);
  if(policy!=='ban'){cd-=dt;if(cd<=0)fire()}
  for(let p of shots){
-  if(p.i===3){
+  if(p.echo||p.split>0)specialShot(p,dt);
+  if(p.dead)continue;
+  if(p.i===3&&!p.echo){
    let q=target(p.x),ang=Math.atan2(q.y-p.y,q.x-p.x);p.dx+=dt*9*(Math.cos(ang)*285-p.dx);p.dy+=dt*9*(Math.sin(ang)*285-p.dy);
    if(rand()<.6)burst(p.x,p.y+3,'#89ed61',1,14)
   }
   p.x+=p.dx*dt;p.y+=p.dy*dt;
   let d=drones.find(d=>(d.x-p.x)**2+(d.y-p.y)**2<18**2);
-  if(d){damage(d,p.lite?1:weapons[p.i].d,p.x,p.i,false,p.skin);p.dead=1}
-  else if(!drones.length&&Math.abs(p.x-boss.x)<48&&Math.abs(p.y-boss.y)<49){damage(boss,p.lite?1:weapons[p.i].d,p.x,p.i,false,p.skin);p.dead=1}
+  if(d){gunImpact(d,p);p.dead=1}
+  else if(!drones.length&&Math.abs(p.x-boss.x)<48&&Math.abs(p.y-boss.y)<49){gunImpact(boss,p);p.dead=1}
   else if(drones.length&&Math.hypot(p.x-boss.x,p.y-boss.y)<54&&p.i!==3){burst(p.x,p.y,ice,2,42);p.dead=1}
  }
  shots=shots.filter(p=>!p.dead&&p.y>0&&p.y<H&&p.x>-10&&p.x<W+10);
@@ -3422,6 +3674,8 @@ function update(dt){
   let v=portrait?93:82,ang=Math.atan2(player.x-boss.x,player.y-boss.y);
   if(drones.length){
    for(let d of drones)attack(d.x,d.y,Math.atan2(player.x-d.x,player.y-d.y),96)
+  }else if(stagePatch()?.pattern){
+   patternWave(stagePatch().pattern,v,ang)
   }else if(phase===2){
    let x=boss.x,y=boss.y+28;
    for(let j of [-1,1]){
@@ -3522,7 +3776,7 @@ function update(dt){
   if(state==='live'&&distance<reach){hurtMe();b.dead=true}
   else if(state==='live'&&!b.grazed&&hurt<=0&&distance<b.r+17&&(b.x-player.x)*b.dx+(b.y-player.y)*b.dy>=0)graze(b)
  }
- foes=foes.filter(b=>!b.dead&&b.y<player.y+24&&b.x>-40&&b.x<W+40);
+ foes=foes.filter(b=>!b.dead&&(!b.spiral||b.y>-12)&&b.y<player.y+24&&b.x>-40&&b.x<W+40);
  hud()
 }
 function draw(){
@@ -3578,6 +3832,7 @@ function draw(){
  for(let p of shots)paintShot(p,activeArt);
  for(let p of pieces){c.globalAlpha=Math.min(1,p.t*5);box(p.x,p.y,p.r,p.r,p.col)}c.globalAlpha=1;
  if(volley)drawCounter();
+ drawLoot();
  runway(player.y);
  ship(player.x,player.y,time,wp,hurt);
  drawPolicy();
@@ -3601,7 +3856,7 @@ function draw(){
  drawPower();drawContract();
  if(flash>0)box(0,0,W,H,'#ff264f30');c.restore()
 }
-function home(){clearVariant();volley=null;stopPolicy();show('home');restoreVisit();restoreDuel();clockT=0;transition=0;practice=-1}
+function home(){supply=null;$('lootLine').hidden=true;clearVariant();volley=null;stopPolicy();show('home');restoreVisit();restoreDuel();clockT=0;transition=0;practice=-1}
 function guide(open){
  $('guide').hidden=!open;$('controls').inert=open;$('home').inert=open;
  if(open){$('guide').scrollTop=0;$('board').firstElementChild.focus({preventScroll:true})}else $('file').focus({preventScroll:true})
@@ -3661,21 +3916,58 @@ function inRange(value,lo,hi,path,integer=false){
  if(!Number.isFinite(value)||value<lo||value>hi||(integer&&!Number.isInteger(value)))
   modError(path,'应为 '+lo+' 至 '+hi+' 之间的'+(integer?'整数':'数字'))
 }
+// Pure data only. This section is also bundled into the gallery Worker.
+const gunTraits=['split','bounce','pierce','blast','burn'];
+const dropTypes=['heart','shield','rapid','charge','appeal','power'];
+const shotPatterns=['fan','spiral','cross','rain'];
+const sideEffects=['none','drain','heal','pulse','salvo'];
+function enumValue(list,x,path){
+ if(!list.includes(x))modError(path,'不支持这个选项')
+}
+function checkTrait(x,path,id){
+ if('effect' in x&&(Number(id)===5||Number(id)===3&&['bounce','split'].includes(x.effect)))modError(path,'此炮位不支持该机制');
+ if('effect' in x)enumValue(gunTraits,x.effect,path+'.effect')
+}
+function checkDrops(pool){
+ record(pool,['every','items'],'drops');
+ inRange(pool.every,4,20,'drops.every',true);
+ if(!Array.isArray(pool.items)||!pool.items.length||pool.items.length>6)modError('drops.items','请选择 1–6 件道具');
+ const used=new Set();
+ for(const item of pool.items){
+  record(item,['kind','name','seconds','price'],'item');
+  enumValue(dropTypes,item.kind,'item.kind');
+  if(used.has(item.kind))modError('item.kind','道具重复');
+  used.add(item.kind);
+  if('name' in item)shortText(item.name,14,'item.name');
+  enumValue(['free','fuel','pulse'],item.price,'item.price');
+  if(['rapid','power'].includes(item.kind))inRange(item.seconds,1,8,'item.seconds');
+  else if('seconds' in item)modError('item.seconds','仅限持续效果')
+ }
+}
+function checkMove(move){
+ record(move,['name','seconds','extra','quote'],'skill');
+ shortText(move.name,16,'skill.name');inRange(move.seconds,.5,8,'skill.seconds');
+ enumValue(sideEffects,move.extra,'skill.extra');
+ if('quote' in move)shortText(move.quote,22,'skill.quote')
+}
 function checkedPack(raw){
  const pack=copyData(raw);
- record(pack,['version','title','author','bosses','weapons','duration','notice'],'配置');
+ record(pack,['version','title','author','bosses','weapons','duration','drops','notice'],'配置');
  if(pack.version!==1)modError('version','目前仅支持版本 1');
  shortText(pack.title,24,'作品名');
  if('author' in pack)shortText(pack.author,24,'作者');
  if('notice' in pack&&pack.notice!==licenseText)modError('notice','许可文本与游戏内版本不一致');
  delete pack.notice;
+ if('drops' in pack)checkDrops(pack.drops);
  const fields={name:6,role:5,intro:22,hit:22,panic:22,policyQuote:22,defeat:22};
  if('bosses' in pack){
   record(pack.bosses,oneBased(board.length),'bosses');
   for(const [id,patch] of Object.entries(pack.bosses)){
    const path='bosses.'+id;
-   record(patch,[...Object.keys(fields),'hp','policies','color'],path);
+   record(patch,[...Object.keys(fields),'hp','policies','color','skill','pattern'],path);
    for(const [key,limit] of Object.entries(fields))if(key in patch)shortText(patch[key],limit,path+'.'+key);
+   if('skill' in patch)checkMove(patch.skill);
+   if('pattern' in patch)enumValue(shotPatterns,patch.pattern,path+'.pattern');
    if('hp' in patch)inRange(patch.hp,100,5000,path+'.hp',true);
    if('color' in patch&&(typeof patch.color!=='string'||!/^#[0-9a-f]{6}$/i.test(patch.color)))modError(path+'.color','请使用 #RRGGBB');
    if('policies' in patch){
@@ -3688,7 +3980,8 @@ function checkedPack(raw){
   record(pack.weapons,oneBased(weaponNames.length),'weapons');
   for(const [id,patch] of Object.entries(pack.weapons)){
    const path='weapons.'+id;
-   record(patch,id==='5'?['name']:['name','damage','interval'],path);
+   record(patch,id==='5'?['name']:['name','damage','interval','effect'],path);
+   checkTrait(patch,path,id);
    if('name' in patch)shortText(patch.name,8,path+'.name');
    if('damage' in patch)inRange(patch.damage,1,100,path+'.damage',true);
    if('interval' in patch)inRange(patch.interval,.04,2,path+'.interval')
@@ -3776,21 +4069,24 @@ const portraitCache=new Map(),faceEditor=$('faceEditor'),faceCanvas=$('faceCanva
 const faceHelp=$('faceHelp').textContent;
 let crop=null;
 function publicPack(pack){
- if(!pack?.portraits)return pack;
- const {portraits,...config}=pack;
+ if(!pack?.portraits&&!pack?.badges)return pack;
+ const {portraits,badges,...config}=pack;
  return config
 }
 function localPack(pack){
  const result=checkedPack(publicPack(pack));
- if(!pack?.portraits)return result;
- record(pack.portraits,oneBased(12),'portraits');
- for(const src of Object.values(pack.portraits)){
-  if(typeof src!=='string'||src.length>82000||!/^data:image\/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(src))throw Error(faceHelp);
-  const bytes=Uint8Array.from(atob(src.slice(src.indexOf(',')+1)),x=>x.charCodeAt(0));
-  const [w,h]=portraitSize(bytes);
-  if(w!==h||w<64||w>256)throw Error(faceHelp)
+ for(const key of ['portraits','badges']){
+  if(!pack?.[key])continue;
+  record(pack[key],oneBased(12),key);
+  for(const src of Object.values(pack[key])){
+   if(typeof src!=='string'||src.length>82000||!/^data:image\/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(src))throw Error(faceHelp);
+   const bytes=Uint8Array.from(atob(src.slice(src.indexOf(',')+1)),x=>x.charCodeAt(0));
+   const [w,h]=portraitSize(bytes);
+   if(w!==h||w<64||w>(key==='badges'?64:256))throw Error(faceHelp)
+  }
+  result[key]={...pack[key]}
  }
- result.portraits={...pack.portraits};return result
+ return result
 }
 function trimPortraitCache(){
  const keep=new Set([activeMod,draftMod].flatMap(m=>Object.values(m?.portraits||{})));
@@ -3968,8 +4264,145 @@ function message(text,error=false){
 }
 const introHelp='选关可单独换头像。头像不随 JSON、投稿或战报分享。二创不计原版纪录。';
 weaponNames.forEach((name,i)=>$('gunSlot').add(new Option(name,i+1)));
+// The same optional weapon field travels through the workshop, shelf and gallery.
+function forgeOptions(id,list){
+ $(id).replaceChildren(...Object.entries(list).map(([v,n])=>new Option(n,v)))
+}
+function traitMenu(id,slot,effect){
+ const opt={'':'原版'};
+ for(const k of gunTraits)if(slot!==3||!['split','bounce'].includes(k))opt[k]=gunLabels[k];
+ forgeOptions(id,opt);$(id).disabled=slot===5;$(id).value=effect||'';
+ traitTip(id)
+}
+function traitTip(id){
+ $(id==='gunEffect'?'traitHelp':'shareTraitHelp').textContent=gunTips[$(id).value]||''
+}
+$('shareEffect').onchange=()=>traitTip('shareEffect');
+$('gunEffect').onchange=()=>{
+ const patch={...draftMod.weapons?.[$('gunSlot').value]};
+ const key=$('gunEffect').value;
+ if(key)patch.effect=key;else delete patch.effect;
+ setGun(patch);traitTip('gunEffect')
+};
+forgeOptions('waveEdit',{'':'原关卡弹幕',...patternNames});
+forgeOptions('skillExtra',extraNames);
+forgeOptions('dropPick',Object.fromEntries(dropTypes.map(k=>[k,itemDefs[k][0]+' '+itemDefs[k][1]])));
+forgeOptions('dropPrice',priceLabels);
+forgeOptions('ruleTwo',Object.fromEntries(policyIds.map(k=>[k,originals.rules[k].name])));
+levels.forEach((l,i)=>$('bossMode').add(new Option(l.name,i)));
+function forgePatch(){return (draftMod.bosses??={})[editIndex+1]??={}}
+function showDrop(){
+ const key=$('dropPick').value,item=draftMod.drops?.items.find(x=>x.kind===key);
+ $('dropHint').textContent=itemDefs[key][2];
+ $('dropName').value=item?.name||'';$('dropName').placeholder=itemDefs[key][1];
+ $('dropTime').value=item?.seconds??5;$('durationLabel').hidden=!['rapid','power'].includes(key);
+ $('dropPrice').value=item?.price||'free';$('dropEnable').value=item?'1':''
+}
+function forgeSummary(){
+ const patch=draftMod.bosses?.[editIndex+1],skill=patch?.skill;
+ const line=originals.rules[$('modPolicy').value].name;
+ const extra=skill&&skill.extra!=='none'?' + '+extraNames[skill.extra]:'';
+ $('buildInfo').textContent=(skill?skill.name+' · '+line+extra+' · '+skill.seconds+'s':line)+' → '+rules[$('ruleTwo').value].name+'  /  '+(patternNames[patch?.pattern]||'原版弹幕');
+ $('forgeMessage').textContent='';
+ const tags=$('poolTags');tags.replaceChildren();
+ for(const item of draftMod.drops?.items||[]){
+  const [icon,name]=itemDefs[item.kind],btn=document.createElement('button');
+  btn.textContent=icon+' '+(item.name||name)+(item.price==='free'?'':' ⚠');
+  btn.onclick=()=>{$('dropPick').value=item.kind;showDrop()};tags.append(btn)
+ }
+ if(!tags.children.length)tags.textContent='掉落已关闭'
+}
+function renderBadge(){
+ const src=draftMod.badges?.[editIndex+1];
+ const im=$('badgePreview');
+ im.hidden=$('badgeRemove').disabled=!src;
+ if(src)im.src=src;else im.removeAttribute('src')
+}
+$('badgePick').onclick=()=>$('badgeFile').click();
+$('badgeRemove').onclick=()=>{
+ delete draftMod.badges[editIndex+1];
+ if(!Object.keys(draftMod.badges).length)delete draftMod.badges;
+ renderBadge()
+};
+$('badgeFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(!file||!workshop.open)return;
+ const ticket=++fileGeneration,index=editIndex+1;
+ let url;importing(true);
+ try{
+  if(file.size>8388608)throw Error();
+  const [w,h,type]=portraitSize(new Uint8Array(await file.arrayBuffer()));
+  if(!type||!w||!h||w*h>24000000||Math.max(w,h)>8192||file.type&&file.type!==type)throw Error();
+  url=URL.createObjectURL(file);
+  const im=await decodeArt(url),cv=layer(64,64),g=cv.getContext('2d');
+  const scale=64/Math.max(im.width,im.height),sw=im.width*scale,sh=im.height*scale;
+  g.imageSmoothingQuality='high';g.drawImage(im,(64-sw)/2,(64-sh)/2,sw,sh);
+  if(ticket!==fileGeneration||!workshop.open)return;
+  (draftMod.badges??={})[index]=cv.toDataURL('image/png');
+  renderBadge();$('forgeMessage').textContent=''
+ }catch{
+  if(ticket===fileGeneration)$('forgeMessage').textContent='请选择 8 MB 内的静态 PNG、JPG 或 WebP。'
+ }finally{
+  if(url)URL.revokeObjectURL(url);
+  if(ticket===fileGeneration)importing(false)
+ }
+};
+function showDirector(data){
+ renderBadge();
+ const patch=draftMod.bosses?.[editIndex+1],skill=patch?.skill;
+ const seq=data.rotations[editIndex];
+ $('waveEdit').value=patch?.pattern||'';
+ $('ruleTwo').value=seq[1]||seq[0];
+ $('skillName').value=skill?.name||'';$('skillTime').value=skill?.seconds??3;
+ $('skillExtra').value=skill?.extra||'none';$('skillQuote').value=skill?.quote||'';
+ $('skillEdit').open=!!skill;
+ $('dropGap').value=draftMod.drops?.every??7;
+ $('dropPick').value=draftMod.drops?.items[0]?.kind||'heart';
+ showDrop();forgeSummary()
+}
+$('waveEdit').onchange=()=>{
+ const p=forgePatch(),v=$('waveEdit').value;
+ if(v)p.pattern=v;else delete p.pattern;
+ forgeSummary()
+};
+$('ruleTwo').onchange=()=>{
+ const p=forgePatch();p.policies=[$('modPolicy').value,$('ruleTwo').value,...(p.policies||originals.rotations[editIndex]).slice(2)];forgeSummary()
+};
+$('modPolicy').addEventListener('change',()=>{
+ const seq=forgePatch().policies;$('ruleTwo').value=seq[1]||seq[0];forgeSummary()
+});
+function setSkill(){
+ const p=forgePatch(),name=$('skillName').value.trim(),quote=$('skillQuote').value.trim();
+ if(!name)delete p.skill;
+ else p.skill={name,extra:$('skillExtra').value,seconds:Number($('skillTime').value),...(quote?{quote}:{})};
+ forgeSummary()
+}
+for(const id of ['skillName','skillTime','skillQuote','skillExtra'])$(id).oninput=setSkill;
+$('dropPick').onchange=showDrop;
+function writeDrop(){
+ const kind=$('dropPick').value,items=draftMod.drops?.items||[],i=items.findIndex(x=>x.kind===kind);
+ if($('dropEnable').value){
+  const name=$('dropName').value.trim(),item={kind,price:$('dropPrice').value,...(name?{name}:{})};
+  if(['rapid','power'].includes(kind))item.seconds=Number($('dropTime').value);
+  items[i<0?items.length:i]=item
+ }else if(i>=0)items.splice(i,1);
+ if(items.length)draftMod.drops={every:Number($('dropGap').value),items};else delete draftMod.drops;
+ forgeSummary()
+}
+for(const id of ['dropEnable','dropName','dropTime','dropPrice','dropGap'])$(id).oninput=writeDrop;
+$('forgeDemo').onclick=()=>{
+ const p=forgePatch();
+ p.policies=['quota','reverse'];p.pattern='cross';
+ p.skill={name:'体验升级',seconds:3,extra:'drain',quote:'省下来的额度，我们替你花了。'};
+ draftMod.drops={every:6,items:[{kind:'rapid',name:'免费试用',seconds:5,price:'pulse'},{kind:'shield',price:'free'},{kind:'heart',price:'free'}]};
+ const slot=$('gunSlot').value==='5'?'1':$('gunSlot').value;
+ $('gunSlot').value=slot;setGun({...draftMod.weapons?.[slot],effect:slot==='3'?'burn':'split'});
+ renderDraft();$('dropEdit').open=true;
+ $('forgeMessage').textContent='示例已载入。接住免费试用可获得双倍射速，代价是脉冲锁定 5 秒。'
+};
 function showGun(){
  const id=$('gunSlot').value,w=originals.weapons[id-1],patch=draftMod.weapons?.[id];
+ traitMenu('gunEffect',+id,patch?.effect);
  $('gunName').value=patch?.name||'';$('gunName').placeholder=weaponNames[id-1];
  $('gunDamage').disabled=$('gunRate').disabled=!w;
  $('gunDamage').value=patch?.damage??w?.d??'';$('gunRate').value=patch?.interval??w?.rate??'';
@@ -4017,6 +4450,7 @@ function renderDraft(){
  $('modName').value=b.name;$('modHP').value=b.hp;
  $('modIntro').value=b.quotes[0];$('modHit').value=b.quotes[1];$('modOutro').value=data.lastWords[editIndex];
  $('modPolicy').value=data.rotations[editIndex][0];
+ showDirector(data);
  drawDraftPortrait();
  $('modFields').style.setProperty('--tint',b.col);
  previewText()
@@ -4058,6 +4492,7 @@ function importing(busy){
 }
 function closeWorkshop(){fileGeneration++;importing(false);workshop.close();draftMod=null;trimPortraitCache();keys.clear()}
 $('mods').onclick=()=>{
+ forgeCredit=null;$('bossMode').value=difficulty;$('dropEdit').open=false;
  if(state!=='home')return;
  sessionOnly=false;$('modReset').textContent='恢复原版';$('modApply').textContent='应用二创';$('terms').open=false;
  loadDraft(activeMod||withWeaponNames({version:1,title:'我的二创'},personalNames),introHelp);
@@ -4455,11 +4890,15 @@ $('savedSecret').onclick=()=>{
  if(identityBusy)return;
  $('secretCode').textContent='';$('secretBox').hidden=true;$('memberTools').hidden=false;$('idClose').disabled=false;identity.close()
 };
+function usesForge(pack){
+ return !!pack&&(!!pack.drops||Object.values(pack.bosses||{}).some(p=>p.skill||p.pattern)||
+  Object.values(pack.weapons||{}).some(p=>p.effect))
+}
 function beginTicket(){
  goldUsed=false;
  const kind=visiting?'remix':instant?'infinite':activeMod?'mod':practice<0?'rush':'solo';
  flightTicket=null;
- if(variant||!network||ranked.getAttribute('aria-checked')!=='true')return;
+ if(variant||!network||ranked.getAttribute('aria-checked')!=='true'||visiting?.design||visiting?.resume||usesForge(activeMod))return;
  if(Date.now()<blockedUntil||!remainingScores()){
   setRanked(false);say(!remainingScores()?errText.daily:offlineNotice,2.5);return
  }
@@ -4563,7 +5002,7 @@ function checkCard(x){
 }
 // Used in the standalone studio and the Worker. Only the selected slot can travel.
 function checkWeapon(x){
- record(x,['kind','v','nick','name','slot','damage','interval','ammo','icon','base'],'weapon');
+ record(x,['kind','v','nick','name','slot','damage','interval','effect','ammo','icon','base'],'weapon');
  if(x.kind!=='arcade-weapon'||x.v!==1)throw Error('请选择武器库导出的武器包。');
  const credit=p=>{
   shortText(p.name,8,'name');
@@ -4572,6 +5011,7 @@ function checkWeapon(x){
  credit(x);
  if(x.base!==undefined){record(x.base,['nick','name'],'base');credit(x.base)}
  inRange(x.slot,1,5,'slot',true);
+ checkTrait(x,'weapon',x.slot);
  if(x.slot<5){
   inRange(x.damage,1,100,'damage',true);inRange(x.interval,.04,2,'interval')
  }else if('damage' in x||'interval' in x)throw Error('糊脸弹数值固定。');
@@ -4600,7 +5040,7 @@ function checkWeapon(x){
  return x
 }
 function describe(x){
- return originals.board[x.boss-1].name+' · '+levels[x.mode].name+'　'+originals.rules[x.a].name+' → '+originals.rules[x.b].name
+ return (x.bossName||x.pack?.bosses?.[x.boss]?.name||originals.board[x.boss-1].name)+' · '+levels[x.mode].name+'　'+originals.rules[x.a].name+' → '+originals.rules[x.b].name
 }
 function baseCard(){return {v:1,boss:+$('rivalId').value,mode:+$('tier').value,a:$('firstRule').value,b:$('otherRule').value}}
 function sketch(){
@@ -4689,8 +5129,10 @@ async function playCard(x){
  const pack=data.pack||{version:1,title:'共创挑战'};
  const patch=(pack.bosses??={})[data.boss]??={};patch.policies=[data.a,data.b];
  const checked=checkedPack(pack);
+ const resume=workshop.open?editorSnapshot(data.mode):visiting?.resume||null;
+ if(resume)closeWorkshop();
  arena.close();home();
- visiting={mode:difficulty,art:activeArt,pack:activeMod,saved:modStored};
+ visiting={mode:difficulty,art:activeArt,pack:activeMod,saved:modStored,resume};
  installPack(checked,false);setLevel(data.mode);if(art){activeArt=art;refreshIcons()}
  init(data.boss-1)
 }
@@ -4726,6 +5168,14 @@ function entryCard(x){
  async function get(){return x.id?checkCard(await api('cards/'+x.id)):x}
  addButton(row,'挑战',async()=>playCard(await get()));
  addButton(row,'改编',async()=>{const card=await get();fillCard(card,card);page('make');note('已带入关卡。配置和图片请分别选择来源。')});
+ if(x.pack&&state==='home'&&!workshop.open)addButton(row,'编辑 Boss',async()=>{
+  const card=await get();
+  if(!arena.open||!card.pack||state!=='home'||workshop.open)return;
+  const pack=copyData(card.pack);
+  ((pack.bosses??={})[card.boss]??={}).policies=[card.a,card.b];
+  arena.close();resumeDesign(pack,card.boss-1,card.mode,Object.keys(pack.weapons||{})[0]);
+  forgeCredit={nick:card.nick,boss:card.boss}
+ });
  if(x.id)addReport(row,'cards/'+x.id);
  if(x.film)addButton(row,'回放',async()=>{const card=await get();watch(card.film,card.result.score)});
  return row
@@ -4771,13 +5221,13 @@ const foodKits=foodTypes.map(({name,src,slot})=>{
 function myKit(i){
  const w=weapons[i];
  return {kind:'arcade-weapon',v:1,slot:i+1,name:displayName(i),nick:nickname(),
-  ...(w?{damage:w.d,interval:w.rate}:{}),ammo:picture(activeArt[2*i]),icon:picture(activeArt[2*i+1])}
+  ...(w?{damage:w.d,interval:w.rate}:{}),...(traitFor(i)?{effect:traitFor(i)}:{}),ammo:picture(activeArt[2*i]),icon:picture(activeArt[2*i+1])}
 }
 function studioKit(){
  const {slot,base}=sharedDraft;
  const x={kind:'arcade-weapon',v:1,slot,name:draftNames[slot-1]||weaponNames[slot-1],
   nick:$('gunNick').value.trim()||'匿名玩家',ammo:picture(draftArt[2*slot-2]),icon:picture(draftArt[2*slot-1])};
- if(slot<5){x.damage=Number($('shareDamage').value);x.interval=Number($('shareRate').value)}
+ if(slot<5){x.damage=Number($('shareDamage').value);x.interval=Number($('shareRate').value);if($('shareEffect').value)x.effect=$('shareEffect').value}
  if(base)x.base=base;
  return checkWeapon(x)
 }
@@ -4794,6 +5244,7 @@ function editKit(x,images,origin){
  $('studioTitle').textContent=weaponNames[i]+' · 武器制作';
  $('gunNick').value=me.nick?me.nick:origin==='own'?x.nick:$('alias').value.trim();
  $('shareDamage').value=x.damage??'';$('shareRate').value=x.interval??'';
+ traitMenu('shareEffect',x.slot,x.effect);
  for(const id of ['shareDamage','shareRate'])$(id).disabled=i===4;
  const sourceLine=sharedDraft.base?byline(sharedDraft.base)+'  ·  ':'';
  $('gunCredit').textContent=sourceLine+(i===4?'糊脸弹伤害固定。':'')+
@@ -4808,13 +5259,15 @@ function leaveKit(){
  $('shareFields').hidden=$('shareActions').hidden=true;$('studioTitle').textContent='武器外观'
 }
 function playKit(x,images){
+ const resume=workshop.open?editorSnapshot(difficulty):visiting?.resume||null;
+ if(resume)closeWorkshop();
  arena.close();home();
  const i=x.slot-1;
  const patch={name:x.name};
- if(i<4){patch.damage=x.damage;patch.interval=x.interval}
+ if(i<4){patch.damage=x.damage;patch.interval=x.interval;if(x.effect)patch.effect=x.effect}
  // Start a separate rush with the current difficulty. Restore the exact prior setup on exit.
  const pack=withWeaponNames({version:1,title:x.name},nameList());(pack.weapons??={})[x.slot]=patch;
- visiting={mode:difficulty,art:activeArt,pack:activeMod,saved:modStored,weapon:x,startGun:i<4?i:0};
+ visiting={mode:difficulty,art:activeArt,pack:activeMod,saved:modStored,weapon:x,resume,startGun:i<4?i:0};
  activeArt=activeArt.slice();activeArt.splice(i*2,2,...images);refreshIcons();
  installPack(pack,false);init()
 }
@@ -4865,7 +5318,7 @@ function shelfGroup(id,title,items,kind){
  if(!items.length)return;
  const h=document.createElement('h3');h.textContent=title;el.append(h);
  for(const x of items){
-  const i=x.slot-1,stat=i===4?'充能技':x.damage+' 伤害 / '+x.interval+'s';
+  const i=x.slot-1,stat=i===4?'充能技':x.damage+' 伤害 / '+x.interval+'s'+(x.effect?' · '+gunLabels[x.effect]:'');
   const row=entryRow(x.name+'  ·  '+x.nick+titleText(x.title),weaponNames[i]+' · '+stat);
   row.style.setProperty('--gun',originals.weapons[i]?.color||'#ffda6a');
   if(x.base){const s=document.createElement('small');s.textContent=byline(x.base);row.firstChild.append(s)}
@@ -5024,7 +5477,10 @@ function openArena(after,first=after?'make':'hall'){
 }
 $('rankBtn').onclick=()=>{$('rankKind').value=categories[labels.indexOf(lastRun.kind)];$('rankMode').value=lastRun.mode;openRanking()};
 $('arenaBtn').onclick=()=>openArena(false);
-$('shareBtn').onclick=()=>openArena(true);
+$('shareBtn').onclick=()=>{
+ openArena(true);
+ if(visiting?.design)attachDesign(visiting.design)
+};
 
 // The ticket is an in-game prop. Never put profile data or a user pack in a duel URL.
 const deskURL='https://play.coordbound.com/',mailKey='atheripoc-mail-v1';
@@ -5078,6 +5534,127 @@ function teachControls(){
  }
 }
 let suggested=-1;
+// Boss invitations use a bounded URL fragment. No portraits, weapon art, account or replay.
+const bossInvite=$('bossInvite'),plainExit=$('exit').textContent;
+let bossPreview=null,forgeCredit=null;
+function designCard(){
+ const boss=editIndex+1,p=checkedPack(publicPack(draftMod)),patch=p.bosses?.[boss]||{};
+ const a=$('modPolicy').value,b=$('ruleTwo').value;
+ const pack={version:1,title:p.title,bosses:{[boss]:{...patch,policies:[a,b]}}};
+ if(p.weapons)pack.weapons=p.weapons;
+ if(p.drops)pack.drops=p.drops;
+ if(p.duration)pack.duration=p.duration;
+ return checkCard({v:1,boss,mode:+$('bossMode').value,nick:'Boss',a,b,pack})
+}
+function bossURL(card){
+ const {boss,mode,a,b,pack}=card,bytes=new TextEncoder().encode(JSON.stringify({boss,mode,a,b,pack}));
+ if(bytes.length>2600)throw Error('链接太长，请精简台词或导出挑战包。');
+ return deskURL+'#boss='+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+function decodeBossLink(raw){
+ if(!/^[A-Za-z0-9_-]{1,3500}$/.test(raw))throw Error();
+ const s=atob(raw.replaceAll('-','+').replaceAll('_','/'));
+ if(s.length>2600)throw Error();
+ const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s,ch=>ch.charCodeAt(0))));
+ record(data,['boss','mode','a','b','pack'],'link');
+ const x=checkCard({...data,nick:'Boss',v:1});
+ const pack=checkedPack(x.pack);
+ if(pack.author||!pack.bosses?.[x.boss]||Object.keys(pack.bosses).length!==1)throw Error();
+ pack.bosses[x.boss].policies=[x.a,x.b];
+ return {...x,pack}
+}
+function bossStats(card,win){
+ const key='atheripoc-duel-records-v1',url=bossURL(card);
+ let row={url,runs:0,wins:0,best:0,seconds:0};
+ try{
+  const rows=JSON.parse(localStorage.getItem(key)||'[]').filter(r=>r&&typeof r.url==='string'&&[r.runs,r.wins,r.best].every(Number.isFinite));
+  row=rows.find(r=>r.url===url)||row;
+  if(win!==undefined){
+   row.runs++;row.wins+=Number(win);row.best=Math.max(row.best,score);row.seconds=(row.seconds||0)+time;
+   localStorage.setItem(key,JSON.stringify([row,...rows.filter(r=>r.url!==url)].slice(0,12)))
+  }
+ }catch{}
+ return '本机通关 '+row.wins+'/'+row.runs+' · 最高分 '+row.best+(row.runs?' · 平均用时 '+Math.round(row.seconds/row.runs)+'s':'')
+}
+function previewBoss(card,author){
+ bossPreview=card;
+ $('linkBossName').textContent=card?card.pack.title:'链接无效';
+ $('bossNote').textContent='';$('bossRecord').textContent='';
+ $('privateLink').hidden=!author;
+ $('forkBoss').hidden=$('acceptBoss').hidden=author||!card;
+ $('copyBoss').hidden=!card;
+ if(card){
+  const p=card.pack.bosses[card.boss],skill=p.skill;
+  $('bossURL').value=bossURL(card);
+  $('linkSummary').textContent=(p.name||originals.board[card.boss-1].name)+' · '+levels[card.mode].name+' · '+(p.hp||originals.board[card.boss-1].hp)+' HP\n'+
+   (skill?skill.name+' · '+skill.seconds+'s · ':'')+rules[card.a].name+(skill&&skill.extra!=='none'?' + '+extraNames[skill.extra]:'')+' → '+rules[card.b].name+'\n'+
+   (patternNames[p.pattern]||'原版弹幕')+' · 道具 '+(card.pack.drops?.items.length||0);
+  $('bossRecord').textContent=bossStats(card);
+  if(!author)$('bossNote').textContent='玩家自制单挑 · 不冲榜，不覆盖你的存档。'
+ }else $('linkSummary').textContent='挑战链接不完整或版本不匹配。请让好友重新生成。';
+ bossInvite.showModal()
+}
+function openBossHash(){
+ if(!location.hash.startsWith('#boss=')||state!=='home'||document.querySelector('dialog[open]'))return;
+ try{previewBoss(decodeBossLink(location.hash.slice(6)),false)}catch{previewBoss(null,false)}
+}
+$('leaveBoss').onclick=()=>bossInvite.close();
+$('copyBoss').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('bossURL').value);$('bossNote').textContent='已复制挑战链接'}
+ catch{$('privateLink').hidden=false;$('bossURL').focus();$('bossURL').select();$('bossNote').textContent='请手动复制选中的链接。'}
+};
+function editorSnapshot(mode){
+ return {draft:copyData(draftMod),index:editIndex,slot:$('gunSlot').value,mode,scroll:workshop.scrollTop,
+  open:[$('skillEdit').open,$('dropEdit').open],drop:$('dropPick').value,credit:forgeCredit}
+}
+function launchDesign(card,editing=false){
+ const plan=copyData(card.pack);
+ const resume=editing?editorSnapshot(card.mode):null;
+ if(editing)for(const key of ['portraits','badges']){
+  const src=draftMod[key]?.[card.boss];if(src)plan[key]={[card.boss]:src}
+ }
+ const checked=localPack(plan);
+ if(editing)closeWorkshop();else bossInvite.close();
+ visiting={mode:difficulty,art:activeArt,pack:activeMod,saved:modStored,design:card,resume};
+ installPack(checked,false);setLevel(card.mode);init(card.boss-1)
+}
+function resumeDesign(draft,index,mode,slot,scroll=0){
+ $('mods').click();loadDraft(draft,introHelp);
+ editIndex=index;$('bossMode').value=mode;$('gunSlot').value=slot||'1';renderDraft();
+ workshop.scrollTop=scroll
+}
+function exitDesign(){
+ const resume=visiting?.resume;home();
+ if(resume){
+  resumeDesign(resume.draft,resume.index,resume.mode,resume.slot,resume.scroll);
+  forgeCredit=resume.credit;
+  [$('skillEdit').open,$('dropEdit').open]=resume.open;
+  $('dropPick').value=resume.drop;showDrop();workshop.scrollTop=resume.scroll
+ }
+}
+$('acceptBoss').onclick=()=>launchDesign(bossPreview);
+$('forkBoss').onclick=()=>{
+ bossInvite.close();resumeDesign(bossPreview.pack,bossPreview.boss-1,bossPreview.mode,Object.keys(bossPreview.pack.weapons||{})[0])
+};
+function fromDesign(run){
+ return ()=>{
+  try{run(designCard())}catch(e){$('forgeMessage').textContent=e.message}
+ }
+}
+$('testBoss').onclick=fromDesign(card=>launchDesign(card,true));
+$('sendBoss').onclick=fromDesign(card=>previewBoss(card,true));
+$('submitBoss').onclick=fromDesign(card=>{
+ openArena(false,'make');fillCard(card);source=forgeCredit;
+ attachDesign(card)
+});
+function attachDesign(card){
+ attachments.design={pack:card.pack};
+ const picker=$('packSource');picker.add(new Option('本次 Boss 设计','design'));picker.value='design';describeAttachments();
+ note('已带入设计。确认昵称和配置后，提交审核。')
+}
+window.addEventListener('hashchange',openBossHash);
+$('bossJump').onclick=()=>$('director').scrollIntoView({block:'start'});
+$('gunJump').onclick=()=>$('gunEditor').scrollIntoView({block:'start'});
 function inviteFromHash(){
  const match=/^#duel=([0-2])\.([1-9]|1[0-2])$/.exec(location.hash);
  if(!match||state!=='home'||!$('guide').hidden||document.querySelector('dialog[open]'))return;
@@ -5153,6 +5730,7 @@ function showReport(){
 }
 $('openReport').onclick=showReport;
 async function copyDuel(){
+ if(visiting?.design){previewBoss(visiting.design,true);return}
  const run=receiptData;if(!run)return;
  const hint=$('receipt').open?$('receiptHint'):$('duelStatus');
  try{
@@ -5286,7 +5864,7 @@ installPack(restored,false);baseMod=restored;modStored=!!restored;setLevel(0);
 
 $('howTo').onclick=()=>{keys.clear();$('instructions').showModal()};
 $('howClose').onclick=()=>$('instructions').close();
-$('play').onclick=startRush;$('pause').onclick=pause;$('exit').onclick=home;$('again').onclick=()=>state==='paused'?pause():init(practice);
+$('play').onclick=startRush;$('pause').onclick=pause;$('exit').onclick=exitDesign;$('again').onclick=()=>state==='paused'?pause():init(practice);
 window.addEventListener('keydown',e=>{
  let k=e.key.length===1?e.key.toLowerCase():e.key;
  if(document.querySelector('dialog[open]'))return;
@@ -5314,6 +5892,7 @@ window.onblur=()=>{if(state==='live')pause()};
 window.onresize=()=>{
  let old=W,oh=H;resize();if(!player)return;
  // A rotated display can close the gap between shots. Redraw this wave from scratch.
+ if(supply?.loot){supply.loot.x*=W/old;supply.loot.y*=H/oh}
  if(volley&&(W!==old||H!==oh)){foes=foes.filter(b=>!b.counter);volley=null;counterIndex--;counterClock=.25}
  for(let p of [boss,player,...shots,...foes,...pieces,...drones]){p.x*=W/old;p.y*=H/oh}
  player.y=H*(portrait?.815:.835);goal=queuedX=player.x;laserX*=W/old;delayed=[];
@@ -5325,9 +5904,17 @@ function loop(now){
  if(garage.open)paintGarage(now/1000);else if(studio.open)previewArt(now/1000);else draw();requestAnimationFrame(loop)
 }
 requestAnimationFrame(loop)
-inviteFromHash();inviteDay();
+inviteFromHash();inviteDay();openBossHash();
 function openSectionLink(){
  if(state!=='home'||!$('guide').hidden||document.querySelector('dialog[open]'))return;
+ if(location.hash==='#forge'||location.hash==='#forge-demo'){
+  $('mods').click();
+  if(location.hash==='#forge-demo'){
+   loadDraft({version:1,title:'试用到期'},introHelp);
+   $('forgeDemo').click()
+  }
+  $('bossJump').click();return
+ }
  if(location.hash==='#rank'&&network)$('topBtn').click();
  if(location.hash==='#arena'||location.hash==='#armory')openArena(false,location.hash==='#armory'?'armory':'hall')
 }

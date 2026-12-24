@@ -18,6 +18,7 @@ node tests/ammo.cjs
 node tests/apology.cjs
 node tests/tabs.cjs
 node tests/sharing.cjs
+node tests/forge.cjs
 node tests/weapons.cjs
 node tests/portraits.cjs
 node tests/bosses.cjs

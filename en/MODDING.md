@@ -59,6 +59,20 @@ Atheripoc.apply(preset, { persist: false });
 
 Use **Import skin** in Loadout for [skin files](skins/4.json). Each file has `kind` set to `weapon-skin`, `version` 1, a `slot` from 1 to 5, a `name`, `ammo`, `icon` and the license `notice`. Each image is null or has `src`, `size` and `angle`. Export from the game to preserve embedded PNG or WebP images and the notice. Files are limited to 256 KB and images to 320 pixels on the longest side. Using a photo in the pixel editor converts it to a 12 × 12 sprite when you press **Use**.
 
+## Optional gameplay fields
+
+[Import an example](mods/forge.json). All fields below are optional additions to version 1. Omitting them keeps original behavior. Custom fights and gallery challenges run the first two chosen policies in a loop. Applied full mods retain their policy lists.
+
+| Field | Accepted values |
+| --- | --- |
+| `weapons[n].effect` or standalone weapon `effect` | `pierce`, `blast`, `burn` on slots 1–4. `split`, `bounce` on 1, 2 and 4 only. One effect at a time. |
+| `bosses[n].pattern` | `fan`, `spiral`, `cross`, `rain`. Replaces ordinary volleys while shields are down. |
+| `bosses[n].skill` | `name` (1–16 characters), `seconds` (0.5–8), `extra` (none, drain, heal, pulse, salvo), optional `quote` (1–60). Triggers with the first policy in the sequence. |
+| `drops` | `every` is an integer from 4 to 20 seconds. `items` contains 1–6 distinct kinds. The first item spawns after 1.25 seconds. |
+| `drops.items[]` | `kind` (heart, shield, rapid, charge, appeal, power), `price` (free, fuel, pulse), optional `name` (1–14). Rapid and power require `seconds` (1–8). Other items take no duration. |
+
+The fuel cost removes up to 20 charge. Pulse sets a minimum cooldown of 5 seconds. A shield absorbs one hit. Appeal cancels a warning or active policy and buys at least four seconds. Drops reset at stage boundaries. The challenge fragment contains at most 2,600 bytes of UTF-8 JSON before Base64URL encoding. It is readable by the recipient. Local images are excluded. The game never runs uploaded scripts.
+
 ## Browser API
 
 With the title screen open and the editors closed, try this in a development console.

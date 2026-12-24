@@ -111,9 +111,9 @@ async function route(req,env){
  const owner=await current(req,env);
  if(!owner||obj.nick!==owner.nick)return json({error:'login'},401);
  await reserve(env,costs.creation);
- const {slot,nick,name,damage,interval,base,v,boss,mode,a,b,pack,pics,film}=obj;
- const summary=JSON.stringify(weapon?{slot,nick,name,damage,interval,base,thumb}:
-  {v,nick,boss,mode,a,b,base,pack:!!pack,pics:!!pics,film:!!film});
+ const {slot,nick,name,damage,interval,effect,base,v,boss,mode,a,b,pack,pics,film}=obj;
+ const summary=JSON.stringify(weapon?{slot,nick,name,damage,interval,effect,base,thumb}:
+  {v,nick,boss,mode,a,b,base,bossName:pack?.bosses?.[boss]?.name,pack:!!pack,pics:!!pics,film:!!film});
  const hash=await receipt(token);
  // One batch is a transaction. New submissions never evict approved work.
  const [write]=await db.batch([
