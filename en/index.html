@@ -975,6 +975,28 @@ body{font-family:Arial,Helvetica,sans-serif}
 .artChoices img{border-radius:4px;background:#090a20;object-fit:contain}
 button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf62!important;background:#261d4d!important}
 @media(prefers-reduced-motion:reduce){#boot i:after{animation:none;width:100%}}
+
+#home:has(#homeTip:not([hidden])) #logo{top:46%;width:min(92vw,73vh)}
+#homeTip{position:absolute;bottom:calc(100% + 1.25vh);left:50%;transform:translateX(-50%);min-height:26px;padding:.28em .75em;gap:.6em;background:#0d1029f5;color:#e5edff;border:1px solid #8072c8;box-shadow:0 3px #0b0820;font:700 clamp(12px,min(3.35vw,1.82vh),20px)/1.3 system-ui}
+#homeTip{width:min(99%,25em);justify-content:space-between;text-wrap:balance}
+#homeTip b{font:900 .96em var(--mono);color:#66ffe0}
+#homeTip svg{width:.6em;flex:none;color:#ffe45c}
+#homeTip:hover,#homeTip:focus-visible{border-color:#66ffe0}
+#rankHelp{margin:.3em 0 .65em;color:#93f5e4;line-height:1.45;font-size:.94em}
+#rankHelp{text-wrap:balance}
+#endRankTip{font:600 clamp(12px,1.8dvh,19px)/1.45 system-ui;color:#9effeb;max-width:94%;text-wrap:balance}
+@media(max-aspect-ratio:9/10){
+ #home:has(#homeTip:not([hidden])) #logo{top:47%;width:min(95vw,62vh)}
+ #homeTip{min-height:clamp(26px,4vh,42px)}
+}
+@media(max-height:600px){
+ #home:has(#homeTip:not([hidden])) #logo{top:46%;width:min(94vw,61vh)}
+ #homeTip{font-size:12px;min-height:24px;padding:.14em .55em;bottom:calc(100% + 7px)}
+}
+@media(max-height:440px){
+ #home:has(#homeTip:not([hidden])) #logo{top:44%;width:min(94vw,57vh)}
+ #homeTip{font-size:11px;min-height:21px}
+}
 </style></head><body>
 <div id="boot" role="status" aria-live="polite"><strong>ATHERIPOC</strong><i></i><span>Loading game…</span><a href="">Still waiting? Reload</a></div>
 
@@ -985,10 +1007,13 @@ button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf
 <div id="homeLinks"><button id="howTo" aria-haspopup="dialog">How to Play</button><button id="file">Bosses <b>12</b></button>
 <a id="sourceLink" href="https://github.com/tyxben/Atheripoc" target="_blank" rel="noopener noreferrer" title="View source on GitHub (opens in a new tab)" aria-label="View source on GitHub (opens in a new tab)">GitHub<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0h10v10h-2V3.4l-8.4 8.4L.2 10.4 8.6 2H2Z"/></svg></a></div>
 <canvas id="logo" width="371" height="76" aria-label="Fire the Boss!"></canvas>
+<span hidden id="boardHelp">Compare daily, weekly and all-time scores by mode and difficulty. Viewing is free.</span>
+<span hidden id="switchHelp">Turn on before playing. Choose whether to post your score afterward.</span>
 <div id="launch">
-<button id="topBtn" hidden aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h8v1h4v5h-1v1h-2v1h-2v1H9v2h2v1h2v2H3v-2h2v-1h2v-2H5V9H3V8H1V7H0V2h4zm0 3H2v2h2zm8 0v2h2V4z"/><path fill="#fff9bf" d="M5 2h2v4H5z"/></svg><span>Global Leaderboard</span></button>
+<button id="homeTip" type="button" hidden aria-label="Next tip" aria-describedby="tipText"><b aria-hidden="true">TIP</b><span id="tipText" aria-live="polite" aria-atomic="true"></span><svg aria-hidden="true" viewBox="0 0 8 12"><path d="M0 0h3l5 6-5 6H0l5-6z"/></svg></button>
+<button id="topBtn" aria-describedby="boardHelp" hidden aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h8v1h4v5h-1v1h-2v1h-2v1H9v2h2v1h2v2H3v-2h2v-1h2v-2H5V9H3V8H1V7H0V2h4zm0 3H2v2h2zm8 0v2h2V4z"/><path fill="#fff9bf" d="M5 2h2v4H5z"/></svg><span>Global Leaderboard</span></button>
 <button id="play" class="start"><svg viewBox="0 0 12 14"><path d="M0 0h3v2h3v2h3v2h3v2H9v2H6v2H3v2H0Z"/></svg>Boss Rush</button>
-<button id="rankSwitch" hidden role="switch" aria-checked="false" title="Two submissions per day. Only confirmed scores count."><span>Ranked<small id="rankHint">2 entries/day</small></span><i aria-hidden="true"></i></button></div>
+<button id="rankSwitch" aria-describedby="switchHelp" hidden role="switch" aria-checked="false" title="Two submissions per day. Only confirmed scores count."><span>Ranked<small id="rankHint">2 entries/day</small></span><i aria-hidden="true"></i></button></div>
 <div class="hint" id="modes"><button id="levelBtn">Mode · Normal</button><button id="rideBtn" aria-haspopup="dialog">Garage</button><button id="arenaBtn">Arcade Hub</button></div>
 <div id="fiction">Independent satire · Fictional characters and dialogue</div>
 <div id="best"><span id="recordLabel">High score</span><b id="record">000000</b></div></div>
@@ -1010,7 +1035,7 @@ button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf
   <button id="micNext">Next ▸</button><div id="micTime"></div>
  </div>
 </div>
-<div id="end" hidden><h2 id="result"></h2><div id="dispatchLine" hidden><strong id="dispatchTitle"></strong><span id="dispatchText"></span><button id="handleCase" hidden></button></div><div id="endText"></div><div id="goldAward" hidden role="status"><canvas width="84" height="84"></canvas><div><strong>Secret unlocked · Golden Poo</strong><small id="awardHint"></small></div></div><button class="start" id="again"></button><div id="reportActions" hidden><button id="openReport">Run report</button><button id="inviteFriend">Copy duel link</button></div><div id="duelStatus" hidden role="status"></div><div id="resultLinks"><button id="shareBtn" hidden>Remix</button><button id="rankBtn" hidden>Score</button><button id="watchBtn" hidden>Replay</button><button id="exit">Main Menu</button></div><small id="syncStatus" hidden></small></div>
+<div id="end" hidden><h2 id="result"></h2><div id="dispatchLine" hidden><strong id="dispatchTitle"></strong><span id="dispatchText"></span><button id="handleCase" hidden></button></div><div id="endText"></div><div id="goldAward" hidden role="status"><canvas width="84" height="84"></canvas><div><strong>Secret unlocked · Golden Poo</strong><small id="awardHint"></small></div></div><button class="start" id="again"></button><div id="reportActions" hidden><button id="openReport">Run report</button><button id="inviteFriend">Copy duel link</button></div><div id="duelStatus" hidden role="status"></div><div id="endRankTip" hidden></div><div id="resultLinks"><button id="shareBtn" hidden>Remix</button><button id="rankBtn" aria-describedby="endRankTip" hidden>Score</button><button id="watchBtn" hidden>Replay</button><button id="exit">Main Menu</button></div><small id="syncStatus" hidden></small></div>
 <div id="rideToast" role="status" hidden></div>
 <div class="edge" id="controls">
 <button id="pauseRide" aria-haspopup="dialog" hidden>Garage</button><button id="mods" title="Mod Lab">Mod<span> Lab</span></button>
@@ -1171,14 +1196,15 @@ button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf
 <dialog id="leaderboard" class="panel" aria-labelledby="boardTitle">
  <header><h2 id="boardTitle">🏆 Global Leaderboard</h2><a id="rankLanguage" class="langLink" lang="zh-CN" href="https://play.coordbound.com/#rank">中文</a><button data-back aria-label="Close">×</button></header>
  <section id="rank">
+  <p id="rankHelp"></p>
   <div class="row identityLine"><button id="identityBtn">Pick a name / Restore</button><b id="allowance"></b></div>
   <div id="runBox" hidden><strong id="pendingScore"></strong><button id="postScore">Submit this run</button></div>
   <div class="row" id="periods"><button data-period="day">Today</button><button data-period="week">Week</button><button data-period="all">All time</button></div>
   <div class="row filters"><select id="rankKind" aria-label="Mode"></select><select id="rankMode" aria-label="Difficulty"></select><button id="refreshRank" aria-label="Refresh">↻</button></div>
-  <p id="rankInfo">Players in both languages share one leaderboard. You get two submissions a day across all modes and difficulties. Starting a run is free. Resets at midnight UTC+8.</p>
+  <p id="rankInfo">Both languages share these rankings. Choose a mode and difficulty to compare scores.</p>
   <div id="myPlace"></div>
   <div id="ranks" aria-live="polite"></div>
-  <p>Your best run counts. Earlier scores break ties. Weeks start Monday. Rush is stock only. Flagged runs need review.</p>
+  <p>Each board keeps your best score. Earlier entries win ties. Boss Rush requires an unmodified run. Flagged scores go to review. Weeks start Monday.</p>
  </section>
  <footer id="rankStatus" role="status"></footer>
 </dialog>
@@ -3572,6 +3598,7 @@ function show(s){
  $('soundSettings').hidden=s!=='home'&&s!=='paused';
  state=s;let h=s==='home',live=s==='live';$('hud').inert=!live||!!onAir;$('home').hidden=!h;$('mods').hidden=!h;$('gear').hidden=!h&&(s!=='paused'||!!visiting);$('brand').hidden=!h;$('hud').hidden=h;$('end').hidden=h||live||s==='dying';$('pause').hidden=!live;$('screen').style.cursor=live?'crosshair':'default';keys.clear();
  $('goldAward').hidden=true;$('rankBtn').hidden=true;$('shareBtn').hidden=$('watchBtn').hidden=s!=='won'&&s!=='lost';
+ $('endRankTip').hidden=true;
  $('syncStatus').hidden=true
 }
 // Alternate runs live in memory. The normal record, ticket and mod never travel with them.
@@ -4312,7 +4339,7 @@ function draw(){
  drawPower();drawContract();
  if(flash>0)box(0,0,W,H,'#ff264f30');c.restore()
 }
-function home(){supply=null;$('lootLine').hidden=true;clearVariant();volley=null;stopPolicy();show('home');restoreVisit();restoreDuel();clockT=0;transition=0;practice=-1}
+function home(){showTip('rankSwitch');supply=null;$('lootLine').hidden=true;clearVariant();volley=null;stopPolicy();show('home');restoreVisit();restoreDuel();clockT=0;transition=0;practice=-1}
 let guideObserver;
 function paintGuideTile(tile,i){
  const previous=c;
@@ -5152,14 +5179,48 @@ if(englishGallery){
 }
 if(location.protocol==='file:')$('language').href='../向大力奥开炮·高管连战.html';
 ranked.hidden=!network;
-function setRanked(on){ranked.setAttribute('aria-checked',String(on))}
+// The tip strip never starts a timer or requests a player profile.
+const homeTips={
+ rankSwitch:['Want to post a score? Turn on Ranked.','Ranked on. Choose to post after the run.'],
+ topBtn:'View global scores. No entry needed.',
+ play:'Move to dodge. You fire automatically.',
+ levelBtn:'Each difficulty has its own leaderboard.',
+ arenaBtn:'Try custom levels and guns in the Hub.',
+ mods:'Edit guns and sounds in the Mod Lab.',
+ file:'Pick a boss for a practice run.',
+ rideBtn:'All rides have the same firepower.'
+};
+const tipKeys=Object.keys(homeTips);
+let tipKey=tipKeys[0];
+function showTip(key){
+ if(!network)return;
+ tipKey=key;
+ let text=homeTips[key];
+ if(key==='rankSwitch'){
+  text=text[ranked.getAttribute('aria-checked')==='true'?1:0];
+  if(Date.now()<blockedUntil)text='Offline for now. You can still play.';
+  else if(!remainingScores())text='Out of entries today. Try tomorrow.'
+ }
+ if($('tipText').textContent!==text)$('tipText').textContent=text
+}
+if(network){
+ $('homeTip').hidden=false;
+ $('homeTip').onclick=()=>showTip(tipKeys[(tipKeys.indexOf(tipKey)+1)%tipKeys.length]);
+ for(const key of tipKeys){
+  $(key).addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showTip(key)});
+  $(key).addEventListener('focus',()=>showTip(key))
+ }
+}
+function setRanked(on){
+ ranked.setAttribute('aria-checked',String(on));showTip('rankSwitch')
+}
 ranked.onclick=()=>{
  refreshSubmit();
  if(!remainingScores()){openRanking();note(errText.daily);return}
  setRanked(ranked.getAttribute('aria-checked')!=='true')
 };
 const offlineNotice='Online features are unavailable. Local play still works.';
-const casualNotice='Local run. Enable Ranked on the home screen before starting a run to submit a score.';
+const rankRules='Two submissions per day across all modes and difficulties. Resets at midnight UTC+8.';
 function serviceState(level){
  const el=$('online');el.dataset.level=level;
  el.textContent=level==='closed'?'Read only':level==='warn'?'Low quota':'Online'
@@ -5321,6 +5382,26 @@ async function onlineApi(path,data){
 function remainingScores(){
  return me.reset>Date.now()?Math.max(0,2-(me.used??(me.today?1:0))):2
 }
+let runReason='';
+showTip(tipKey);
+function rankTips(left){
+ if(!network)return;
+ const tip=$('endRankTip'),help=$('rankHelp');
+ const local=runReason||'Unranked run. Turn on Ranked before your next run.';
+ const done=me.today==='review'?'Submitted for replay review.':'Score submitted. Open Ranks to see your place.';
+ const path='Turn on Ranked → play → select Score → confirm.';
+ const submit=me.nick?'Choose Submit this run, then confirm to use one entry.':'Pick a name, then choose Submit this run and confirm.';
+ const unavailable=Date.now()<blockedUntil;
+ const status=scoreSent?done:!left?errText.daily:!runTicket?local:unavailable?offlineNotice:'';
+ tip.hidden=$('rankBtn').hidden;
+ if(!tip.hidden){
+  $('rankBtn').textContent=runTicket&&!scoreSent&&left?'Score':'Ranks';
+  tip.textContent=status||'Select Score to submit. Playing again replaces this run.'
+ }
+ if(unavailable)help.textContent=offlineNotice;
+ else if(scoreSent&&me.today==='review')help.textContent=done;
+ else help.textContent=scoreSent?'Submitted. Each board keeps your highest score.':!left?errText.daily:runTicket?submit:lastRun&&state!=='home'?local:path
+}
 function refreshSubmit(){
  const left=remainingScores();
  const limit='2 entries/day';
@@ -5328,10 +5409,12 @@ function refreshSubmit(){
  $('rankHint').textContent=me.nick?count:limit;
  $('allowance').textContent=me.nick?count+(me.today==='review'&&me.reset>Date.now()?' · In review':''):limit;
  if(!left)setRanked(false);
+ else if(tipKey==='rankSwitch')showTip(tipKey);
  $('identityBtn').textContent=me.nick?me.nick+titleText(me.title):'Pick a name / Restore';
  $('identityBtn').disabled=!network;
  $('postScore').disabled=!accepting||!lastRun||!runTicket||scoreSent||!!sending||!left;
  $('runBox').hidden=!lastRun||!runTicket;
+ rankTips(left);
  if(lastRun)$('pendingScore').textContent=lastRun.kind+' · '+levels[lastRun.mode].name+' · '+lastRun.score.toLocaleString()
 }
 let scoreResetTimer;
@@ -5443,20 +5526,27 @@ function usesForge(pack){
  return !!pack&&(!!pack.drops||Object.values(pack.bosses||{}).some(p=>p.skill||p.pattern)||
   Object.values(pack.weapons||{}).some(p=>p.effect))
 }
+let localRunReason='';
 function beginTicket(){
+ localRunReason='';
  goldUsed=false;
  const kind=visiting?'remix':instant?'infinite':activeMod?'mod':practice<0?'rush':'solo';
  flightTicket=null;
- if(variant||!network||ranked.getAttribute('aria-checked')!=='true'||visiting?.design||visiting?.resume||usesForge(activeMod))return;
+ if(variant||!network)return;
+ if(visiting?.design||visiting?.resume||usesForge(activeMod)){
+  localRunReason='Custom rules are for practice only. This run is unranked.';return
+ }
+ if(ranked.getAttribute('aria-checked')!=='true')return;
  if(Date.now()<blockedUntil||!remainingScores()){
-  setRanked(false);say(!remainingScores()?errText.daily:offlineNotice,2.5);return
+  localRunReason=!remainingScores()?errText.daily:offlineNotice;setRanked(false);say(localRunReason,2.5);return
  }
  const ticket=onlineApi('start',{kind,mode:difficulty}).catch(()=>{
   if(flightTicket===ticket){
+   localRunReason=offlineNotice;
    flightTicket=null;setRanked(false);
    if(state==='live')say(offlineNotice,2.5)
   }
-  if(runTicket===ticket){runTicket=null;setRunLinks();if(arena.open||leaderboard.open)note(offlineNotice)}
+  if(runTicket===ticket){runReason=offlineNotice;runTicket=null;setRunLinks();if(arena.open||leaderboard.open)note(offlineNotice)}
   return null
  });
  flightTicket=ticket
@@ -5482,6 +5572,7 @@ async function submitScore(){
  finally{sending=0;refreshSubmit();who().catch(()=>{})}
 }
 function settle(win){
+ runReason=localRunReason;
  lastFilm=film;runSeq++;scoreSent=false;runTicket=flightTicket;runGold=goldUsed;runTime=Math.ceil(time);
  lastRun={stage:phase+1,win,score:Math.round(score),mode:difficulty,grazes,dunks,kind:labels[visiting?4:instant?2:activeMod?3:practice<0?0:1]};
  $('rankKind').value=categories[labels.indexOf(lastRun.kind)];$('rankMode').value=lastRun.mode;period='day';
@@ -5489,7 +5580,7 @@ function settle(win){
 }
 function setRunLinks(){
  $('rankBtn').hidden=!network||!!variant;
- $('rankBtn').textContent=runTicket?'Score':'Ranks';refreshSubmit()
+ refreshSubmit()
 }
 $('postScore').onclick=submitScore;
 const rankLink=/^#rank=(day|week|all)\.(rush|solo|infinite|mod|remix)\.([0-2])$/;
@@ -6166,8 +6257,8 @@ function openRanking(){
  if(!network||leaderboard.open)return;
  $('rankLanguage').after($('online'));
  if(!location.hash)history.replaceState(null,'','#rank');
- leaderboard.showModal();$('rank').scrollTop=0;
- note(lastRun&&!runTicket?casualNotice:runTicket&&!scoreSent?'Only confirmed submissions count, including runs in review.':'Enable Ranked before playing. Choose whether to submit after a run.');
+ leaderboard.showModal();$('rank').scrollTop=0;refreshSubmit();
+ note(rankRules);
  if(Date.now()<blockedUntil)note(offlineNotice);
  ensureService();checkProfile();loadBoard('rank')
 }
@@ -6585,6 +6676,7 @@ $('howClose').onclick=()=>$('instructions').close();
 $('play').onclick=startRush;$('pause').onclick=pause;$('exit').onclick=exitDesign;$('again').onclick=()=>state==='paused'?pause():init(practice);
 window.addEventListener('keydown',e=>{
  let k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(e.target.id==='homeTip'&&(k==='Enter'||k===' '))return;
  if(document.querySelector('dialog[open]'))return;
  if(!$('guide').hidden){if(k==='Escape')guide(false);return}
  if(onAir&&state==='live'&&['Enter',' '].includes(k)){e.preventDefault();if(!e.repeat)advanceAir();return}

@@ -920,6 +920,28 @@ svg{fill:currentColor}.icon svg{width:53%;height:53%}
 .artChoices img{border-radius:4px;background:#090a20;object-fit:contain}
 button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf62!important;background:#261d4d!important}
 @media(prefers-reduced-motion:reduce){#boot i:after{animation:none;width:100%}}
+
+#home:has(#homeTip:not([hidden])) #logo{top:46%;width:min(92vw,73vh)}
+#homeTip{position:absolute;bottom:calc(100% + 1.25vh);left:50%;transform:translateX(-50%);min-height:26px;padding:.28em .75em;gap:.6em;background:#0d1029f5;color:#e5edff;border:1px solid #8072c8;box-shadow:0 3px #0b0820;font:700 clamp(12px,min(3.35vw,1.82vh),20px)/1.3 system-ui}
+#homeTip{width:min(99%,25em);justify-content:space-between;text-wrap:balance}
+#homeTip b{font:900 .96em var(--mono);color:#66ffe0}
+#homeTip svg{width:.6em;flex:none;color:#ffe45c}
+#homeTip:hover,#homeTip:focus-visible{border-color:#66ffe0}
+#rankHelp{margin:.3em 0 .65em;color:#93f5e4;line-height:1.45;font-size:.94em}
+#rankHelp{text-wrap:balance}
+#endRankTip{font:600 clamp(12px,1.8dvh,19px)/1.45 system-ui;color:#9effeb;max-width:94%;text-wrap:balance}
+@media(max-aspect-ratio:9/10){
+ #home:has(#homeTip:not([hidden])) #logo{top:47%;width:min(95vw,62vh)}
+ #homeTip{min-height:clamp(26px,4vh,42px)}
+}
+@media(max-height:600px){
+ #home:has(#homeTip:not([hidden])) #logo{top:46%;width:min(94vw,61vh)}
+ #homeTip{font-size:12px;min-height:24px;padding:.14em .55em;bottom:calc(100% + 7px)}
+}
+@media(max-height:440px){
+ #home:has(#homeTip:not([hidden])) #logo{top:44%;width:min(94vw,57vh)}
+ #homeTip{font-size:11px;min-height:21px}
+}
 </style></head><body>
 <div id="boot" role="status" aria-live="polite"><strong>ATHERIPOC</strong><i></i><span>正在加载游戏…</span><a href="">还是没反应？重新加载</a></div>
 
@@ -930,10 +952,13 @@ button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf
 <div id="homeLinks"><button id="howTo" aria-haspopup="dialog">游戏说明</button><button id="file">高管图鉴 <b>12</b></button>
 <a id="sourceLink" href="https://github.com/tyxben/Atheripoc" target="_blank" rel="noopener noreferrer" title="在 GitHub 查看源码（新标签页打开）" aria-label="在 GitHub 查看源码（新标签页打开）">GitHub<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0h10v10h-2V3.4l-8.4 8.4L.2 10.4 8.6 2H2Z"/></svg></a></div>
 <canvas id="logo" width="371" height="76" aria-label="A 畜"></canvas>
+<span hidden id="boardHelp">按模式和难度查今日、本周或历史最高分。看榜不扣次数。</span>
+<span hidden id="switchHelp">开局前打开，打完再决定是否公开成绩。</span>
 <div id="launch">
-<button id="topBtn" hidden aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h8v1h4v5h-1v1h-2v1h-2v1H9v2h2v1h2v2H3v-2h2v-1h2v-2H5V9H3V8H1V7H0V2h4zm0 3H2v2h2zm8 0v2h2V4z"/><path fill="#fff9bf" d="M5 2h2v4H5z"/></svg><span>全球排行榜</span></button>
+<button id="homeTip" type="button" hidden aria-label="下一条提示" aria-describedby="tipText"><b aria-hidden="true">TIP</b><span id="tipText" aria-live="polite" aria-atomic="true"></span><svg aria-hidden="true" viewBox="0 0 8 12"><path d="M0 0h3l5 6-5 6H0l5-6z"/></svg></button>
+<button id="topBtn" aria-describedby="boardHelp" hidden aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4 1h8v1h4v5h-1v1h-2v1h-2v1H9v2h2v1h2v2H3v-2h2v-1h2v-2H5V9H3V8H1V7H0V2h4zm0 3H2v2h2zm8 0v2h2V4z"/><path fill="#fff9bf" d="M5 2h2v4H5z"/></svg><span>全球排行榜</span></button>
 <button id="play" class="start"><svg viewBox="0 0 12 14"><path d="M0 0h3v2h3v2h3v2h3v2H9v2H6v2H3v2H0Z"/></svg>十二连战</button>
-<button id="rankSwitch" hidden role="switch" aria-checked="false" title="每天可提交 2 次。开局不扣次数，结算后自行确认。"><span>冲榜模式<small id="rankHint">每天可提交 2 次</small></span><i aria-hidden="true"></i></button></div>
+<button id="rankSwitch" aria-describedby="switchHelp" hidden role="switch" aria-checked="false" title="每天可提交 2 次。开局不扣次数，结算后自行确认。"><span>冲榜模式<small id="rankHint">每天可提交 2 次</small></span><i aria-hidden="true"></i></button></div>
 <div class="hint" id="modes"><button id="levelBtn">难度 · 标准</button><button id="rideBtn" aria-haspopup="dialog">换座驾</button><button id="arenaBtn">共创广场</button></div>
 <div id="fiction">独立讽刺游戏 · 剧情与台词均属虚构</div>
 <div id="best"><span id="recordLabel">最高解气分</span><b id="record">000000</b></div></div>
@@ -955,7 +980,7 @@ button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf
   <button id="micNext">继续 ▸</button><div id="micTime"></div>
  </div>
 </div>
-<div id="end" hidden><h2 id="result"></h2><div id="dispatchLine" hidden><strong id="dispatchTitle"></strong><span id="dispatchText"></span><button id="handleCase" hidden></button></div><div id="endText"></div><div id="goldAward" hidden role="status"><canvas width="84" height="84"></canvas><div><strong>隐藏款解锁 · 黄金💩炸弹</strong><small id="awardHint"></small></div></div><button class="start" id="again"></button><div id="reportActions" hidden><button id="openReport">查看战报</button><button id="inviteFriend">复制好友挑战</button></div><div id="duelStatus" hidden role="status"></div><div id="resultLinks"><button id="shareBtn" hidden>发布挑战</button><button id="rankBtn" hidden>冲榜</button><button id="watchBtn" hidden>看回放</button><button id="exit">返回标题</button></div><small id="syncStatus" hidden></small></div>
+<div id="end" hidden><h2 id="result"></h2><div id="dispatchLine" hidden><strong id="dispatchTitle"></strong><span id="dispatchText"></span><button id="handleCase" hidden></button></div><div id="endText"></div><div id="goldAward" hidden role="status"><canvas width="84" height="84"></canvas><div><strong>隐藏款解锁 · 黄金💩炸弹</strong><small id="awardHint"></small></div></div><button class="start" id="again"></button><div id="reportActions" hidden><button id="openReport">查看战报</button><button id="inviteFriend">复制好友挑战</button></div><div id="duelStatus" hidden role="status"></div><div id="endRankTip" hidden></div><div id="resultLinks"><button id="shareBtn" hidden>发布挑战</button><button id="rankBtn" aria-describedby="endRankTip" hidden>冲榜</button><button id="watchBtn" hidden>看回放</button><button id="exit">返回标题</button></div><small id="syncStatus" hidden></small></div>
 <div id="rideToast" role="status" hidden></div>
 <div class="edge" id="controls">
 <button id="pauseRide" aria-haspopup="dialog" hidden>换座驾</button><button id="mods" title="二创工坊">二创<span>工坊</span></button>
@@ -1116,14 +1141,15 @@ button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf
 <dialog id="leaderboard" class="panel" aria-labelledby="boardTitle">
  <header><h2 id="boardTitle">🏆 全球排行榜</h2><a id="rankLanguage" class="langLink" lang="en" href="https://play.coordbound.com/en/#rank">English</a><button data-back aria-label="关闭">×</button></header>
  <section id="rank">
+  <p id="rankHelp"></p>
   <div class="row identityLine"><button id="identityBtn">设置昵称 / 恢复</button><b id="allowance"></b></div>
   <div id="runBox" hidden><strong id="pendingScore"></strong><button id="postScore">用本局冲榜</button></div>
   <div class="row" id="periods"><button data-period="day">今日</button><button data-period="week">本周</button><button data-period="all">历史</button></div>
   <div class="row filters"><select id="rankKind" aria-label="模式"></select><select id="rankMode" aria-label="难度"></select><button id="refreshRank" aria-label="刷新榜单">↻</button></div>
-  <p id="rankInfo">中英文玩家同榜。所有模式和难度每天共可提交 2 次，开局不扣次数。北京时间 0 点重置。</p>
+  <p id="rankInfo">中英文同榜。选模式和难度，看看谁排第一。</p>
   <div id="myPlace"></div>
   <div id="ranks" aria-live="polite"></div>
-  <p>每人取最高分，同分先到优先。周一换周。连战只收原版成绩，异常成绩需复核。</p>
+  <p>每榜只留个人最高分，同分先提交者在前。连战榜只收原版成绩，异常成绩需复核。周一换周。</p>
  </section>
  <footer id="rankStatus" role="status"></footer>
 </dialog>
@@ -3531,6 +3557,7 @@ function show(s){
  $('soundSettings').hidden=s!=='home'&&s!=='paused';
  state=s;let h=s==='home',live=s==='live';$('hud').inert=!live||!!onAir;$('home').hidden=!h;$('mods').hidden=!h;$('gear').hidden=!h&&(s!=='paused'||!!visiting);$('brand').hidden=!h;$('hud').hidden=h;$('end').hidden=h||live||s==='dying';$('pause').hidden=!live;$('screen').style.cursor=live?'crosshair':'default';keys.clear();
  $('goldAward').hidden=true;$('rankBtn').hidden=true;$('shareBtn').hidden=$('watchBtn').hidden=s!=='won'&&s!=='lost';
+ $('endRankTip').hidden=true;
  $('syncStatus').hidden=true
 }
 // Alternate runs live in memory. The normal record, ticket and mod never travel with them.
@@ -4271,7 +4298,7 @@ function draw(){
  drawPower();drawContract();
  if(flash>0)box(0,0,W,H,'#ff264f30');c.restore()
 }
-function home(){supply=null;$('lootLine').hidden=true;clearVariant();volley=null;stopPolicy();show('home');restoreVisit();restoreDuel();clockT=0;transition=0;practice=-1}
+function home(){showTip('rankSwitch');supply=null;$('lootLine').hidden=true;clearVariant();volley=null;stopPolicy();show('home');restoreVisit();restoreDuel();clockT=0;transition=0;practice=-1}
 let guideObserver;
 function paintGuideTile(tile,i){
  const previous=c;
@@ -5110,14 +5137,48 @@ if(network){
 }
 if(location.protocol==='file:')$('language').href='en/index.html';
 ranked.hidden=!network;
-function setRanked(on){ranked.setAttribute('aria-checked',String(on))}
+// The tip strip never starts a timer or requests a player profile.
+const homeTips={
+ rankSwitch:['想上榜？开局前打开「冲榜模式」','冲榜已开启，打完再决定是否提交'],
+ topBtn:'查全球名次，看榜不占提交次数',
+ play:'十二连战自动开火，左右移动躲弹幕',
+ levelBtn:'点模式换难度，每个难度单独排名',
+ arenaBtn:'去共创广场试玩玩家做的关卡和武器',
+ mods:'进二创工坊，给武器换图、配音、起名',
+ file:'点高管图鉴，挑一个 Boss 单独练',
+ rideBtn:'换座驾只换外观，不改变火力'
+};
+const tipKeys=Object.keys(homeTips);
+let tipKey=tipKeys[0];
+function showTip(key){
+ if(!network)return;
+ tipKey=key;
+ let text=homeTips[key];
+ if(key==='rankSwitch'){
+  text=text[ranked.getAttribute('aria-checked')==='true'?1:0];
+  if(Date.now()<blockedUntil)text='联网暂不可用，仍可本机游玩';
+  else if(!remainingScores())text='今日提交次数已用完，明天再来'
+ }
+ if($('tipText').textContent!==text)$('tipText').textContent=text
+}
+if(network){
+ $('homeTip').hidden=false;
+ $('homeTip').onclick=()=>showTip(tipKeys[(tipKeys.indexOf(tipKey)+1)%tipKeys.length]);
+ for(const key of tipKeys){
+  $(key).addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showTip(key)});
+  $(key).addEventListener('focus',()=>showTip(key))
+ }
+}
+function setRanked(on){
+ ranked.setAttribute('aria-checked',String(on));showTip('rankSwitch')
+}
 ranked.onclick=()=>{
  refreshSubmit();
  if(!remainingScores()){openRanking();note(errText.daily);return}
  setRanked(ranked.getAttribute('aria-checked')!=='true')
 };
 const offlineNotice='联网暂不可用，可继续本机游玩。';
-const casualNotice='本局未计分。冲榜请在首页开局前打开「冲榜模式」。';
+const rankRules='所有模式和难度共用每天 2 次提交机会，北京时间零点重置。';
 function serviceState(level){
  const el=$('online');el.dataset.level=level;
  el.textContent=level==='closed'?'只读':level==='warn'?'额度紧张':'联机版'
@@ -5279,6 +5340,26 @@ async function onlineApi(path,data){
 function remainingScores(){
  return me.reset>Date.now()?Math.max(0,2-(me.used??(me.today?1:0))):2
 }
+let runReason='';
+showTip(tipKey);
+function rankTips(left){
+ if(!network)return;
+ const tip=$('endRankTip'),help=$('rankHelp');
+ const local=runReason||'本局没开冲榜。下次开局前打开「冲榜模式」。';
+ const done=me.today==='review'?'已提交，等待回放复核。':'已提交！点「看榜」查名次。';
+ const path='开冲榜模式 → 打完点「冲榜」 → 确认提交';
+ const submit=me.nick?'点「用本局冲榜」再确认，才会用掉 1 次机会。':'先设置昵称，再点「用本局冲榜」确认提交。';
+ const unavailable=Date.now()<blockedUntil;
+ const status=scoreSent?done:!left?errText.daily:!runTicket?local:unavailable?offlineNotice:'';
+ tip.hidden=$('rankBtn').hidden;
+ if(!tip.hidden){
+  $('rankBtn').textContent=runTicket&&!scoreSent&&left?'冲榜':'看榜';
+  tip.textContent=status||'想上榜？点「冲榜」再确认，重开会替换本局成绩。'
+ }
+ if(unavailable)help.textContent=offlineNotice;
+ else if(scoreSent&&me.today==='review')help.textContent=done;
+ else help.textContent=scoreSent?'成绩已提交，每个榜只保留你的最高分。':!left?errText.daily:runTicket?submit:lastRun&&state!=='home'?local:path
+}
 function refreshSubmit(){
  const left=remainingScores();
  const limit='每天可提交 2 次';
@@ -5286,10 +5367,12 @@ function refreshSubmit(){
  $('rankHint').textContent=me.nick?count:limit;
  $('allowance').textContent=me.nick?count+(me.today==='review'&&me.reset>Date.now()?' · 复核中':''):limit;
  if(!left)setRanked(false);
+ else if(tipKey==='rankSwitch')showTip(tipKey);
  $('identityBtn').textContent=me.nick?me.nick+titleText(me.title):'设置昵称 / 恢复';
  $('identityBtn').disabled=!network;
  $('postScore').disabled=!accepting||!lastRun||!runTicket||scoreSent||!!sending||!left;
  $('runBox').hidden=!lastRun||!runTicket;
+ rankTips(left);
  if(lastRun)$('pendingScore').textContent=lastRun.kind+' · '+levels[lastRun.mode].name+' · '+lastRun.score.toLocaleString()
 }
 let scoreResetTimer;
@@ -5401,20 +5484,27 @@ function usesForge(pack){
  return !!pack&&(!!pack.drops||Object.values(pack.bosses||{}).some(p=>p.skill||p.pattern)||
   Object.values(pack.weapons||{}).some(p=>p.effect))
 }
+let localRunReason='';
 function beginTicket(){
+ localRunReason='';
  goldUsed=false;
  const kind=visiting?'remix':instant?'infinite':activeMod?'mod':practice<0?'rush':'solo';
  flightTicket=null;
- if(variant||!network||ranked.getAttribute('aria-checked')!=='true'||visiting?.design||visiting?.resume||usesForge(activeMod))return;
+ if(variant||!network)return;
+ if(visiting?.design||visiting?.resume||usesForge(activeMod)){
+  localRunReason='这套自定义规则仅供试玩，成绩不上榜。';return
+ }
+ if(ranked.getAttribute('aria-checked')!=='true')return;
  if(Date.now()<blockedUntil||!remainingScores()){
-  setRanked(false);say(!remainingScores()?errText.daily:offlineNotice,2.5);return
+  localRunReason=!remainingScores()?errText.daily:offlineNotice;setRanked(false);say(localRunReason,2.5);return
  }
  const ticket=onlineApi('start',{kind,mode:difficulty}).catch(()=>{
   if(flightTicket===ticket){
+   localRunReason=offlineNotice;
    flightTicket=null;setRanked(false);
    if(state==='live')say(offlineNotice,2.5)
   }
-  if(runTicket===ticket){runTicket=null;setRunLinks();if(arena.open||leaderboard.open)note(offlineNotice)}
+  if(runTicket===ticket){runReason=offlineNotice;runTicket=null;setRunLinks();if(arena.open||leaderboard.open)note(offlineNotice)}
   return null
  });
  flightTicket=ticket
@@ -5440,6 +5530,7 @@ async function submitScore(){
  finally{sending=0;refreshSubmit();who().catch(()=>{})}
 }
 function settle(win){
+ runReason=localRunReason;
  lastFilm=film;runSeq++;scoreSent=false;runTicket=flightTicket;runGold=goldUsed;runTime=Math.ceil(time);
  lastRun={stage:phase+1,win,score:Math.round(score),mode:difficulty,grazes,dunks,kind:labels[visiting?4:instant?2:activeMod?3:practice<0?0:1]};
  $('rankKind').value=categories[labels.indexOf(lastRun.kind)];$('rankMode').value=lastRun.mode;period='day';
@@ -5447,7 +5538,7 @@ function settle(win){
 }
 function setRunLinks(){
  $('rankBtn').hidden=!network||!!variant;
- $('rankBtn').textContent=runTicket?'冲榜':'看榜';refreshSubmit()
+ refreshSubmit()
 }
 $('postScore').onclick=submitScore;
 const rankLink=/^#rank=(day|week|all)\.(rush|solo|infinite|mod|remix)\.([0-2])$/;
@@ -6124,8 +6215,8 @@ function openRanking(){
  if(!network||leaderboard.open)return;
  $('rankLanguage').after($('online'));
  if(!location.hash)history.replaceState(null,'','#rank');
- leaderboard.showModal();$('rank').scrollTop=0;
- note(lastRun&&!runTicket?casualNotice:runTicket&&!scoreSent?'确认提交才会扣 1 次，待复核的成绩也计入。':'开局前在首页打开「冲榜模式」，结算时再选是否提交。');
+ leaderboard.showModal();$('rank').scrollTop=0;refreshSubmit();
+ note(rankRules);
  if(Date.now()<blockedUntil)note(offlineNotice);
  ensureService();checkProfile();loadBoard('rank')
 }
@@ -6543,6 +6634,7 @@ $('howClose').onclick=()=>$('instructions').close();
 $('play').onclick=startRush;$('pause').onclick=pause;$('exit').onclick=exitDesign;$('again').onclick=()=>state==='paused'?pause():init(practice);
 window.addEventListener('keydown',e=>{
  let k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(e.target.id==='homeTip'&&(k==='Enter'||k===' '))return;
  if(document.querySelector('dialog[open]'))return;
  if(!$('guide').hidden){if(k==='Escape')guide(false);return}
  if(onAir&&state==='live'&&['Enter',' '].includes(k)){e.preventDefault();if(!e.repeat)advanceAir();return}
