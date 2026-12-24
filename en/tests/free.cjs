@@ -11,6 +11,7 @@ const base='https://arcade.invalid/';
   p.on('pageerror',error=>errors.push(error.message));
   await p.route('**/*',r=>{
    const u=new URL(r.request().url()),key=u.pathname.slice(5);
+   if(/^\/(?:en\/)?parts\/[a-z]+-[0-9a-f]{16}\.js$/.test(u.pathname))return r.fulfill({path:path.join(path.dirname(file),u.pathname)});
    if(u.href===base)return r.fulfill({path:file});
    calls.push(u.pathname);
    if(outage)return r.fulfill({status:429,contentType:'text/html',body:'quota exhausted'});

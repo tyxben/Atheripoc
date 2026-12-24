@@ -967,6 +967,7 @@ body{font-family:Arial,Helvetica,sans-serif}
 #boot a{color:#83fbe9;visibility:hidden;animation:offerRetry 0s 10s forwards}
 @keyframes offerRetry{to{visibility:visible}}
 #boot~*{visibility:hidden!important;pointer-events:none!important}
+#arena .moreRows,#leaderboard .moreRows{width:100%;padding:.76em;margin:.5em 0;color:#8dffed;border:1px solid #426676;background:#14253c;grid-column:1/-1}
 .listWait{display:block;color:#85ffec;line-height:1.5;padding:.5em 0;grid-column:1/-1}
 .artChoices{display:flex;flex-wrap:wrap;gap:.5em;margin:.65em 0}
 .artChoices label{display:flex!important;flex-direction:row!important;align-items:center;gap:.5em;border:1px solid #43617d;padding:.4em .65em;background:#121634;color:#a2ffef;cursor:pointer}
@@ -4312,13 +4313,31 @@ function draw(){
  if(flash>0)box(0,0,W,H,'#ff264f30');c.restore()
 }
 function home(){supply=null;$('lootLine').hidden=true;clearVariant();volley=null;stopPolicy();show('home');restoreVisit();restoreDuel();clockT=0;transition=0;practice=-1}
+let guideObserver;
+function paintGuideTile(tile,i){
+ const previous=c;
+ try{
+  c=tile.getContext('2d');c.setTransform(1,0,0,1,100,90);c.clearRect(-100,-90,200,158);
+  portraitArt(i,.3,false)
+ }finally{c=previous}
+}
 function guide(open){
+ if(!open)guideObserver?.disconnect();
  $('guide').hidden=!open;$('controls').inert=open;$('home').inert=open;
  if(open){renderGuide();$('guide').scrollTop=0;$('board').firstElementChild.focus({preventScroll:true})}else $('file').focus({preventScroll:true})
 }
 $('file').onclick=()=>guide(true);$('return').onclick=()=>guide(false);
 function renderGuide(){
 if($('guide').hidden)return;
+guideObserver?.disconnect();
+if(typeof IntersectionObserver==='function'){
+ guideObserver=new IntersectionObserver((entries,watcher)=>{
+  if(watcher!==guideObserver||$('guide').hidden)return;
+  for(const {target,isIntersecting} of entries)if(isIntersecting&&target.isConnected){
+   watcher.unobserve(target);paintGuideTile(target,+target.dataset.index)
+  }
+ },{root:$('guide'),rootMargin:'72px'})
+}
 $('board').replaceChildren();
 for(let i=0;i<board.length;i++){
  const item=board[i],btn=document.createElement('button');
@@ -4335,7 +4354,8 @@ for(let i=0;i<board.length;i++){
  btn.title='Attack · '+item.move+' / '+item.tip;
  btn.title+=' · HP '+item.hp;
  btn.setAttribute('aria-description',btn.title);
- c=btn.querySelector('canvas').getContext('2d');c.translate(100,90);portraitArt(i,.3,false);c=ctx;
+ const tile=btn.querySelector('canvas');tile.dataset.index=i;
+ if(i<3||!guideObserver)paintGuideTile(tile,i);else guideObserver.observe(tile);
  btn.onclick=()=>{guide(false);init(i)};
  $('board').append(btn)
 }
@@ -4569,7 +4589,7 @@ function portraitImage(pack,id){
   im.onload=()=>{
    if(activeMod?.portraits?.[id+1]===src&&!$('guide').hidden){
     const tile=$('board').children[id]?.querySelector('canvas');
-    if(tile){const prev=c;c=tile.getContext('2d');c.clearRect(-100,-90,200,158);portraitArt(id,.3,false);c=prev}
+    if(tile)paintGuideTile(tile,id)
    }
    if(workshop.open&&editIndex===id&&draftMod?.portraits?.[id+1]===src)drawDraftPortrait()
   };
@@ -5473,6 +5493,32 @@ function setRunLinks(){
 }
 $('postScore').onclick=submitScore;
 const rankLink=/^#rank=(day|week|all)\.(rush|solo|infinite|mod|remix)\.([0-2])$/;
+// Grow only the list being browsed. The API summary is fetched once.
+function batchRows(el,items,count,render,before=null){
+ if(!items.length)return;
+ const more=document.createElement('button');more.type='button';more.className='moreRows';
+ let offset=0;
+ function append(){
+  const block=document.createDocumentFragment(),end=Math.min(offset+count,items.length);
+  for(;offset<end;offset++)block.append(render(items[offset]));
+  more.before(block);
+  if(offset===items.length)more.remove();
+  else more.textContent='Show more · '+offset+' / '+items.length
+ }
+ more.onclick=append;
+ el.insertBefore(more,before);append()
+}
+// The button also works with a keyboard and when a tall viewport needs no scrolling.
+document.addEventListener('scroll',event=>{
+ const host=event.target;
+ if(!(host instanceof Element)||!host.closest('#arena,#leaderboard'))return;
+ const edge=host.getBoundingClientRect().bottom;
+ for(const button of host.querySelectorAll('.moreRows')){
+  if(!button.getClientRects().length)continue;
+  const rect=button.getBoundingClientRect();
+  if(rect.top<edge+100&&rect.bottom>0)button.onclick()
+ }
+},{capture:true,passive:true});
 async function standings(el,id){
  const mode=$('rankMode').value,kind=$('rankKind').value;
  for(const b of $('periods').children)b.setAttribute('aria-pressed',String(b.dataset.period===period));
@@ -5492,12 +5538,12 @@ async function standings(el,id){
  if(!rows.length){
   const empty=document.createElement('p');empty.className='empty';empty.textContent='No scores yet. Take the first spot.';el.append(empty)
  }
- for(const row of rows){
+ batchRows(el,rows,20,row=>{
   const badge=['🥇','🥈','🥉'][row.place-1]||'#'+row.place;
   const item=entryRow(badge+'  '+row.nick+titleText(row.title),(row.win?'Clear':'Stage '+row.stage+'')+(row.mine?' · You':''));
   if(row.mine)item.classList.add('mine');
-  const points=document.createElement('strong');points.textContent=row.score.toLocaleString();item.append(points);el.append(item)
- }
+  const points=document.createElement('strong');points.textContent=row.score.toLocaleString();item.append(points);return item
+ })
 }
 for(const b of $('periods').children)b.onclick=()=>{period=b.dataset.period;loadBoard('rank')};
 $('topBtn').hidden=!network;
@@ -5970,7 +6016,7 @@ function shelfGroup(id,title,items,kind){
  const el=$(id);el.replaceChildren();
  if(!items.length)return;
  const h=document.createElement('h3');h.textContent=title;el.append(h);
- for(const x of items){
+ batchRows(el,items,6,x=>{
   const i=x.slot-1,stat=i===4?'Special':x.damage+' DMG / '+x.interval+'s'+(x.effect?' · '+gunLabels[x.effect]:'');
   const row=entryRow(x.name+'  ·  '+x.nick+titleText(x.title),weaponNames[i]+' · '+stat);
   row.style.setProperty('--gun',originals.weapons[i]?.color||'#ffda6a');
@@ -5993,8 +6039,8 @@ function shelfGroup(id,title,items,kind){
   addButton(actions,'Remix',()=>resolveKit(get,(data,art)=>editKit(data,art,kind==='local'?'own':'fork')));
   addButton(actions,'Equip & play',()=>resolveKit(get,playKit));actions.lastChild.className='equipGun';
   if(kind==='public')addReport(actions,'weapons/'+x.id);
-  el.append(row)
- }
+  return row
+ })
 }
 function drawPrivate(){
  shelfGroup('privateGuns','On this device · '+rack.length+'/12',rack,'local')
@@ -6094,7 +6140,7 @@ async function loadBoard(which){
   if(!hall)return await standings(el,id);
   const all=await previewList('cards',()=>api('cards'));
   if(id!==requestNo||!arena.open)return;
-  for(const x of [...all].reverse())el.prepend(entryCard(x));
+  batchRows(el,all,6,entryCard,el.firstChild);
  }catch(e){if(id===requestNo&&(arena.open||leaderboard.open))note(e.message)}
  finally{stopLoading()}
 }

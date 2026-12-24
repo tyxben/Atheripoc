@@ -4,6 +4,12 @@ The main release serves both languages from one origin. Use the top-level cloudf
 
 The standalone file stays offline. The generated HTML talks to its own Worker. Each site uses a separate DB for its gallery. Both Workers must bind PLAYERS to the same D1 database. Apply players.sql to that database once. Keep login and recovery data private.
 
+## On-demand web build
+
+Run `node cloudflare/build.mjs` from the repository root. Both languages use the shared build helper in `cloudflare/stages.mjs`. Deploy the entire generated `.build/public` directory together. The game fetches the editor, gallery and report renderer as separate static assets on first use. Only content-addressed files under `parts/` and `en/parts/` get long cache lifetimes. Neither normal starts nor opening these files requires an API call. Community data still uses the existing budgeted API.
+
+Run `node tests/stages.cjs` to check both builds, slow downloads, retry and list batches. The standalone HTML games remain self-contained.
+
 ## Local rehearsal
 
 Use Node.js 22.22 or compatible and [Playwright](../tests/README.md). Run these commands in this folder. They use local data and do not deploy the game.

@@ -33,6 +33,7 @@ function wav(){
   await p.route('**/*',async r=>{
    const req=r.request(),url=new URL(req.url());
    assert.equal(url.origin,origin);
+   if(/^\/(?:en\/)?parts\/[a-z]+-[0-9a-f]{16}\.js$/.test(url.pathname))return r.fulfill({path:path.join(root,'.build/public',url.pathname)});
    if(url.pathname===prefix+'/')return r.fulfill({path:path.join(root,'.build/public',prefix,'index.html')});
    const body=req.postDataBuffer(),headers=await req.allHeaders();
    if(body)headers['content-length']=String(body.length);

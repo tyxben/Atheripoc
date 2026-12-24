@@ -25,6 +25,7 @@ function store(file){
   await p.route('**/*',async r=>{
    const req=r.request(),url=new URL(req.url());
    assert.equal(url.origin,origin);
+   if(/^\/(?:en\/)?parts\/[a-z]+-[0-9a-f]{16}\.js$/.test(url.pathname))return r.fulfill({path:path.join(root,'.build/public',url.pathname)});
    if(url.pathname===prefix+'/')return r.fulfill({path:path.join(root,'.build/public',prefix,'index.html')});
    const body=req.postDataBuffer(),headers=await req.allHeaders();
    if(body)headers['content-length']=String(body.length);
@@ -38,7 +39,7 @@ function store(file){
   });
   const read=(q,data)=>{const body=JSON.stringify(data);return worker.fetch(new Request(origin+prefix+'/api/'+q,body?{method:'POST',body,headers:{cookie,origin,'content-type':'application/json','content-length':String(Buffer.byteLength(body))}}:{}),env)};
   const shot=async id=>{if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,(prefix?'en':'zh')+id+'.png')})};
-  const go=async (url=origin+prefix+'/')=>{await p.goto('about:blank');await p.goto(url)};
+  const go=async (url=origin+prefix+'/')=>{await p.goto('about:blank');await p.goto(url);if(/#(play|gift)=/.test(url))await p.waitForSelector('#friendPanel[open]')};
   const play=async url=>{
    await go(url);await p.tap('#startFriend');
    await p.waitForFunction(()=>state==='live'&&!!visiting);
@@ -49,7 +50,7 @@ function store(file){
    const url=await p.inputValue('#friendURL');
    assert.ok(url.startsWith(origin+prefix+'/#play='));return url
   };
-  await go();await p.tap('#mods');
+  await go();await p.tap('#mods');await p.waitForSelector('#workshop[open]');
   const gun=await link('gunLink');await shot('gun');
   await p.tap('#closeFriend');const mod=await link('modLink');
   assert.deepEqual(calls,[]);
@@ -60,7 +61,7 @@ function store(file){
   await shot('studio');
   const kit=await link('kitLink');await play(kit);
   await go(kit);await p.tap('#editFriend');await p.waitForSelector('#studio');
-  await go();await p.tap('#mods');
+  await go();await p.tap('#mods');await p.waitForSelector('#workshop[open]');
   await p.evaluate(()=>{draftMod.clips={gun1:btoa('A'.repeat(1000))}});
   const basic=await link('gunLink');assert.ok(!calls.some(c=>c.includes('/gifts')));
   await shot('extra');p.once('dialog',d=>d.accept());await p.tap('#makeExtra');
@@ -141,7 +142,7 @@ function store(file){
   assert.equal((await read('gifts',{...payload,withdrawToken:crypto.randomUUID()})).status,409);
   env.PLAYERS.sql.exec('UPDATE arcade_reads SET spent=100');
   // Real canvas -> portrait cropper + badge editor -> opt-in upload -> review -> play.
-  await go();await p.tap('#mods');
+  await go();await p.tap('#mods');await p.waitForSelector('#workshop[open]');
   const png=await p.evaluate(()=>{
    const canvas=layer(480,480),g=canvas.getContext('2d');
    g.fillStyle='#f3c949';g.fillRect(0,0,480,480);
@@ -201,7 +202,7 @@ function store(file){
   delayDetail=0;
   console.log(prefix||'zh','PASS opt-in artwork, all 12 stages, server validation, review, slow response and single click')
   await p.setViewportSize({width:320,height:568});
-  await go();await p.tap('#mods');await link('modLink');
+  await go();await p.tap('#mods');await p.waitForSelector('#workshop[open]');await link('modLink');
   assert.equal(await p.evaluate(()=>friendPanel.scrollWidth<=friendPanel.clientWidth+1),true);
   await go(origin+prefix+'/#play=e30');assert.equal(await p.isVisible('#startFriend'),false);
   assert.deepEqual(errors,[]);await p.close();

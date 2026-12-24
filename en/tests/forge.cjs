@@ -14,6 +14,8 @@ const url='https://play.coordbound.com/'+(en?'en/':'');
   p.on('pageerror',e=>errors.push(e.message));
   await p.addInitScript(()=>window.requestAnimationFrame=()=>0);
   await p.route('**/*',r=>{
+   const part=r.request().url().slice(url.length);
+   if(/^parts\/[a-z]+-[a-f0-9]{16}\.js$/.test(part))return r.fulfill({path:path.join(built,'public',part)});
    if(r.request().url().split('#')[0]===url)return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(built,'public/index.html'))});
    calls.push(r.request().method()+' '+r.request().url());
    return r.fulfill({status:503,headers:{'X-Arcade-Budget':'closed'},json:{error:'closed'}})
@@ -88,7 +90,7 @@ const url='https://play.coordbound.com/'+(en?'en/':'');
   assert.ok(await guest.evaluate(()=>activeMod.bosses[4].skill.name==='Loan'&&activeMod.drops.items.length===4));
   const bad=await open(320,568,url+'#boss=broken');await bad.waitForSelector('#bossInvite');
   assert.ok(await bad.isHidden('#acceptBoss'));assert.deepEqual(calls,[],'no API for links, play, stats or forking');
-  await p.click('#submitBoss');assert.equal(await p.inputValue('#packSource'),'design');
+  await p.click('#submitBoss');await p.waitForSelector('#arena[open]');assert.equal(await p.inputValue('#packSource'),'design');
   assert.ok(await p.evaluate(()=>makeCard().pack.drops.items.length===4));
   await p.waitForFunction(()=>!infoPending,undefined,{polling:40});
   assert.ok(await p.isDisabled('#postCard'));assert.ok(!calls.some(x=>x.startsWith('POST')));

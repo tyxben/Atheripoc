@@ -40,6 +40,7 @@ const env={WRITE_BUDGET:'60000',READ_BUDGET:'40000',READ_LIMIT:{limit:async()=>(
    if(!offline)await p.route('**/*',async route=>{
     const r=route.request(),u=new URL(r.url());
     assert.equal(u.origin,origin);
+    if(/^\/(?:en\/)?parts\/[a-z]+-[0-9a-f]{16}\.js$/.test(u.pathname))return route.fulfill({contentType:'text/javascript',body:read('.build/public'+u.pathname)});
     if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:read('.build/public/index.html')});
     queries.push(r.method()+' '+u.pathname);
     if(rejectNext&&r.method()==='POST'){rejectNext=false;return route.fulfill({status:429,body:'{}'})}

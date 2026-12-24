@@ -2,6 +2,12 @@
 
 直接打开游戏文件可离线玩。构建出的网页使用同源联机接口。运行 node build.mjs 会同时构建中文首页和 /en/ 英文页。site.mjs 用同一个 Worker 提供两个版本。DB 和 DB_EN 分别存放中文和英文共创作品，两库各执行一次 schema.sql。PLAYERS 绑定共享玩家库，在该库执行一次 players.sql。请单独保护玩家库与凭证。
 
+## 网页按需加载
+
+在仓库根目录执行 `node cloudflare/build.mjs`。中英文共用 `cloudflare/stages.mjs`。发布时请同步整个 `cloudflare/.build/public` 目录，保留 `_headers`。编辑器、广场工具和战报绘制首次使用时才加载。仅 `parts/` 和 `en/parts/` 下按内容命名的静态资源使用长期缓存。普通开局不调用接口，分包也不占用数据库读写额度，社区数据继续走原有预算保护。
+
+运行 `node tests/stages.cjs` 检查两种语言的分包、慢网、失败重试和列表分批显示。离线游戏仍可直接打开单个 HTML 文件。
+
 ## 本机演练
 
 在本目录用 Node.js 22.22 或兼容版本运行。先执行本地测试，再用 Wrangler 在本机创建隔离数据。以下命令不会部署游戏。

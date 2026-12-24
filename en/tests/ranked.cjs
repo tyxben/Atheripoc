@@ -11,6 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  p.on('dialog',d=>accept?d.accept():d.dismiss());
  await p.route('**/*',r=>{
   const req=r.request(),u=new URL(req.url()),k=u.pathname.slice(5);
+  if(/^\/(?:en\/)?parts\/[a-z]+-[0-9a-f]{16}\.js$/.test(u.pathname))return r.fulfill({path:path.join(__dirname,'../cloudflare/.build/public',u.pathname)});
   if(!u.pathname.startsWith('/api/'))return r.fulfill({path:path.resolve(__dirname,'../cloudflare/.build/public/index.html')});
   calls.push(k);
   if(k==='scores'&&req.method()==='POST'){used++;return r.fulfill({status:201,json:{status:'ok'}})}
