@@ -31,6 +31,14 @@ After a win or a loss, select Run report to save a PNG. Hold the image if your b
 
 Clear an original Boss Rush to review one more ticket before you go.
 
+## Audio
+
+Tap the music note at the top right of the home or pause screen. Adjust weapons and impacts, Boss alerts, other effects and music independently. Music starts off. Choose **Neon Shift** or **Rush Hour** to preview it in settings and play it in battle.
+
+Tap any sound to preview it, then choose a replacement or silence it. Try assigning **Egg** to **Ban** to hear a shell crack when you get banned. The speaker button mutes everything, even in combat. Reset restores the original sounds, volumes and track selection while keeping your mute setting.
+
+The browser synthesizes all audio locally. Both languages on the same site share preferences on this device. Weapon packs, community posts and leaderboard submissions never include them.
+
 ## Garage
 
 Open **Garage** from the title screen or while paused. Pick a gun to preview all eight rides, then choose one and press **Equip**. Close the panel to cancel. Press **V** during play to cycle through them. The Rail Gun is the default. Choose Jet for the original look.

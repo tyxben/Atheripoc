@@ -560,6 +560,32 @@ body{font-family:Arial,Helvetica,sans-serif}
  #rideGrid canvas{height:clamp(42px,calc(23dvh - 72px),100px)}
  #garage footer{font-size:12px}
 }
+#soundSettings{color:#78ffed}
+#soundPanel header{padding:.56em .95em;position:sticky;top:0;z-index:1}
+#soundPanel h2{font-size:1.15em;color:#89fff1;letter-spacing:0}
+#soundPanel header [data-back]{margin-left:0}
+#soundPanel #toggleAudio,#resetAudio{margin-left:auto;width:auto;border:1px solid #9085c9;padding:.5em .8em;font-size:.94em;font-weight:800;color:#eeeaff;background:#272348}
+#soundPanel #toggleAudio[aria-pressed=true]{background:#ffdc52;color:#261639}
+#audioSliders,#soundRoute{display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:.38em .85em;align-items:center}
+#audioSliders label,#soundName{font-weight:700}
+#audioSliders input{width:100%;margin:0;min-height:2.1em;touch-action:none;accent-color:#6bfce2;cursor:pointer}
+#audioSliders output{font:700 .98em monospace;text-align:right;color:#7dffec}
+#soundPanel select{grid-column:2/-1;margin:0;padding:.45em}
+#audioLab{border-top:1px dashed #645994}
+#audioLab strong{font-size:.95em;color:#ffe579}
+#soundPads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38em;margin:.68em 0 .9em}
+#soundPads button{position:relative;min-height:2.75em;font-size:max(12px,.9em);font-weight:800;border:1px solid #7772b8;background:#25214c;box-shadow:0 2px #090724}
+#soundPads button:nth-child(n+5):nth-child(-n+8){background:#362041;border-color:#ab679a}
+#soundPads button:nth-child(n+9):nth-child(-n+12){background:#352039;border-color:#d45378}
+#soundPads button.changed:after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;background:#79ffdb;box-shadow:0 0 0 1px #0a2c3a}
+#soundPanel #soundPads [aria-pressed=true]{background:#ffe65b;color:#151135;border-color:#fff8af;box-shadow:0 3px #f18a31}
+#soundPanel footer{grid-template-columns:1fr auto;line-height:1.4}
+@media(max-width:370px){#audioSliders,#soundRoute{column-gap:.45em}#soundPads{gap:.25em}#soundPads button{min-height:36px;font-size:11px}}
+@media(max-height:600px){
+ #soundPanel section{padding:.6em .8em}
+ #soundPanel footer{padding:.55em .8em}
+ #audioSliders{row-gap:.22em}
+}
 </style><style>
 @media(max-width:600px){#hud #hearts,#hud.hasGold #hearts{font-size:min(3.7vw,2.55vh);letter-spacing:.04em}}
 #identity{width:min(420px,94vw)}#identity input,#identity select{width:100%;box-sizing:border-box}
@@ -929,10 +955,27 @@ body{font-family:Arial,Helvetica,sans-serif}
 <div class="edge" id="controls">
 <button id="pauseRide" aria-haspopup="dialog" hidden>Garage</button><button id="mods" title="Mod Lab">Mod<span> Lab</span></button>
 <button id="gear" aria-label="Customize weapons" title="Customize weapons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h5V2h5v3h10v3H12v3H7V8H2zm0 11h11v-3h5v3h4v3h-4v3h-5v-3H2z"/></svg><span>Loadout</span></button>
-<button class="icon" id="sound" title="Sound" aria-label="Sound"><svg viewBox="0 0 20 20"><path d="M1 7H5V5H7V3H10V17H7V15H5V13H1ZM12 6H14V8H16V12H14V14H12ZM15 2H17V4H19V16H17V18H15V15H17V5H15Z"/><path id="off" fill="#fd3678" d="M1 17L17 1L19 3L3 19Z"/></svg></button>
+<button class="icon" id="soundSettings" aria-haspopup="dialog" title="Audio" aria-label="Audio"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3h5V2h6v13h-2v2h-4v-1H9v-3h2v-1h4V6H9v1H8v9H6v2H2v-1H0v-3h2v-1h4z"/></svg></button>
+<button class="icon" id="sound" title="Mute audio" aria-label="Mute audio"><svg viewBox="0 0 20 20"><path d="M1 7H5V5H7V3H10V17H7V15H5V13H1ZM12 6H14V8H16V12H14V14H12ZM15 2H17V4H19V16H17V18H15V15H17V5H15Z"/><path id="off" fill="#fd3678" d="M1 17L17 1L19 3L3 19Z"/></svg></button>
 <button class="icon" id="pause" title="Pause (P)" aria-label="Pause" hidden><svg viewBox="0 0 18 18"><path d="M2 2H7V16H2ZM11 2H16V16H11Z"/></svg></button>
 </div>
 </div>
+<dialog id="soundPanel" class="panel" aria-labelledby="audioTitle">
+ <header><h2 id="audioTitle">♫ Audio</h2><button id="toggleAudio"></button><button data-back aria-label="Close">×</button></header>
+ <section id="audioSliders">
+  <label for="mix-shots">Weapons</label><input type="range" id="mix-shots" min="0" max="100" step="1"><output id="value-shots" for="mix-shots"></output>
+  <label for="mix-danger">Boss alerts</label><input type="range" id="mix-danger" min="0" max="100" step="1"><output id="value-danger" for="mix-danger"></output>
+  <label for="mix-fx">Other FX</label><input type="range" id="mix-fx" min="0" max="100" step="1"><output id="value-fx" for="mix-fx"></output>
+  <label for="mix-music">Music</label><input type="range" id="mix-music" min="0" max="100" step="1"><output id="value-music" for="mix-music"></output>
+  <label for="soundTrack">Battle track</label><select id="soundTrack"><option value="off">Music off</option><option value="neon">Neon Shift</option><option value="rush">Rush Hour</option></select>
+ </section>
+ <section id="audioLab">
+  <strong>Tap to preview. Change the sound below.</strong>
+  <div id="soundPads"></div>
+  <div id="soundRoute"><label for="soundChoice" id="soundName"></label><select id="soundChoice"><option value="">Original sound</option><option value="silent">Silent</option></select></div>
+ </section>
+ <footer><span id="audioStatus" role="status">Saved on this device. Never shared with mods.</span><button id="resetAudio">Reset</button></footer>
+</dialog>
 <dialog id="levelPick" class="panel" aria-labelledby="levelTitle">
  <header><h2 id="levelTitle">Modes & difficulty</h2><button data-back aria-label="Close">×</button></header>
  <section id="levelList"></section>
@@ -1972,7 +2015,7 @@ function arm(i){
  setWeapon(i);
  if(policy==='quota')return;
  cd=0;
- if(state==='live'){cd=Math.max(readyAt[i]-time,weapons[i].rate*.4);tone(250+90*i,650,.1,.035)}
+ if(state==='live'){cd=Math.max(readyAt[i]-time,weapons[i].rate*.4);tone(250+90*i,650,.1,.035,'square','shots')}
 }
 weapons.forEach(({n,color},i)=>{
  let b=document.createElement('button');b.className='slot weapon';b.setAttribute('aria-keyshortcuts',String(i+1));b.innerHTML='<kbd>'+(i+1)+'</kbd><canvas width="32" height="19"></canvas><span class="weaponTitle"></span>';b.lastChild.textContent=n;b.title=['Twin barrels, rapid fire','Spread shot breaks orange bullets','Double damage to shield drones','Homes in on the nearest target'][i];b.onclick=()=>arm(i);$('load').append(b);
@@ -2264,7 +2307,7 @@ function chooseAmmo(j){
 function switchAmmo(j){
  if(state!=='live'||onAir||!ammoButtons[j]||ammoChoice===j)return;
  // Ban and Nerf still suppress normal fire. The selection is ready when they end.
- chooseAmmo(j)
+ chooseAmmo(j);tone(310+j*115,440+j*150,.095,.038,'triangle','shots')
 }
 function roundArt(i){return ammoChoice?ammoSkins[ammoChoice][i]:activeArt[2*i]}
 
@@ -2272,6 +2315,7 @@ function foodOf(item){return item&&(item.food||foodByURL.get(item.image.src))}
 function foodImpact(x,y,art){
  const food=foodOf(art);
  if(!food||policy==='lite'||policy==='ban')return;
+ cue('food'+(foodTypes.indexOf(food)+1));
  // No random calls here. Cosmetics must not affect attack patterns.
  for(let j=0;j<5;j++){
   const a=j*1.257+time,v=(j%2?36:69);
@@ -2698,7 +2742,7 @@ function launch(golden=false){
  flight=throwTime;dunks++;
 
  shots=[];foes=[];laser=0;cancelVolley();banner=0;
- tone(130,1040,.33,.095,'triangle');hud()
+ tone(130,1040,.33,.095,'triangle','shots');hud()
 }
 $('dunk').onclick=()=>launch();
 $('goldBomb').onclick=()=>launch(true);
@@ -2717,11 +2761,11 @@ function land(){
  splashText=before===boss.hp?'Filtered':(goldSplash?'GOLD -':'SPLAT -')+Math.min(before,before-boss.hp);
  if(instant)fuel=500;
  if(goldSplash){
-  burst(boss.x,boss.y,gold,56,248);tone(105,990,.45,.07,'triangle')
+  burst(boss.x,boss.y,gold,56,248);tone(105,990,.45,.07,'triangle','shots')
  }
  splat=2.4;shake=8;pulse=0;hurt=1.3;gap=clientAction(1)?7:1.3;spawn=Math.max(spawn,1.55);
  for(let col of ['#ffbc5b','#9e4e29','#fff6b4'])burst(boss.x,boss.y-20,col,32,170);
- tone(270,32,.32,.14,'sawtooth');tone(625,140,.21,.1,'triangle');
+ cue('splat');
  if(interruptForApology())return;
  if(boss.hp<=0)clearDesk();
  else{
@@ -2811,7 +2855,7 @@ function stopPolicy(notify=false){
  policy=pending='';remaining=0;delayed=[];lastRay=0;
  if(notify&&old){
   const msg=old==='ban'?'Account restored. Fire!':old==='lite'||old==='bundle'?'Restored · '+displayName(wp):rules[old].name+' ended';
-  say(msg,1.05);policyGrace=.85;tone(470,1080,.16,.045,'triangle')
+  say(msg,1.05);policyGrace=.85;tone(470,1080,.16,.045,'triangle','danger')
  }
 }
 // Remix combat state belongs to one stage. Ordinary runs never roll for drops.
@@ -2877,7 +2921,7 @@ function pickup(item){
  if(item.price==='pulse')emp=Math.max(emp,5);
  const def=itemDefs[k];
  supply.notice=(item.name||def[1])+' · '+def[2]+(item.price==='free'?'':' · '+priceLabels[item.price]);
- supply.left=1.65;burst(player.x,player.y,def[3],13);tone(620,1250,.14,.04)
+ supply.left=1.65;burst(player.x,player.y,def[3],13);cue('pickup')
 }
 function tickSupply(dt){
  const s=supply;if(!s)return;
@@ -2986,7 +3030,8 @@ function beginPolicy(){
  if(policy==='zone')player.x=clamp(player.x,W*.25,W*.75);
  shake=3;burst(player.x,player.y,policy==='ban'?pink:'#dc83ff',14,46);
  skillTrigger(customSkill(policy));
- modEvent('policy');tone(420,49,.32,.06,'sawtooth')
+ modEvent('policy');
+ if(['ban','lite','quota'].includes(policy))cue(policy);else tone(420,49,.32,.06,'sawtooth','danger')
 }
 function tickPolicy(dt){
  policyGrace=Math.max(0,policyGrace-dt);lastRay=Math.max(0,lastRay-dt);
@@ -2996,14 +3041,14 @@ function tickPolicy(dt){
   const seq=policiesForStage();
   if(variant)variant.warningHits=0;
   pending=seq[turn++%seq.length];remaining=leadTime;banner=0;
-  tone(390,760,.19,.04);return
+  cue('warn');return
  }
  remaining=Math.max(0,remaining-dt);
  if(pending){if(!remaining)beginPolicy();return}
  const elapsed=policyLength(policy)-remaining;
  if(policy==='fee'){
   while(chargeTicks<Math.floor(elapsed*2+1e-7)){
-   chargeTicks++;fuel=Math.max(0,fuel-25);tone(210,115,.08,.025)
+   chargeTicks++;fuel=Math.max(0,fuel-25);tone(210,115,.08,.025,'square','danger')
   }
  }
  if(!remaining){
@@ -3011,7 +3056,7 @@ function tickPolicy(dt){
  }
  if(policy==='bundle'){
   const step=Math.floor(elapsed/.8);
-  if(step!==forcedStep){forcedStep=step;setWeapon((savedWeapon+step+1)%4);cd=0;tone(230,700,.11,.04)}
+  if(step!==forcedStep){forcedStep=step;setWeapon((savedWeapon+step+1)%4);cd=0;tone(230,700,.11,.04,'square','danger')}
  }
 }
 function moveShip(dt,dx){
@@ -3152,14 +3197,185 @@ function drawPolicy(){
 let tipped=false,chatter=0,practice=-1,transition=0,maxHp=board[0].hp;
 const headlines=['Bad reviews overflow the score counter.','Both locks block each other.','The annual fee is homing in on its owner.','The benchmark gives itself a zero.','The receipt printer requests a refund.','The survey declines to comment.','Fine print enlarged by 10,000%.','The ban bot bans itself.','Cache cleared. Bullets forget their targets.','The trial outlives the boss.','One exclusive blank page remains.'];
 
-let audio,sound=true;
-function unlock(){try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch{}}
-function tone(a,b,d,v=.04,type='square'){
- if(!audio||!sound)return;
- let s=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
- s.type=type;s.frequency.setValueAtTime(a,t);s.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(audio.destination);s.start();s.stop(t+d)
+// Audio is local and uses its own clock and noise source, independent of combat RNG.
+const soundKey='atheripoc-mix-v1',soundPanel=$('soundPanel');
+const mixDefaults={shots:72,danger:85,fx:75,music:35,track:'off',muted:false};
+const mix={...mixDefaults},buses={},pads={},overrides=Object.create(null);
+let audio,master,hiss,chosen='gun0',beatAt=0,beatIndex=0,lastFood=-1;
+const lastCues=Object.create(null);
+const soundBank={
+ gun0:['Twin','shots'],gun1:['Spread','shots'],gun2:['Beam','shots'],gun3:['Seeker','shots'],
+ food1:['Banana','shots'],food2:['Egg','shots'],food3:['Poop','shots'],splat:['Splat','shots'],
+ warn:['Warning','danger'],ban:['Ban','danger'],lite:['Nerf','danger'],quota:['Throttle','danger'],
+ hit:['Damage','fx'],pickup:['Pickup','fx'],win:['Victory','fx'],loss:['Defeat','fx']
+};
+try{
+ const saved=JSON.parse(localStorage.getItem(soundKey)||'{}');
+ for(const k of ['shots','danger','fx','music'])if(Number.isInteger(saved[k])&&saved[k]>=0&&saved[k]<=100)mix[k]=saved[k];
+ if(['off','neon','rush'].includes(saved.track))mix.track=saved.track;
+ mix.muted=saved.muted===true;
+ for(const k of Object.keys(soundBank)){
+  const to=saved.overrides?.[k];
+  if(to==='silent'||typeof to==='string'&&Object.hasOwn(soundBank,to))overrides[k]=to
+ }
+}catch{}
+function unlock(){
+ try{
+  if(!audio){
+   audio=new(window.AudioContext||window.webkitAudioContext)();
+   master=audio.createGain();master.gain.value=mix.muted?0:1;master.connect(audio.destination);
+   for(const k of ['shots','danger','fx','music']){
+    const bus=audio.createGain();buses[k]=bus;bus.gain.value=k==='music'?0:mix[k]/100;bus.connect(master)
+   }
+   hiss=audio.createBuffer(1,Math.ceil(audio.sampleRate*.4),audio.sampleRate);
+   const samples=hiss.getChannelData(0);
+   let seed=47;
+   for(let j=0;j<samples.length;j++){seed=seed*16807%2147483647;samples[j]=seed/1073741824-1}
+  }
+  if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{})
+ }catch{audio=null}
 }
-$('off').style.display='none';$('sound').onclick=()=>{unlock();sound=!sound;$('off').style.display=sound?'none':'';tone(500,900,.15)};
+function voice(group,a,b,d,v,type,t){
+ const g=audio.createGain(),end=t+d;
+ let source;
+ if(type==='noise'){
+  source=audio.createBufferSource();source.buffer=hiss;
+  const f=audio.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(a,t);f.frequency.exponentialRampToValueAtTime(b,end);
+  source.connect(f);f.connect(g)
+ }else{
+  source=audio.createOscillator();source.type=type;
+  source.frequency.setValueAtTime(a,t);source.frequency.exponentialRampToValueAtTime(b,end);source.connect(g)
+ }
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);
+ g.gain.exponentialRampToValueAtTime(.0001,end);g.connect(buses[group]);source.start(t);source.stop(end)
+}
+function tone(a,b,d,v=.04,type='square',group='fx'){
+ if(audio&&!mix.muted&&mix[group]&&!document.hidden)voice(group,a,b,d,v,type,audio.currentTime)
+}
+function cue(id,preview=false){
+ if(!audio||mix.muted||document.hidden)return;
+ const group=soundBank[id][1],t=audio.currentTime;
+ if(!mix[group])return;
+ // A spread volley or rapid beam should produce one audible impact, not seven.
+ if(!preview&&id.startsWith('food')){
+  if(t-lastFood<.16)return;
+  lastFood=t
+ }
+ const hit=(a,b,d,v,type='triangle',offset=0)=>voice(group,a,b,d,v,type,t+offset);
+ if(!preview&&overrides[id]&&t-(lastCues[id]??-1)<.22)return;
+ lastCues[id]=t;
+ switch(overrides[id]||id){
+  case 'gun0':hit(860,180,.079,.048);hit(3300,800,.038,.036,'noise');break;
+  case 'gun1':hit(155,38,.29,.14,'sine');hit(4400,250,.22,.19,'noise');hit(1400,340,.11,.08,'noise',.055);break;
+  case 'gun2':hit(440,740,.12,.035,'sine');hit(885,1470,.09,.014,'sine');break;
+  case 'gun3':hit(138,630,.27,.078);hit(780,4800,.28,.1,'noise');hit(188,816,.22,.05,'sine',.054);break;
+  case 'food1':hit(460,1370,.115,.082,'sine');hit(1120,270,.13,.066,'sine',.057);break;
+  case 'food2':hit(6900,2600,.041,.165,'noise');hit(2900,530,.16,.12,'noise',.029);hit(280,70,.14,.09,'sine',.035);break;
+  case 'food3':hit(210,48,.17,.125);hit(117,53,.16,.11,'sawtooth',.046);hit(520,155,.13,.063,'sine',.094);break;
+  case 'splat':hit(2600,180,.26,.22,'noise');hit(290,32,.38,.16);hit(425,85,.22,.092,'sine',.07);hit(238,70,.24,.09,'sine',.157);break;
+  case 'warn':for(const delay of [0,.13])hit(659,988,.15,.065,'square',delay);break;
+  case 'ban':for(const delay of [0,.17]){hit(131,108,.25,.086,'sawtooth',delay);hit(185,156,.2,.075,'triangle',delay)}break;
+  case 'lite':[740,554,370,185].forEach((n,i)=>hit(n,n*.85,.19,.082,'triangle',i*.085));break;
+  case 'quota':[0,.08,.29].forEach((delay,i)=>hit(i===2?215:890,180,.108,.075,'square',delay));break;
+  case 'hit':hit(162,29,.33,.115,'sawtooth');hit(2100,210,.16,.13,'noise');break;
+  case 'pickup':hit(659,659,.18,.09);hit(988,988,.27,.09,'triangle',.075);break;
+  case 'win':[523,659,784,1047,1319].forEach((n,i)=>hit(n,n,.36,.11,'triangle',i*.089));break;
+  case 'loss':[330,277,220,165].forEach((n,i)=>hit(n,i===3?70:n,.43,.105,'triangle',i*.12));break
+ }
+}
+// Schedule a short lookahead on the audio clock. No timers run while paused.
+const grooves={
+ neon:{step:.135,bass:[45,41,48,43,41,43,45,40],lead:[76,0,72,0,69,0,72,0,0,76,0,79,0,0,74,0,72,0,69,0,65,0,69,0,0,72,0,71,0,67,0,0,69,0,72,0,76,0,0,72,0,69,0,72,0,0,0,0,71,0,74,0,79,0,76,0,0,74,0,71,0,0,0,0,76,0,81,0,0,79,0,76,0,72,0,69,0,72,0,0,71,0,68,0,64,0,0,0,0,71,0,0,0,0,0,0]},
+ rush:{step:.108,bass:[38,38,34,36,34,36,38,33],lead:[74,0,77,0,81,0,0,79,0,77,0,74,0,72,0,0,69,0,72,0,74,0,0,77,0,76,0,72,0,69,0,0,77,0,74,0,70,0,0,72,0,74,0,77,0,0,0,0,76,0,79,0,84,0,0,79,0,76,0,72,0,0,0,0,81,0,77,0,74,0,0,69,0,74,0,77,0,81,0,0,76,0,73,0,69,0,0,0,0,0,0,0,0,0,0,0]}
+};
+function musicTick(preview=soundPanel.open){
+ const track=grooves[mix.track];
+ if(!audio||mix.muted||!mix.music||!track||document.hidden||(!preview&&(state!=='live'||onAir))){
+  if(beatAt&&audio)buses.music.gain.setTargetAtTime(0,audio.currentTime,.009);
+  beatAt=0;return
+ }
+ const now=audio.currentTime;
+ if(!beatAt)buses.music.gain.setTargetAtTime(mix.music/100,now,.012);
+ if(beatAt<now)beatAt=now+.006;
+ while(beatAt<now+.095){
+  const step=beatIndex++%128,i=step%16,root=track.bass[step>>4],lead=track.lead[step<64?step%32:step-32];
+  const play=(note,d,v,type='triangle')=>{
+   const n=440*2**((note-69)/12);voice('music',n,n,d,v,type,beatAt)
+  };
+  if(i%4===0)voice('music',126,39,.228,.18,'sine',beatAt);
+  if(i%8===4)voice('music',3800,600,.145,.115,'noise',beatAt);
+  if(i%2===0)voice('music',9000,5200,.055,.045,'noise',beatAt);
+  if([0,3,6,8,11,14].includes(i))play(root+(i===6||i===14?12:0),track.step*2.5,.13);
+  if(step>=32&&i===2){
+   play(root+19,track.step*9,.034,'sine');play(root+24,track.step*8,.024,'sine')
+  }
+  if(lead)play(lead,track.step*3.5,.048,mix.track==='rush'?'square':'triangle');
+  beatAt+=track.step
+ }
+}
+document.addEventListener('visibilitychange',()=>{
+ if(audio)master.gain.setTargetAtTime(document.hidden||mix.muted?0:1,audio.currentTime,.006)
+});
+function syncMix(){
+ $('off').style.display=mix.muted?'':'none';
+ $('sound').setAttribute('aria-pressed',String(mix.muted));
+ $('toggleAudio').textContent=mix.muted?'Unmute':'Mute';
+ $('toggleAudio').setAttribute('aria-pressed',String(mix.muted));
+ $('soundTrack').value=mix.track;
+ for(const k of ['shots','danger','fx','music']){
+  $('mix-'+k).value=mix[k];$('value-'+k).textContent=mix[k]+'%';
+  if(audio&&(k!=='music'||beatAt))buses[k].gain.setTargetAtTime(mix[k]/100,audio.currentTime,.01)
+ }
+ if(audio)master.gain.setTargetAtTime(mix.muted?0:1,audio.currentTime,.006)
+}
+function saveMix(){
+ syncMix();
+ try{localStorage.setItem(soundKey,JSON.stringify({...mix,overrides}))}
+ catch{$('audioStatus').textContent='Storage unavailable. Changes last for this session.'}
+ if(!audio)$('audioStatus').textContent='Audio is unavailable in this browser.'
+}
+function toggleAudio(){
+ unlock();mix.muted=!mix.muted;saveMix();tone(500,900,.15,.04,'triangle')
+}
+function selectCue(key,listen){
+ chosen=key;
+ for(const [k,pad] of Object.entries(pads)){
+  pad.setAttribute('aria-pressed',String(chosen===k));
+  pad.classList.toggle('changed',!!overrides[k])
+ }
+ $('soundName').textContent=soundBank[key][0];
+ $('soundChoice').value=overrides[key]||'';
+ if(listen){unlock();cue(key,true)}
+}
+for(const [id,[name]] of Object.entries(soundBank)){
+ const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.cue=id;
+ b.onclick=()=>selectCue(id,true);pads[id]=b;$('soundPads').append(b);
+ $('soundChoice').add(new Option(name,id))
+}
+$('soundChoice').onchange=()=>{
+ const to=$('soundChoice').value;
+ if(!to||to===chosen)delete overrides[chosen];else overrides[chosen]=to;
+ saveMix();selectCue(chosen,true)
+};
+for(const [k,sample] of Object.entries({shots:'gun0',danger:'warn',fx:'pickup',music:null})){
+ const slider=$('mix-'+k);
+ slider.oninput=()=>{mix[k]=Number(slider.value);syncMix()};
+ slider.onchange=()=>{unlock();saveMix();if(sample)cue(sample,true)}
+}
+$('soundTrack').onchange=()=>{
+ unlock();mix.track=$('soundTrack').value;beatIndex=0;saveMix()
+};
+$('resetAudio').onclick=()=>{
+ unlock();const muted=mix.muted;Object.assign(mix,mixDefaults,{muted});
+ for(const key of Object.keys(overrides))delete overrides[key];
+ saveMix();selectCue('gun0',false)
+};
+$('sound').onclick=$('toggleAudio').onclick=toggleAudio;
+$('soundSettings').onclick=()=>{
+ unlock();keys.clear();soundPanel.showModal();soundPanel.scrollTop=0;
+ if(!audio)$('audioStatus').textContent='Audio is unavailable in this browser.'
+};
+syncMix();selectCue('gun0',false);
 function burst(x,y,col,n,speed=85){for(let i=0;i<n&&(!activeMod||pieces.length<850);i++){let a=rand()*6.283,v=rand()*speed;pieces.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,t:.13+rand()*.37,col:i%4===0?white:col,r:1+rand()*2.6})}}
 function say(t,d=2.2){$('talk').classList.toggle('hot',splat>0||t.includes('Last words'));$('talk').classList.toggle('notice',t.includes('Stage clear'));$('talk').textContent=t;banner=d}
 function show(s){
@@ -3171,6 +3387,7 @@ function show(s){
  if(s==='home')broadcast(0);
  if(s!=='live')$('lootLine').hidden=true;
  $('apology').hidden=!onAir||s!=='live';
+ $('soundSettings').hidden=s!=='home'&&s!=='paused';
  state=s;let h=s==='home',live=s==='live';$('hud').inert=!live||!!onAir;$('home').hidden=!h;$('mods').hidden=!h;$('gear').hidden=!h&&(s!=='paused'||!!visiting);$('brand').hidden=!h;$('hud').hidden=h;$('end').hidden=h||live||s==='dying';$('pause').hidden=!live;$('screen').style.cursor=live?'crosshair':'default';keys.clear();
  $('goldAward').hidden=true;$('rankBtn').hidden=true;$('shareBtn').hidden=$('watchBtn').hidden=s!=='won'&&s!=='lost';
  $('syncStatus').hidden=true
@@ -3509,7 +3726,7 @@ function finish(win){
  if(win)awardGold();
  settle(win);closeTicket(win);variantFinish(win);resolveSpecial(win);
  if(summary){$('duelStatus').textContent=summary;$('duelStatus').hidden=false}
- $('again').textContent=practice<0?'Play again':'Retry';tone(win?220:330,win?1320:45,.65,.08)
+ $('again').textContent=practice<0?'Play again':'Retry';cue(win?'win':'loss')
 }
 function pause(){
  if(state==='live'){
@@ -3530,7 +3747,7 @@ function useEMP(){
   variant.solved++;variant.reject=0;boss.hp=Math.max(0,boss.hp-300);stopPolicy();nextPolicy=5;
   say('Expired apology. −300 HP.')
  }
- for(const p of foes)burst(p.x,p.y,ice,4);foes=[];laser=0;cancelVolley();spawn=Math.max(spawn,1.2);gap=Math.max(gap,.85);emp=8;pulse=0;shake=3;hurt=Math.max(hurt,.8);tone(930,46,.55,.1,'sawtooth');for(let d of [...drones])damage(d,55,d.x,0);hud()
+ for(const p of foes)burst(p.x,p.y,ice,4);foes=[];laser=0;cancelVolley();spawn=Math.max(spawn,1.2);gap=Math.max(gap,.85);emp=8;pulse=0;shake=3;hurt=Math.max(hurt,.8);tone(930,46,.55,.1,'sawtooth','shots');for(let d of [...drones])damage(d,55,d.x,0);hud()
 }
 function target(x){return drones.length?drones.reduce((a,b)=>Math.abs(a.x-x)<Math.abs(b.x-x)?a:b):boss}
 function fire(){
@@ -3538,15 +3755,15 @@ function fire(){
  shotAt=time;
  if(policy==='lite'){
   cd+=.26;shots.push({x:player.x,y:player.y-10,dx:0,dy:-335,i:0,lite:true});
-  tone(185,120,.08,.015);return
+  tone(185,120,.08,.015,'square','shots');return
  }
  let w=weapons[wp];cd+=policy==='quota' ? .7 : w.rate/(supply?.rapid?2:1);
  if(policy!=='quota')readyAt[wp]=time+cd;
  function bullet(x,vx,vy){shots.push({x:player.x+x,y:player.y-10,dx:vx,dy:vy,i:wp,skin:roundArt(wp),split:traitFor(wp)==='split' ? .13 : 0})}
- if(wp===0){bullet(-8,0,-440);bullet(8,0,-440);tone(780,230,.08,.018)}
- if(wp===1){for(let i=-3;i<=3;i++)bullet(i*1.8,i*30,-360);tone(135,33,.23,.08,'sawtooth');shake=1.5}
- if(wp===3){bullet(-11,-52,-204);bullet(11,52,-204);tone(235,83,.24,.04,'sawtooth')}
- if(wp===2){lastRay=.1;let hit=rayHit();if(hit)gunImpact(hit,{x:player.x,i:wp,skin:roundArt(wp)});if(rand()<.3)tone(450,530,.055,.014,'triangle')}
+ if(wp===0){bullet(-8,0,-440);bullet(8,0,-440);cue('gun0')}
+ if(wp===1){for(let i=-3;i<=3;i++)bullet(i*1.8,i*30,-360);cue('gun1');shake=1.5}
+ if(wp===3){bullet(-11,-52,-204);bullet(11,52,-204);cue('gun3')}
+ if(wp===2){lastRay=.1;let hit=rayHit();if(hit)gunImpact(hit,{x:player.x,i:wp,skin:roundArt(wp)});if(rand()<.3)cue('gun2')}
 }
 function rayHit(){
  return drones.find(d=>Math.abs(d.x-player.x)<18)||(!drones.length&&Math.abs(boss.x-player.x)<49?boss:null)
@@ -3575,7 +3792,7 @@ function hurtMe(){
  if(hurt>0||state!=='live')return;
  if(supply?.shield){supply.shield=false;hurt=1.5;supply.notice='Shield absorbed the hit';supply.left=1.2;return}
  if(variant?.shield){variant.shield=false;hurt=1.5;say('Backup blocked a hit',1.15);return}
- grazeStreak=grazeGlow=0;hurt=1.95;lives--;shake=6;flash=.18;tone(155,25,.33,.12,'sawtooth');burst(player.x,player.y,pink,27)
+ grazeStreak=grazeGlow=0;hurt=1.95;lives--;shake=6;flash=.18;cue('hit');burst(player.x,player.y,pink,27)
  if(lives<=0)finish(false)
 }
 function attack(x,y,a,v,r=4){foes.push({x,y,dx:Math.sin(a)*v,dy:Math.cos(a)*v,r})}
@@ -3609,7 +3826,7 @@ function tickCounter(dt){
   const lead=pacing[phase].warning-.1*difficulty+(upcoming==='delay'?.35:0);
   volley={wall,center,half,lead,left:lead,fired:false};
   counterIndex++;
-  tone(wall?480:350,180,.22,.055,'square')
+  tone(wall?480:350,180,.22,.055,'square','danger')
  }
  const v=volley;
  v.left-=dt;
@@ -3627,7 +3844,7 @@ function tickCounter(dt){
    }
   }
   v.fired=true;
-  tone(840,96,.2,.06,'sawtooth')
+  tone(840,96,.2,.06,'sawtooth','danger')
  }
  if(v.fired&&!foes.some(b=>b.counter&&b.y<player.y+12)){
   volley=null;
@@ -3793,7 +4010,7 @@ function update(dt){
   gap=pacing[phase].interval*waveScale*levels[difficulty].gap
  }
  if(spawn<=0&&!volley){
-  if(laserEnabled()){laser=1.65;laserX=clamp(player.x,28,W-28);spawn=(phase===10?4.2:phase===lastBoss?3.65:5.4)*levels[difficulty].gap;tone(270,720,.65,.03)}
+  if(laserEnabled()){laser=1.65;laserX=clamp(player.x,28,W-28);spawn=(phase===10?4.2:phase===lastBoss?3.65:5.4)*levels[difficulty].gap;tone(270,720,.65,.03,'square','danger')}
   else if(phase===5||phase===9){
    // Stagger a second signature shot between crossing waves.
    const y=boss.y+38,aim=Math.atan2(player.x-boss.x,player.y-y);
@@ -3806,7 +4023,7 @@ function update(dt){
  if(laser>0){
   const warning=laser>beamDuration;
   laser=Math.max(0,laser-dt);
-  if(warning&&laser<=beamDuration){tone(210,50,.43,.085,'sawtooth');shake=3}
+  if(warning&&laser<=beamDuration){tone(210,50,.43,.085,'sawtooth','danger');shake=3}
   if(laser>0&&laser<=beamDuration&&Math.abs(player.x-laserX)<beamHalf)hurtMe()
  }
  for(let b of foes){
@@ -5961,6 +6178,7 @@ logo();resize();let last=performance.now();
 function loop(now){
  let dt=Math.min(.055,(now-last)/1000);last=now;
  while(dt>0&&['home','live','dying'].includes(state)){let step=Math.min(dt,1/90);update(step);if(state==='live'&&!transition&&!onAir)captureFrame(false,step);dt-=step}
+ musicTick();
  if(garage.open)paintGarage(now/1000);else if(studio.open)previewArt(now/1000);else draw();requestAnimationFrame(loop)
 }
 requestAnimationFrame(loop)
