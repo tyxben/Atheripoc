@@ -6,9 +6,11 @@ The standalone file stays offline. The generated HTML talks to its own Worker. E
 
 ## On-demand web build
 
-Run `node cloudflare/build.mjs` from the repository root. Both languages use the shared build helper in `cloudflare/stages.mjs`. Deploy the entire generated `.build/public` directory together. The game fetches the editor, gallery and report renderer as separate static assets on first use. Only content-addressed files under `parts/` and `en/parts/` get long cache lifetimes. Neither normal starts nor opening these files requires an API call. Community data still uses the existing budgeted API.
+Run `node cloudflare/build.mjs` from the repository root. Both languages use the shared build helper in `cloudflare/stages.mjs`. Deploy the entire generated `.build/public` directory together. The editor, gallery and report renderer run only when opened. The browser can cache their static files in advance. Only content-addressed files under `parts/` and `en/parts/` get long cache lifetimes. Neither normal starts nor opening these files requires an API call. Community data still uses the existing budgeted API.
 
-Run `node tests/stages.cjs` to check both builds, slow downloads, retry and list batches. The standalone HTML games remain self-contained.
+Starting 2.5 seconds after page load, a visible tab can warm up to three same-language files, one at a time at low priority. It checks frame timing and browser idle time first. Downloads are spaced at least three seconds apart. During stable ordinary combat it prioritizes the report. No audio, submissions, profiles, gallery listings or scores are fetched by this routine. Data saver, a reported slow connection, a budget warning or an active ranked run suppresses speculation. A failed transfer stops further automatic attempts for the page. Opening a tool still uses the normal loader. Browser cache policies may require another request.
+
+Run `node tests/stages.cjs` and `node tests/warmup.cjs` to check both builds, slow downloads, retry and list batches. The standalone HTML games remain self-contained.
 
 ## Local rehearsal
 

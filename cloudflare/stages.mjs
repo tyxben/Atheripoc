@@ -128,6 +128,7 @@ function loadFeatures(){
  // Load a part at most once per page. A failed download can be retried;
  // the request token prevents late arrivals from opening the wrong dialog.
  const loadedParts=new Set(),pendingParts=new Map();
+ let warming=null;
  function feature(name){
   if(loadedParts.has(name))return Promise.resolve();
   if(pendingParts.has(name))return pendingParts.get(name);
@@ -139,11 +140,90 @@ function loadFeatures(){
     if(tag.dataset.ready==='1'){loadedParts.add(name);resolve()}
     else reject(Error(englishUI?'Could not load this tool. Try again.':'这部分没加载成功，请重试。'))
    };
-   document.head.append(tag)
+   // Share an in-flight transfer, but never trap an explicit click behind a
+   // slow speculative request. The regular loader still handles errors/retry.
+   const inFlight=warming;
+   if(inFlight?.name===name){
+    const grace=setTimeout(()=>inFlight.stop.abort(),800);
+    inFlight.done.then(()=>{clearTimeout(grace);document.head.append(tag)})
+   }else document.head.append(tag)
   });
   pendingParts.set(name,task);
   return task
  }
+ // Only warm same-origin, immutable static assets. Never execute their code,
+ // create dialogs, fetch community data, or touch gameplay's animation loop.
+ function warmParts(){
+  if(!network||!window.fetch||!window.AbortController)return;
+  const tried=new Set();
+  let timer,active=false,stopped=false;
+  function next(){
+   const order=state==='live'||state==='won'||state==='lost'
+    ?['report','gallery','studio']:['gallery','studio','report'];
+   return order.find(name=>!tried.has(name)&&!loadedParts.has(name)&&!pendingParts.has(name))
+  }
+  function suitable(){
+   const net=navigator.connection;
+   return !document.hidden&&navigator.onLine!==false&&!net?.saveData&&
+    !/^(slow-2g|2g|3g)$/.test(net?.effectiveType)&&!(net?.downlink<1.5||net?.rtt>=400)
+  }
+  function quiet(){
+   if(!suitable())return false;
+   if(pendingParts.size||sending||infoPending||profilePending||Date.now()<blockedUntil||
+      ['warn','closed'].includes($('online').dataset.level))return false;
+   if(state==='dying'||!$('guide').hidden||document.querySelector('dialog[open]'))return false;
+   if(state==='live'&&(time<3||transition||onAir||flightTicket||dragFinger||navigator.deviceMemory<=2))return false;
+   return !navigator.scheduling?.isInputPending?.()
+  }
+  function schedule(ms){
+   clearTimeout(timer);
+   if(!stopped&&!active&&suitable()&&next())timer=setTimeout(check,ms)
+  }
+  function check(){
+   if(!quiet()){schedule(3500);return}
+   // A short sample per candidate rather than a permanent per-frame callback.
+   active=true;
+   const mode=state;
+   let last=0,left=9;
+   function defer(){active=false;schedule(3500)}
+   function sample(now){
+    if(document.hidden||mode!==state||last&&now-last>(mode==='live'?24:45))return defer();
+    last=now;
+    if(--left>0){requestAnimationFrame(sample);return}
+    if(window.requestIdleCallback)requestIdleCallback(send);
+    else setTimeout(send,0)
+   }
+   function send(idle){
+    const name=next();
+    if(!name||mode!==state||!quiet()||idle&&idle.timeRemaining()<4)return defer();
+    const url=new URL(parts[name],location.href);
+    if(url.origin!==location.origin||!/^\/(?:en\/)?parts\/(gallery|studio|report)-[a-f0-9]{16}\.js$/.test(url.pathname))return;
+    tried.add(name);
+    const stop=new AbortController(),timeout=setTimeout(()=>stop.abort(),6000);
+    // Use the browser HTTP cache. Do not attach or evaluate a script until
+    // the player requests it. A bad response never enters loadedParts.
+    const done=fetch(url,{priority:'low',cache:'force-cache',mode:'same-origin',
+     redirect:'error',signal:stop.signal}).then(res=>{
+      if(!res.ok||!/javascript/i.test(res.headers.get('content-type')||''))throw Error();
+      return res.blob()
+     }).catch(()=>{if(!warming?.paused)stopped=true}).finally(()=>{
+      clearTimeout(timeout);warming=null;active=false;schedule(3000)
+     });
+    warming={name,stop,done}
+   }
+   requestAnimationFrame(sample)
+  }
+  function resume(){
+   if(!suitable()&&warming){warming.paused=true;warming.stop.abort()}
+   schedule(2500)
+  }
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('online',resume);
+  window.addEventListener('offline',resume);
+  navigator.connection?.addEventListener?.('change',resume);
+  schedule(2500)
+ }
+ window.addEventListener('load',warmParts,{once:true});
  const partLabels=englishUI?{studio:'editor',gallery:'community tools',report:'report'}:{studio:'编辑器',gallery:'共创工具',report:'战报'};
  let partTurn=0,partMessage;
  function clearPartMessage(){partMessage?.remove();partMessage=null}
