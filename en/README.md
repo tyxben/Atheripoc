@@ -1,6 +1,6 @@
 # Fire the Boss!
 
-[Play now](https://play.coordbound.com/en/) · [Release · v0.1.0](RELEASE.md) · [Feedback](FEEDBACK.md)
+[Play now](https://atheripoc.netlify.app/en/) · [Release · v0.1.0](RELEASE.md) · [Feedback](FEEDBACK.md)
 
 > Your account has been suspended. Your subscription is in excellent standing.
 
@@ -120,7 +120,7 @@ The unlock lives in this browser. Practice, mods and community duels do not gran
 
 ## Be the Boss
 
-[Try a ready-made fight](https://play.coordbound.com/en/#forge-demo) or open [Mod Lab](https://play.coordbound.com/en/#forge). Pick a stage, then choose **Be the Boss**. The demo gives your boss a spending problem. Catch **Free Trial** for double fire rate and lose Pulse for five seconds.
+[Try a ready-made fight](https://atheripoc.netlify.app/en/#forge-demo) or open [Mod Lab](https://atheripoc.netlify.app/en/#forge). Pick a stage, then choose **Be the Boss**. The demo gives your boss a spending problem. Catch **Free Trial** for double fire rate and lose Pulse for five seconds.
 
 1. Give the opening policy a name, a duration and a taunt. Pick an extra effect, a second policy and a barrage. Click **Test fight** and exit to return to your draft.
 2. In **Random drops**, choose an item, set **Drop pool** to **Included**, and choose its cost. Repeat for other items. Move under a falling item to catch it. Watch for the warning sign.
@@ -166,7 +166,7 @@ The browser compresses and saves portraits locally for Boss Files, battles and y
 
 The standalone file makes no network requests. Scores, unlocks and saved settings stay in browser storage. Replays are simplified game snapshots of up to 200 seconds. They do not capture your screen, camera or microphone.
 
-[Play online](https://play.coordbound.com/en/) · [Leaderboard](https://play.coordbound.com/en/#rank)
+[Play online](https://atheripoc.netlify.app/en/) · [Leaderboard](https://atheripoc.netlify.app/en/#rank)
 
 All 12 bosses have more health. Felix now starts with 760 HP (up from 740) and Dally with 2,050 HP (up from 1,940). You still start with six hearts on Normal, five on Hard and four on Hell. You recover one heart between bosses.
 

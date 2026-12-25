@@ -1,6 +1,6 @@
 # Fire the Boss! · v0.1.0
 
-[Play online](https://play.coordbound.com/en/) · [Leaderboard](https://play.coordbound.com/en/#rank)
+[Play online](https://atheripoc.netlify.app/en/) · [Leaderboard](https://atheripoc.netlify.app/en/#rank)
 
 ## Custom boss portraits
 

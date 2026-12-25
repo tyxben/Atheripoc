@@ -1,6 +1,6 @@
 const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
 const path=require('node:path');
-const origin='https://tyxben.github.io',mirror=origin+'/Atheripoc/',main='https://play.coordbound.com/';
+const origin='https://atheripoc.netlify.app',mirror=origin+'/local/',main='https://play.coordbound.com/';
 (async()=>{
  await Promise.all([chromium,webkit].map(async type=>{
  const b=await type.launch(type===chromium?{channel:'chrome'}:{});
@@ -8,7 +8,7 @@ const origin='https://tyxben.github.io',mirror=origin+'/Atheripoc/',main='https:
  for(const [lang,mode,hash] of [['','success',''],['en/','down','#duel=0.7'],['','503','#daily=2026-12-25'],['','invalid',''],['','hang',''],['en/','success','#rank'],['','down','#gift='+'a'.repeat(32)],['','down','#https://example.org']]){
  const p=await b.newPage({serviceWorkers:'block',isMobile:true,hasTouch:true,viewport:{width:390,height:844}});
  const reqs=[],errors=[];
- const start=mirror+'go/'+lang+'?private=value'+hash;
+ const start=origin+'/'+lang+'?private=value'+hash;
  const to=mode==='success'?main+lang+hash:mode==='down'&&hash.startsWith('#gift')?start:mirror+lang+(hash.startsWith('#https')?'':hash);
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',r=>{
@@ -32,6 +32,36 @@ const origin='https://tyxben.github.io',mirror=origin+'/Atheripoc/',main='https:
  assert.deepEqual(reqs,expected);assert.deepEqual(errors,[]);
  console.log(type.name(),mode,lang||'zh',hash.slice(0,7),'PASS');
  await p.close()
+ }
+ // Serve the actual backup at its production origin without any network.
+ for(const lang of ['','en/']){
+  const p=await b.newPage({serviceWorkers:'block',isMobile:true,hasTouch:true,viewport:{width:390,height:844}});
+  const errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.route('**/*',r=>{
+   const url=r.request().url(),prefix=mirror+lang;
+   const file=url.slice(prefix.length);
+   if(!url.startsWith(prefix)||(file&&!/^parts\/(studio|gallery|report)-[0-9a-f]{16}\.js$/.test(file))){
+    errors.push(url);
+    return r.abort()
+   }
+   return r.fulfill({path:path.resolve(__dirname,'../launcher/dist/local',lang,file||'index.html')})
+  });
+  p.setDefaultTimeout(9000);
+  await p.goto(mirror+lang);
+  await p.waitForSelector('#play:visible');
+  assert.equal(await p.evaluate(()=>network),false);
+  assert.equal(await p.locator('#language').evaluate(a=>a.href),mirror+(lang?'':'en/'));
+  assert.equal(await p.locator('#mirrorNote').evaluate(a=>a.href),main+lang);
+  for(const id of ['rankSwitch','topBtn'])assert.equal(await p.isVisible('#'+id),false);
+  await p.tap('#mods');await p.waitForSelector('#workshop[open]');
+  await p.reload();await p.tap('#arenaBtn');await p.waitForSelector('#arena[open]');
+  await p.reload();await p.tap('#play');
+  if(await p.isVisible('#dispatch[open]')){await p.tap('#appeal');await p.tap('#fireAppeal')}
+  await p.waitForFunction(()=>state==='live'&&shots.length>0);
+  assert.deepEqual(errors,[]);
+  console.log(type.name(),lang||'zh','local game PASS');
+  await p.close()
  }
  }finally{await b.close()}
  }))

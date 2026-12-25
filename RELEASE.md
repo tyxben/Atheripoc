@@ -1,6 +1,6 @@
 # A 畜 · v0.1.0
 
-[在线开玩](https://play.coordbound.com/) · [排行榜](https://play.coordbound.com/#rank)
+[在线开玩](https://atheripoc.netlify.app/) · [排行榜](https://atheripoc.netlify.app/#rank)
 
 ## 给高管换头像
 
