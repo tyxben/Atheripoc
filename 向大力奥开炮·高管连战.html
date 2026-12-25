@@ -942,6 +942,18 @@ button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf
  #home:has(#homeTip:not([hidden])) #logo{top:44%;width:min(94vw,57vh)}
  #homeTip{font-size:11px;min-height:21px}
 }
+
+/* Reuse the existing caption and charge button. Keep the playfield touchable. */
+#talk small.lesson{color:#8affec;letter-spacing:0;line-height:1.35}
+#talk small.lesson b{color:#ffdc62;font:900 1em var(--mono);margin-right:.6em}
+#policyHint{line-height:1.35;text-wrap:balance;font-variant-numeric:tabular-nums}
+#hud #dunk.ready #charge{white-space:nowrap;letter-spacing:0}
+@media(min-aspect-ratio:9/10){
+ #policyNotice{max-width:50%}
+}
+@media(max-aspect-ratio:9/10){
+ #hud #dunk.ready #charge{font-size:min(3vw,1.55dvh)}
+}
 </style></head><body>
 <div id="boot" role="status" aria-live="polite"><strong>ATHERIPOC</strong><i></i><span>正在加载游戏…</span><a href="">还是没反应？重新加载</a></div>
 
@@ -2817,8 +2829,8 @@ function powerHUD(){
  const ready=!restricted()&&fuel>=500&&!flight&&!transition&&state!=='dying';
  $('dunk').classList.toggle('ready',ready);
  $('dunk').style.setProperty('--poo',(fuel/5)+'%');
- $('charge').textContent=restricted()?'锁定':ready?(instant?'无限砸':$('powerName').hidden?'糊脸！':'就绪'):flight?'发射中':'值 '+Math.floor(fuel/5);
- $('dunk').setAttribute('aria-label',displayName(4)+' · '+(ready?'按 E 发射':'💩值 '+Math.floor(fuel/5)+' / 100'))
+ $('charge').textContent=restricted()?'锁定':ready?(instant?'无限砸':touchControls.matches?'点我砸':'点击或按'):flight?'发射中':'值 '+Math.floor(fuel/5);
+ $('dunk').setAttribute('aria-label',displayName(4)+' · '+(ready?'满 100，点此或按 E 发射':'💩值 '+Math.floor(fuel/5)+' / 100'))
 }
 function launch(golden=false){
  if(onAir)return;
@@ -3194,6 +3206,29 @@ function advanceAir(){
  hud()
 }
 $('micNext').onclick=advanceAir;
+// One lesson per stage, once per page. Use the existing dialogue caption
+// so that advice never covers the player, takes focus, or queues timers.
+const touchControls=matchMedia('(pointer:coarse)');
+const lessons=[
+ ['1–4 换炮 · 5–7 换弹 · Q 循环','点底部武器换炮，点香蕉换弹'],
+ ['5 香蕉 · 6 臭鸡蛋 · 7 便便弹 · 0 还原','点「换弹」轮换，点「原配」还原'],
+ ['💩 满 100 按 E 糊脸 · 空格清弹幕','💩 满 100 点它糊脸，点脉冲清弹幕']
+];
+// The first hit often arrives after just a second. Reinforce the same
+// controls in the normal counter hint instead of flashing a third line.
+const firstCounters=[
+ ['2 换霰弹打碎橙弹 · Q 换弹','点霰弹炮打碎橙弹，点香蕉换弹'],
+ ['3 换激光拆双锁 · 0 还原弹药','点激光炮拆双锁，点原配还原弹药'],
+ ['绿弹会反弹 · 💩 满格按 E','绿弹会反弹 · 💩 满格点它砸']
+];
+const seenLessons=new Set();
+function stageLesson(i){
+ if(!lessons[i]||seenLessons.has(i)||instant||visiting||variant?.kind==='review')return;
+ const cue=document.createElement('small'),label=document.createElement('b');
+ cue.className='lesson';label.textContent='TIP';
+ cue.append(label,lessons[i][touchControls.matches?1:0]);
+ $('talk').append(cue);seenLessons.add(i)
+}
 function respondToHits(){
  if(variant?.contract)return;
  if(policy||pending||policyGrace>0||splat>0)return;
@@ -3201,11 +3236,31 @@ function respondToHits(){
  if(chatter<2&&boss.hp<=maxHp*.46&&banner<.45){
   say(info.name+'  「'+info.quotes[2]+'」',2.35);chatter=2
  }else if(hitReply&&!chatter&&age>=1.15&&banner<=1.06&&nextPolicy>=1.05){
+  const lesson=age<2.2&&$('talk').querySelector('.lesson');
   say(info.name+'  「'+info.quotes[1]+'」',1.8);
   const cue=document.createElement('small');
-  cue.textContent=info.move+'  ·  '+counterHints[phase];
-  $('talk').append(cue);chatter=1;tipped=true
+  cue.textContent=lesson?firstCounters[phase][touchControls.matches?1:0]:info.move+'  ·  '+counterHints[phase];
+  $('talk').append(cue);
+  chatter=1;tipped=true
  }else if(!tipped&&age>5&&banner<=0){say(info.tip,2.1);tipped=true}
+}
+// Warning and active text share one slot with the policy countdown.
+const policyTips={
+ filter:['隔次命中无效，先留大招','隔次命中无效，换速射炮'],
+ quota:['即将限速，换追踪弹','每 0.7 秒一轮，追踪弹更稳'],
+ ban:['即将停火，先找弹缝','停火中，只能移动躲弹'],
+ lite:['即将锁炮，准备走位','每发 1 点，先躲弹'],
+ fee:['快扣费了，满格先砸','每半秒扣 5 点，先躲弹'],
+ reverse:['即将反向，先回中间','左右反转，想往左就往右'],
+ cap:['伤害将封顶，留住大招','每击最多 3 点，换速射炮'],
+ delay:['移动会延迟，提前走位','延迟 0.35 秒，提前转向'],
+ bundle:['马上自动换炮，盯住目标','每 0.8 秒换炮，跟住目标'],
+ zone:['两侧即将封锁，先回中间','只能在中间半幅移动']
+};
+function policyAdvice(id){
+ if(pending&&clientAction(0))return '预警时命中 3 次可打断';
+ if(pending&&variant&&(variant.veto>0||variant.perks.some(k=>benefits[k][2]===id)))return '已有反制，继续开火';
+ return policyTips[id][pending?0:1]
 }
 function policyHUD(){
  const id=policy||pending,notice=$('policyNotice'),lock=restricted();
@@ -3226,14 +3281,17 @@ function policyHUD(){
  const globalControl=['ban','lite','quota'].includes(id);
  notice.dataset.control=globalControl?id:'';
  const label=globalControl?(pending?'全图预警':'全图控制'):(pending?'必中预告':'政策生效');
- const hint=pending?'无法躲避'+(globalControl?' / '+policyLength(id).toFixed(1)+'s':''):def.hint;
+ const hint=policyAdvice(id);
+ const duration=pending&&globalControl?' '+policyLength(id).toFixed(1)+'s':'';
  const ms=Math.ceil(remaining*10)/10;
  notice.classList.toggle('warn',!!pending);
  notice.classList.toggle('ban',id==='ban'&&!pending);
  notice.style.setProperty('--remaining',remaining/(pending?leadTime:policyLength(policy))*100+'%');
  if($('policyQuote').textContent!==quote)$('policyQuote').textContent=quote;
- const caption=custom?custom.name+' · '+def.name+(custom.extra==='none'?'':' + '+extraNames[custom.extra]):label+' · '+def.name+' · '+hint;
- $('policyHint').textContent=caption+' · '+ms.toFixed(1)+'s'
+ const name=custom?custom.name+' · '+def.name+(custom.extra==='none'?'':' + '+extraNames[custom.extra]):label+' · '+def.name;
+ const clock=pending?ms.toFixed(1)+'s 后':ms.toFixed(1)+'s';
+ const caption=name+duration+' · '+hint+' · '+clock;
+ if($('policyHint').textContent!==caption)$('policyHint').textContent=caption
 }
 // The whole arena is affected. The sweep is a timer, never a collision test.
 function drawControlField(){
@@ -3831,7 +3889,7 @@ function init(which=-1){
  resetVariant();
  ledger={bans:0,nerfs:0,hits:0,capped:0,folded:0};
  receiptData=null;
- $('playHint').hidden=!(which<0&&matchMedia('(pointer:coarse)').matches);
+ $('playHint').hidden=!(which<0&&touchControls.matches&&!seenLessons.has(0));
  chooseAmmo(0);
  stopPolicy();
  goldLeft=!variant&&goldUnlocked&&which===-1&&!activeMod&&!visiting;
@@ -3870,7 +3928,8 @@ function stage(i){
  }
  if(i&&practice<0){lives=Math.min(levels[difficulty].hearts,lives+levels[difficulty].heal);pulse=0;emp=0;hurt=1.1;tone(250,680,.28,.045)}
  modEvent('stage');
- say(instant?'无限糊脸　按 E 或点 💩 连续砸！':board[i].name+'  「'+board[i].quotes[0]+'」',2.2)
+ say(instant?'无限糊脸　按 E 或点 💩 连续砸！':board[i].name+'  「'+board[i].quotes[0]+'」',2.2);
+ stageLesson(i)
 }
 function clearDesk(){
  $('lootLine').hidden=true;stopPolicy();
@@ -3902,7 +3961,7 @@ function pause(){
  if(state==='live'){
   show('paused');$('result').textContent='暂停中';
   const id=policy||pending;
-  const status=id?(customSkill(id)?.name||rules[id].name)+'  ·  '+rules[id].hint:'弹幕可以躲，政策必中，只能等倒计时结束。';
+  const status=id?(customSkill(id)?.name||rules[id].name)+'  ·  '+rules[id].hint+'\n'+policyAdvice(id):'弹幕可以躲，政策必中，只能等倒计时结束。';
   $('endText').textContent=status+'\n'+(instant?'无限糊脸练习  ·  按 E 或点 💩 连续砸。':'左右移动，1–4 换炮，5–7 换弹，0 原配，Q 循环。\n霰弹打橙弹，激光破盾，追踪弹自动寻敌。\n空格放脉冲，💩值满 100 后按 E 糊脸。')+'\n封号只能躲。降智只能用体验枪。\n倒计时结束自动恢复，脉冲不能解除政策。';
   if(variant)$('endText').textContent+='\n'+variantTitle()+' · '+variant.perks.map(k=>benefits[k][0]+(k==='veto'?' ×'+variant.veto:'')).join(' / ');
   $('again').textContent='继续战斗'
@@ -6285,7 +6344,7 @@ screenEl.onpointerdown=e=>{
 };
 screenEl.onlostpointercapture=e=>{if(dragFinger?.id===e.pointerId)dragFinger=null};
 function teachControls(){
- if(age>2.5||transition||onAir)$('playHint').hidden=true;
+ if((age>1.65||transition||onAir||pending||policy)&&!$('playHint').hidden)$('playHint').hidden=true;
  const next=phase===0?1:phase===1&&drones.length?2:-1;
  if(next!==suggested){
   suggested=next;

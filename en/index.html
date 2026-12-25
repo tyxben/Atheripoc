@@ -997,6 +997,18 @@ button[aria-busy=true]{cursor:progress!important;opacity:1!important;color:#ffdf
  #home:has(#homeTip:not([hidden])) #logo{top:44%;width:min(94vw,57vh)}
  #homeTip{font-size:11px;min-height:21px}
 }
+
+/* Reuse the existing caption and charge button. Keep the playfield touchable. */
+#talk small.lesson{color:#8affec;letter-spacing:0;line-height:1.35}
+#talk small.lesson b{color:#ffdc62;font:900 1em var(--mono);margin-right:.6em}
+#policyHint{line-height:1.35;text-wrap:balance;font-variant-numeric:tabular-nums}
+#hud #dunk.ready #charge{white-space:nowrap;letter-spacing:0}
+@media(min-aspect-ratio:9/10){
+ #policyNotice{max-width:50%}
+}
+@media(max-aspect-ratio:9/10){
+ #hud #dunk.ready #charge{font-size:min(3vw,1.55dvh)}
+}
 </style></head><body>
 <div id="boot" role="status" aria-live="polite"><strong>ATHERIPOC</strong><i></i><span>Loading game…</span><a href="">Still waiting? Reload</a></div>
 
@@ -2858,8 +2870,8 @@ function powerHUD(){
  const ready=!restricted()&&fuel>=500&&!flight&&!transition&&state!=='dying';
  $('dunk').classList.toggle('ready',ready);
  $('dunk').style.setProperty('--poo',(fuel/5)+'%');
- $('charge').textContent=restricted()?'Locked':ready?(instant?'Infinite':$('powerName').hidden?'Splat!':'Ready'):flight?'Away':'×'+Math.floor(fuel/5);
- $('dunk').setAttribute('aria-label',displayName(4)+' · '+(ready?'Press E to fire':'Charge '+Math.floor(fuel/5)+' / 100'))
+ $('charge').textContent=restricted()?'Locked':ready?(instant?'Infinite':touchControls.matches?'Tap!':'Click or'):flight?'Away':'×'+Math.floor(fuel/5);
+ $('dunk').setAttribute('aria-label',displayName(4)+' · '+(ready?'Full charge. Tap or press E to fire':'Charge '+Math.floor(fuel/5)+' / 100'))
 }
 function launch(golden=false){
  if(onAir)return;
@@ -3235,6 +3247,29 @@ function advanceAir(){
  hud()
 }
 $('micNext').onclick=advanceAir;
+// One lesson per stage, once per page. Use the existing dialogue caption
+// so that advice never covers the player, takes focus, or queues timers.
+const touchControls=matchMedia('(pointer:coarse)');
+const lessons=[
+ ['1–4 guns · 5–7 ammo · Q cycles','Tap a gun to switch. Tap a banana for ammo.'],
+ ['5 Banana · 6 Bad Egg · 7 Poop · 0 Default','Tap Cycle to swap ammo. Tap Default to reset.'],
+ ['E to splat at 100 · Space clears shots','Tap 💩 at 100. Pulse clears bullets.']
+];
+// The first hit often arrives after just a second. Reinforce the same
+// controls in the normal counter hint instead of flashing a third line.
+const firstCounters=[
+ ['2 Spread breaks orange shots · Q ammo','Spread breaks orange shots. Tap fruit for ammo.'],
+ ['3 Beam breaks locks · 0 resets ammo','Beam breaks locks. Default resets ammo.'],
+ ['Green shots bounce · E at full charge','Green shots bounce. Tap 💩 at 100.']
+];
+const seenLessons=new Set();
+function stageLesson(i){
+ if(!lessons[i]||seenLessons.has(i)||instant||visiting||variant?.kind==='review')return;
+ const cue=document.createElement('small'),label=document.createElement('b');
+ cue.className='lesson';label.textContent='TIP';
+ cue.append(label,lessons[i][touchControls.matches?1:0]);
+ $('talk').append(cue);seenLessons.add(i)
+}
 function respondToHits(){
  if(variant?.contract)return;
  if(policy||pending||policyGrace>0||splat>0)return;
@@ -3242,11 +3277,31 @@ function respondToHits(){
  if(chatter<2&&boss.hp<=maxHp*.46&&banner<.45){
   say(info.name+'  “'+info.quotes[2]+'”',2.35);chatter=2
  }else if(hitReply&&!chatter&&age>=1.15&&banner<=1.06&&nextPolicy>=1.05){
+  const lesson=age<2.2&&$('talk').querySelector('.lesson');
   say(info.name+'  “'+info.quotes[1]+'”',1.8);
   const cue=document.createElement('small');
-  cue.textContent=info.move+'  ·  '+counterHints[phase];
-  $('talk').append(cue);chatter=1;tipped=true
+  cue.textContent=lesson?firstCounters[phase][touchControls.matches?1:0]:info.move+'  ·  '+counterHints[phase];
+  $('talk').append(cue);
+  chatter=1;tipped=true
  }else if(!tipped&&age>5&&banner<=0){say(info.tip,2.1);tipped=true}
+}
+// Warning and active text share one slot with the policy countdown.
+const policyTips={
+ filter:['Save your splat','Half the hits count. Use Twin.'],
+ quota:['Switch to Seeker','One volley per 0.7s. Try Seeker.'],
+ ban:['Find a gap before guns lock','Guns locked. Dodge only.'],
+ lite:['Get ready to dodge','1 damage per hit. Keep dodging.'],
+ fee:['Splat now if charged','Lose 5 per 0.5s. Dodge first.'],
+ reverse:['Return to center','Reversed. Move right to go left.'],
+ cap:['Save your splat','Max 3 per hit. Use Twin.'],
+ delay:['Start moving early','0.35s lag. Turn early.'],
+ bundle:['Track the target','Guns swap every 0.8s. Keep aiming.'],
+ zone:['Move to the center','Stay in the middle half.']
+};
+function policyAdvice(id){
+ if(pending&&clientAction(0))return 'Land 3 hits to interrupt.';
+ if(pending&&variant&&(variant.veto>0||variant.perks.some(k=>benefits[k][2]===id)))return 'Counter ready. Keep firing.';
+ return policyTips[id][pending?0:1]
 }
 function policyHUD(){
  const id=policy||pending,notice=$('policyNotice'),lock=restricted();
@@ -3267,14 +3322,17 @@ function policyHUD(){
  const globalControl=['ban','lite','quota'].includes(id);
  notice.dataset.control=globalControl?id:'';
  const label=globalControl?(pending?'Map-wide soon':'Map-wide'):(pending?'Next':'Active');
- const hint=pending?'Unavoidable'+(globalControl?' / '+policyLength(id).toFixed(1)+'s':''):def.hint;
+ const hint=policyAdvice(id);
+ const duration=pending&&globalControl?' '+policyLength(id).toFixed(1)+'s':'';
  const ms=Math.ceil(remaining*10)/10;
  notice.classList.toggle('warn',!!pending);
  notice.classList.toggle('ban',id==='ban'&&!pending);
  notice.style.setProperty('--remaining',remaining/(pending?leadTime:policyLength(policy))*100+'%');
  if($('policyQuote').textContent!==quote)$('policyQuote').textContent=quote;
- const caption=custom?custom.name+' · '+def.name+(custom.extra==='none'?'':' + '+extraNames[custom.extra]):label+' · '+def.name+' · '+hint;
- $('policyHint').textContent=caption+' · '+ms.toFixed(1)+'s'
+ const name=custom?custom.name+' · '+def.name+(custom.extra==='none'?'':' + '+extraNames[custom.extra]):label+' · '+def.name;
+ const clock=pending?'in '+ms.toFixed(1)+'s':ms.toFixed(1)+'s';
+ const caption=name+duration+' · '+hint+' · '+clock;
+ if($('policyHint').textContent!==caption)$('policyHint').textContent=caption
 }
 // The whole arena is affected. The sweep is a timer, never a collision test.
 function drawControlField(){
@@ -3872,7 +3930,7 @@ function init(which=-1){
  resetVariant();
  ledger={bans:0,nerfs:0,hits:0,capped:0,folded:0};
  receiptData=null;
- $('playHint').hidden=!(which<0&&matchMedia('(pointer:coarse)').matches);
+ $('playHint').hidden=!(which<0&&touchControls.matches&&!seenLessons.has(0));
  chooseAmmo(0);
  stopPolicy();
  goldLeft=!variant&&goldUnlocked&&which===-1&&!activeMod&&!visiting;
@@ -3911,7 +3969,8 @@ function stage(i){
  }
  if(i&&practice<0){lives=Math.min(levels[difficulty].hearts,lives+levels[difficulty].heal);pulse=0;emp=0;hurt=1.1;tone(250,680,.28,.045)}
  modEvent('stage');
- say(instant?'Infinite splats! Press E or tap 💩.':board[i].name+'  “'+board[i].quotes[0]+'”',2.2)
+ say(instant?'Infinite splats! Press E or tap 💩.':board[i].name+'  “'+board[i].quotes[0]+'”',2.2);
+ stageLesson(i)
 }
 function clearDesk(){
  $('lootLine').hidden=true;stopPolicy();
@@ -3943,7 +4002,7 @@ function pause(){
  if(state==='live'){
   show('paused');$('result').textContent='Paused';
   const id=policy||pending;
-  const status=id?(customSkill(id)?.name||rules[id].name)+'  ·  '+rules[id].hint:'Dodge the bullets. Wait out the policies.';
+  const status=id?(customSkill(id)?.name||rules[id].name)+'  ·  '+rules[id].hint+'\n'+policyAdvice(id):'Dodge the bullets. Wait out the policies.';
   $('endText').textContent=status+'\n'+(instant?'Infinite splats · Press E or tap 💩.':'Move to aim. 1–4 guns. 5–7 ammo. 0 reset. Q cycle.\nSpread breaks orange shots. Beam melts locks.\nSpace clears bullets. E splats at 100.')+'\nBanned? Dodge. Nerfed? Peashooter only.\nPulse cannot clear a policy.';
   if(variant)$('endText').textContent+='\n'+variantTitle()+' · '+variant.perks.map(k=>benefits[k][0]+(k==='veto'?' ×'+variant.veto:'')).join(' / ');
   $('again').textContent='Resume'
@@ -6327,7 +6386,7 @@ screenEl.onpointerdown=e=>{
 };
 screenEl.onlostpointercapture=e=>{if(dragFinger?.id===e.pointerId)dragFinger=null};
 function teachControls(){
- if(age>2.5||transition||onAir)$('playHint').hidden=true;
+ if((age>1.65||transition||onAir||pending||policy)&&!$('playHint').hidden)$('playHint').hidden=true;
  const next=phase===0?1:phase===1&&drones.length?2:-1;
  if(next!==suggested){
   suggested=next;
