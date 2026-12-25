@@ -28,5 +28,8 @@ execFileSync(process.execPath,['../en/cloudflare/build.mjs'],{stdio:'inherit'});
 rmSync('.build/public/en',{recursive:true,force:true});
 cpSync('../en/cloudflare/.build/public','.build/public/en',{recursive:true});
 rmSync('.build/public/en/_headers',{force:true});
-writeFileSync('.build/public/_headers',staticHeaders(['','/en']));
+// Cross-origin launchers can read this constant only. No auth, DB or API calls.
+writeFileSync('.build/public/entry-check.txt','atheripoc-v1');
+writeFileSync('.build/public/_headers',staticHeaders(['','/en'])+
+ '/entry-check.txt\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=0, must-revalidate\n');
 buildEntryWorker('.build/public');
