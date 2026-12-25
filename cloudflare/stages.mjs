@@ -5,6 +5,76 @@ import {createHash} from 'node:crypto';
 import {writeFileSync, mkdirSync,rmSync} from 'node:fs';
 import {Script} from 'node:vm';
 import {join} from 'node:path';
+import {createRequire} from 'node:module';
+
+// No dependencies for an ordinary local build. The release build compresses
+// the inline program only. Preserve the global names shared with lazy parts.
+function compact(source){
+ if(process.env.ARCADE_MINIFY!=='1')return source;
+ const {transformSync}=createRequire(import.meta.url)('esbuild');
+ const {code}=transformSync(source,{target:'es2020',charset:'utf8',legalComments:'inline',
+  minifyWhitespace:true,minifyIdentifiers:true});
+ if(/<\/script/i.test(code))throw Error('Unescaped inline script');
+ return code
+}
+
+// Only the public game documents and content-addressed JS are cacheable.
+// Keep identity, ranking, moderation and community endpoints out of these rules.
+export function staticHeaders(prefixes){
+ return prefixes.map(prefix=>prefix+'/\n  Cache-Control: public, max-age=120\n'+
+   prefix+'/parts/*\n  Cache-Control: public, max-age=31536000, immutable\n').join('')
+}
+
+// Put the loading screen in the first HTML chunk, before the game stylesheet.
+// The existing title, bars, animation and retry link are shared by both languages.
+function earlyScreen(shell,english){
+ const css=shell.match(/#boot\{position:fixed;[\s\S]*?#boot~\*\{[^}]+\}/)?.[0];
+ const boot=shell.match(/<div id="boot"[^>]*>.*?<\/div>/)?.[0];
+ if(!css||!boot||!shell.includes('</style></head><body>'))throw Error('Missing loading screen');
+ const start=english?'Play when ready':'加载完直接开局';
+ const cancel=english?'Queued · Tap to cancel':'已选开局 · 点此取消';
+ const panel=boot.replace('<a href=""', '<button id="startSoon" type="button" hidden aria-pressed="false" data-cancel="'+cancel+'">'+start+'</button><a href=""');
+ const critical=css+`
+ :root{--screenUnit:1vh}
+ @supports(height:100dvh){:root{--screenUnit:1dvh}}
+ html,body{margin:0;background:#080822}
+ #boot{font:600 15px system-ui,sans-serif;text-align:center}
+ #startSoon{display:block;min-height:44px;padding:10px 20px;border:2px solid #fff2a3;color:#190f35;background:#ffdf51;box-shadow:0 4px #b26429;font:800 15px system-ui;touch-action:manipulation}
+ #startSoon[hidden]{display:none}
+ #startSoon[aria-pressed=true]{background:#152343;border-color:#72ebd4;color:#94ffdf;box-shadow:none}
+ #boot a{padding:10px}
+ @media(prefers-reduced-motion:reduce){#boot i:after{animation:none;width:100%}}`;
+ const head=shell.indexOf('<style>');
+ const rest=shell.slice(head).replace(css,'').replace('</style></head><body>','</style>').replace(boot,'');
+ return shell.slice(0,head)+'<style>'+critical+'</style></head><body>'+panel+
+  '<script>('+watchStart.toString()+')()</script>\n'+rest
+}
+
+function watchStart(){
+ const boot=document.getElementById('boot'),button=document.getElementById('startSoon');
+ const start=button.textContent;
+ const cancel=()=>{button.setAttribute('aria-pressed','false');button.textContent=start};
+ // A tap is an opt-in to normal play, never a ranked run or a shared challenge.
+ if(!location.hash)setTimeout(()=>{
+  if(!boot.isConnected||location.hash)return;
+  button.hidden=false;
+  button.onclick=()=>{
+   if(button.getAttribute('aria-pressed')==='true')cancel();
+   else{button.setAttribute('aria-pressed','true');button.textContent=button.dataset.cancel}
+  }
+ },850);
+ const reset=()=>{if(document.hidden||location.hash)cancel()};
+ document.addEventListener('visibilitychange',reset);
+ window.addEventListener('hashchange',reset);
+ boot.querySelector('a').onclick=e=>{e.preventDefault();location.reload()};
+ boot.finish=()=>{
+  document.removeEventListener('visibilitychange',reset);
+  window.removeEventListener('hashchange',reset);
+  const play=button.getAttribute('aria-pressed')==='true'&&!document.hidden&&!location.hash;
+  boot.remove();
+  return play
+ }
+}
 
 export function buildStages(source,dir,lang){
  const start=source.indexOf('<script>\n'),end=source.lastIndexOf('</script>');
@@ -115,10 +185,27 @@ export function buildStages(source,dir,lang){
  }
  change("window.addEventListener('hashchange',openSectionLink);\nopenSectionLink();",
    "window.addEventListener('hashchange',followSection);\nfollowSection();");
+ // Older in-app browsers may lack dynamic viewport units and :has().
+ // This web-only build always includes the two online controls.
+ shell=shell
+  .replaceAll('#launch:has(#rankSwitch:not([hidden]))','#launch')
+  .replaceAll('#home:has(#homeTip:not([hidden]))','#home')
+  .replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>
+   '<style>'+css.replace(/([.\d]+)dvh/g,'calc($1 * var(--screenUnit))')+'</style>');
+ shell=earlyScreen(shell,lang==='en');
+ change("$('boot').remove();",`const loadingScreen=$('boot');
+const playSoon=loadingScreen.finish?loadingScreen.finish():loadingScreen.remove();
+if(playSoon&&state==='home'&&!document.querySelector('dialog[open]')){
+ $('play').click();
+ if(state==='live')window.addEventListener('pointerdown',unlock,{once:true})
+}
+// Third-party analytics can hold up window.load even when the game is usable.
+warmParts();`);
+ change('signal:AbortSignal.timeout(18000)', 'signal:requestDeadline(18000)');
  const runtime=loadFeatures.toString();
  const loader="'use strict';\nconst parts="+JSON.stringify(urls)+', englishUI='+String(lang==='en')+';\n'+
    runtime.slice(runtime.indexOf('{')+1,-1);
- const script=loader+'\n'+core;
+ const script=compact(loader+'\n'+core);
  new Script(script,{filename:'core.js'});
  writeFileSync(join(dir,'index.html'),shell+'<script>'+script+source.slice(end))
 }
@@ -223,7 +310,12 @@ function loadFeatures(){
   navigator.connection?.addEventListener?.('change',resume);
   schedule(2500)
  }
- window.addEventListener('load',warmParts,{once:true});
+ function requestDeadline(ms){
+  if(typeof AbortSignal.timeout==='function')return AbortSignal.timeout(ms);
+  const timer=new AbortController();
+  setTimeout(()=>timer.abort(),ms);
+  return timer.signal
+ }
  const partLabels=englishUI?{studio:'editor',gallery:'community tools',report:'report'}:{studio:'编辑器',gallery:'共创工具',report:'战报'};
  let partTurn=0,partMessage;
  function clearPartMessage(){partMessage?.remove();partMessage=null}
