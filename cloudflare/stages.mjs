@@ -47,10 +47,29 @@ function earlyScreen(shell,english){
  const head=shell.indexOf('<style>');
  const rest=shell.slice(head).replace(css,'').replace('</style></head><body>','</style>').replace(boot,'');
  return shell.slice(0,head)+'<style>'+critical+'</style></head><body>'+panel+
-  '<script>('+watchStart.toString()+')()</script>\n'+rest
+  '<script>('+watchStart.toString()+')('+switchRoute.toString()+')</script>\n'+rest
 }
 
-function watchStart(){
+// Run in the document so the browser fragment is available even on a failed
+// navigation. Never send search parameters, online codes or arbitrary hashes.
+function switchRoute(){
+ const en=location.pathname==='/en/',hash=location.hash;
+ const target='https://tyxben.github.io/Atheripoc/'+(en?'en/':'');
+ const boot=document.getElementById('boot');
+ if(!boot)return;
+ const status=boot.querySelector('span'),link=boot.querySelector('a');
+ if(hash&&!/^#(forge(-demo)?|daily=\d{4}-\d\d-\d\d|duel=[0-2]\.(?:[1-9]|1[0-2])|(?:boss|play)=[\w-]{1,3500})$/.test(hash)){
+  status.textContent=en?'This link needs the main site.':'此链接需在主站打开';
+  link.style.visibility='visible';
+  return
+ }
+ status.textContent=en?'Switching to backup…':'正在切换到备用站…';
+ const ref=document.createElement('meta');
+ ref.name='referrer';ref.content='no-referrer';document.head.append(ref);
+ location.replace(target+hash)
+}
+
+function watchStart(switchRoute){
  const boot=document.getElementById('boot'),button=document.getElementById('startSoon');
  const start=button.textContent;
  const cancel=()=>{button.setAttribute('aria-pressed','false');button.textContent=start};
@@ -66,14 +85,59 @@ function watchStart(){
  const reset=()=>{if(document.hidden||location.hash)cancel()};
  document.addEventListener('visibilitychange',reset);
  window.addEventListener('hashchange',reset);
+ const main=location.origin==='https://play.coordbound.com';
+ const timeout=()=>{
+  if(!boot.isConnected)return;
+  if(document.hidden){document.addEventListener('visibilitychange',timeout,{once:true});return}
+  switchRoute()
+ };
+ const timer=main&&setTimeout(timeout,Math.max(2000,10000-performance.now()));
  boot.querySelector('a').onclick=e=>{e.preventDefault();location.reload()};
  boot.finish=()=>{
+  clearTimeout(timer);
+  document.removeEventListener('visibilitychange',timeout);
   document.removeEventListener('visibilitychange',reset);
   window.removeEventListener('hashchange',reset);
   const play=button.getAttribute('aria-pressed')==='true'&&!document.hidden&&!location.hash;
   boot.remove();
   return play
  }
+}
+
+// A prior visit can also recover from a failure before any HTML arrives.
+// No interception of API calls, assets, POST requests or other origins.
+function entryWorker(fallback){
+ self.addEventListener('fetch',event=>{
+  const req=event.request,u=new URL(req.url);
+  if(req.mode!=='navigate'||req.method!=='GET'||u.origin!==self.location.origin||
+     !['/','/en/'].includes(u.pathname))return;
+  event.respondWith((async()=>{
+   const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),10000);
+   try{
+    const response=await fetch(req,{signal:stop.signal});
+    if(response.status<500)return response;
+    stop.abort()
+   }catch{
+    // The static recovery document is already inside the installed worker.
+   }finally{clearTimeout(timer)}
+   return new Response(fallback[u.pathname],{headers:{
+    'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'
+   }})
+  })())
+ })
+}
+
+export function buildEntryWorker(dir){
+ const fallback={};
+ for(const path of ['/','/en/']){
+  const en=path==='/en/';
+  fallback[path]='<!doctype html><html lang="'+(en?'en':'zh-CN')+'"><meta charset="utf-8">'+
+   '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">'+
+   '<title>ATHERIPOC</title><style>body{background:#080822;color:white;font:16px system-ui;text-align:center;margin:34vh auto}a{color:#83fbe9;display:block;padding:18px}</style>'+
+   '<div id="boot" role="status"><span></span><a href="" onclick="location.reload();return false">'+
+   (en?'Retry main site':'重新加载主站')+'</a></div><script>('+switchRoute.toString()+')()</script>'
+ }
+ writeFileSync(join(dir,'entry-sw.js'),'('+entryWorker.toString()+')('+JSON.stringify(fallback)+');\n')
 }
 
 export function buildStages(source,dir,lang){
@@ -200,7 +264,10 @@ if(playSoon&&state==='home'&&!document.querySelector('dialog[open]')){
  if(state==='live')window.addEventListener('pointerdown',unlock,{once:true})
 }
 // Third-party analytics can hold up window.load even when the game is usable.
-warmParts();`);
+warmParts();
+if(location.origin==='https://play.coordbound.com'&&'serviceWorker' in navigator){
+ try{navigator.serviceWorker.register('/entry-sw.js').catch(()=>{})}catch{}
+}`);
  change('signal:AbortSignal.timeout(18000)', 'signal:requestDeadline(18000)');
  const runtime=loadFeatures.toString();
  const loader="'use strict';\nconst parts="+JSON.stringify(urls)+', englishUI='+String(lang==='en')+';\n'+

@@ -1,6 +1,6 @@
 // Use the exact same data validators in the standalone game and on the Worker.
 import { execFileSync } from 'node:child_process';
-import { buildStages, staticHeaders } from './stages.mjs';
+import { buildStages, staticHeaders, buildEntryWorker } from './stages.mjs';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
@@ -29,3 +29,4 @@ rmSync('.build/public/en',{recursive:true,force:true});
 cpSync('../en/cloudflare/.build/public','.build/public/en',{recursive:true});
 rmSync('.build/public/en/_headers',{force:true});
 writeFileSync('.build/public/_headers',staticHeaders(['','/en']));
+buildEntryWorker('.build/public');
